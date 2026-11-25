@@ -18,7 +18,7 @@ describe('gesture deck rules', () => {
   it('empty hooks do what the N9 does from an app; nothing on home', () => {
     const d = n9Deck();
     expect(swipe(d, 'top', 'app')).toEqual({ result: 'tasks', closes: true });
-    expect(swipe(d, 'left', 'app')).toEqual({ result: 'home', closes: false });
+    expect(swipe(d, 'left', 'app')).toEqual({ result: 'tasks', closes: false });
     expect(swipe(d, 'bottom', 'home').result).toBe('nothing');
   });
   it('a deck card on a hook lands there from an app and does nothing on home; it stays on the deck', () => {

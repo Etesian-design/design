@@ -2,7 +2,7 @@
  * four edge hooks (top, left, right, bottom), each with at most one card and any actions. The rules, as settled with the
  * owner:
  * - A fresh phone is the N9: Events, Applications, Task list on the deck; Close app on the top hook; nothing else.
- * - An empty hook does what the N9 does (top: the task list; the sides and bottom: back to the page you left).
+ * - An empty hook does what the N9 does: from an app, every edge lands on the task list (the top also closes it).
  * - A deck card on a hook: from an app it lands there; on the home screen the swipe does nothing.
  * - A card that is not on the deck, on a hook: a page only that swipe opens, like an app but never in the task list.
  * - The same card may sit on several hooks; each widgets card has its own widgets.
@@ -58,7 +58,7 @@ export const missing = (d: Deck): CardType[] => (['apps', 'tasks'] as CardType[]
 export const statusOnTop = (d: Deck) => d.hooks.top.actions.includes('status');
 export const loops = (d: Deck) => d.cards.length > 1;
 /** What an empty hook does, the N9 way. */
-export const n9Default = (h: HookId) => (h === 'top' ? 'the task list' : 'back to the page you left');
+export const n9Default = (_h: HookId) => 'the task list';
 
 export type Zone = 'deck' | 'tray' | `hook:${HookId}`;
 export type Drag = { kind: 'card'; type: CardType; from: 'deck' | 'tray' | `hook:${HookId}`; index?: number } | { kind: 'action'; action: ActionId };
@@ -125,5 +125,5 @@ export function swipe(d: Deck, h: HookId, where: 'home' | 'app' | CardType):
     return { result: 'page', card: hook.card, closes };
   }
   if (!inApp) return { result: 'nothing', closes: false };
-  return { result: h === 'top' ? 'tasks' : 'home', closes };
+  return { result: 'tasks', closes };
 }
