@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import HdIcon from '../../components/HdIcon.vue';
 import HdSwitch from '../../components/HdSwitch.vue';
+import HdInfoButton from '../../components/HdInfoButton.vue';
+import { reactive } from 'vue';
 import XGestureDeck from '../../shell/parts/XGestureDeck.vue';
 
 /* Etesian settings, as the phone has them (launcher SettingsActivity.kt, 2026-11-20): a main page of rows, one per sub
@@ -10,7 +12,7 @@ const meta: Meta = {
   title: 'OS/Etesian settings',
   tags: ['autodocs'],
   excludeStories: ['SECTIONS', 'PAGES'],
-  parameters: { layout: 'centered', docs: { description: { component: 'Everything Etesian adds to Settings, page by page, as on the phone. **Main page**: one row per sub page (icon, title, what is inside). Each sub page: grouped N9 rows; a **switch** is an addition (off by default, so a new phone is the pure N9), a **value** is a choice (the N9 choice is marked “(N9)”). Applications, Events and notifications, Status menu, Open applications, Lock screen, Emergency information and Sharing start with a **live preview** (a dark miniature of what the page changes, redrawn as a setting changes; drawn here at the defaults); Gestures has one for Single hand mode. Greyed rows wait for the switch they depend on. See Guide / N9 and the port for why each difference exists.' } } },
+  parameters: { layout: 'centered', docs: { description: { component: 'Everything Etesian adds to Settings, page by page, as on the phone. **Main page**: one row per sub page (icon, title, what is inside). Each sub page: grouped N9 rows; a **switch** is an addition (off by default, so a new phone is the pure N9); as beside Flight mode on the N9, its explanation is behind the **i** button, not on the page, a **value** is a choice (the N9 choice is marked “(N9)”). Applications, Events and notifications, Status menu, Open applications, Lock screen, Emergency information and Sharing start with a **live preview** (a dark miniature of what the page changes, redrawn as a setting changes; drawn here at the defaults); Gestures has one for Single hand mode. Greyed rows wait for the switch they depend on. See Guide / N9 and the port for why each difference exists.' } } },
 };
 export default meta;
 
@@ -163,15 +165,16 @@ const CSS = `<component is="style">
 .pv-small i { width: 62%; aspect-ratio: 1; margin: auto; }
 .es-tb { height: 56px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; background: #F2F2F2; border-top: 1px solid #D8D8D8; }
 </component>`;
-const ROWS = `<template v-for="r in rows"><div v-if="r.deck" style="margin:0 -16px"><XGestureDeck :guides="false" /></div><template v-else-if="r.pv"><template v-for="k in [r.pv]">${PREVIEW}</template></template><div v-else class="es-row" :class="{ off: r.off }"><div><b>{{ r.t }}</b><small v-if="r.s">{{ r.s }}</small><small v-if="r.v" class="es-v">{{ r.v }}</small><div v-if="r.sl !== undefined" class="es-sl"><i :style="{ width: r.sl * 100 + '%' }" /></div></div>
+const ROWS = `<template v-for="r in rows"><div v-if="r.deck" style="margin:0 -16px"><XGestureDeck :guides="false" /></div><template v-else-if="r.pv"><template v-for="k in [r.pv]">${PREVIEW}</template></template><div v-else class="es-row" :class="{ off: r.off }"><div><b>{{ r.t }}</b><small v-if="r.s && (r.on === undefined || open[r.t])">{{ r.s }}</small><small v-if="r.v" class="es-v">{{ r.v }}</small><div v-if="r.sl !== undefined" class="es-sl"><i :style="{ width: r.sl * 100 + '%' }" /></div></div>
+  <HdInfoButton v-if="r.on !== undefined && r.s" :label="'About ' + r.t" style="margin-right:12px" @click="open[r.t] = !open[r.t]" />
   <HdSwitch v-if="r.on !== undefined" :model-value="r.on" :aria-label="r.t" /><span v-else-if="r.link" class="es-chev">›</span></div></template>`;
 
 const page = (p: Page): StoryObj => ({
   name: p.title,
   parameters: { docs: { description: { story: `Etesian settings → ${p.title}: ${p.summary}.` } } },
   render: () => ({
-    components: { HdIcon, HdSwitch, XGestureDeck },
-    setup: () => ({ p, PV_H }),
+    components: { HdIcon, HdSwitch, HdInfoButton, XGestureDeck },
+    setup: () => ({ p, PV_H, open: reactive<Record<string, boolean>>({}) }),
     template: `${CSS}<div class="es"><div class="es-sb">09:41</div><div class="es-body"><h3>{{ p.title }}</h3>
       <template v-for="g in p.groups"><h4 v-if="g[0]">{{ g[0] }}</h4><template v-for="rows in [g[1]]">${ROWS}</template></template></div>
       <div class="es-tb"><HdIcon name="back" :size="32" /><span /></div></div>`,
