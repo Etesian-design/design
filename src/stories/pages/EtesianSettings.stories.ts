@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import HdIcon from '../../components/HdIcon.vue';
 import HdSwitch from '../../components/HdSwitch.vue';
+import XGestureDeck from '../../shell/parts/XGestureDeck.vue';
 
 /* Etesian settings, as the phone has them (launcher SettingsActivity.kt, 2026-11-20): a main page of rows, one per sub
  * page, then each sub page as N9 lists. Additions the N9 did not have are switches, off by default (a fresh phone is the
@@ -13,15 +14,13 @@ const meta: Meta = {
 };
 export default meta;
 
-type Row = { t: string; s?: string; on?: boolean; v?: string; link?: boolean; sl?: number; off?: boolean; pv?: string };
+type Row = { t: string; deck?: boolean; s?: string; on?: boolean; v?: string; link?: boolean; sl?: number; off?: boolean; pv?: string };
 type Page = { key: string; icon: string; title: string; summary: string; groups: [string | null, Row[]][] };
 /* Values read from SettingsActivity.kt / Prefs.kt / SettingsPreview.kt: a fresh phone (ROM build, Glance installed,
  * every Extras switch off). `pv` is the live preview row (SettingsPreview), `off` a row greyed by its dependency. */
 export const SECTIONS: Page[] = [
-  { key: 'home', icon: 'home', title: 'Home screen', summary: 'Views, indicator dots', groups: [['Home screen views', [
-    { t: 'Events', s: 'Notifications feed, left of Applications', on: true }, { t: 'Widgets', s: 'Widgets, left of Events', on: false },
-    { t: 'News', s: 'Glance\'s news, furthest left: top stories, then picked for you', on: false }, { t: 'Widgets layout', v: 'One scrolling list' },
-    { t: 'Widget screens', v: '1', off: true }, { t: 'View indicator dots', v: 'Hidden' }]]] },
+  // Which views the home screen has, and in what order, is the Gestures page's deck (2026-11-25).
+  { key: 'home', icon: 'home', title: 'Home screen', summary: 'Indicator dots', groups: [[null, [{ t: 'View indicator dots', v: 'Hidden' }]]] },
   { key: 'apps', icon: 'grid', title: 'Applications', summary: 'Grid, icons, search, private space', groups: [
     [null, [{ t: '', pv: 'apps' }]],
     ['Appearance', [{ t: 'Icon shape', v: 'N9 (squircle)' }, { t: 'Icon pack', v: 'Meeye' }, { t: 'N9 lighting', s: 'Light every icon from above, as on the N9: a bright top rim, raised glyphs and their shadow', on: false },
@@ -52,14 +51,13 @@ export const SECTIONS: Page[] = [
   { key: 'wallpapers', icon: 'photo', title: 'Wallpapers & backgrounds', summary: 'Home wallpapers, app and menu backgrounds', groups: [
     ['Backgrounds', [{ t: 'Apps (light on the N9)', v: 'N9 light' }, { t: 'Black screens (home, menus)', v: 'Black' }]],
     ['Home wallpaper', [{ t: 'Home screen', v: 'Same as black screens' }]]] },
-  { key: 'gestures', icon: 'drag', title: 'Gestures', summary: 'Swipes, back', groups: [
-    ['Gestures', [{ t: 'Gesture system', v: 'N9 swipe' }, { t: 'Swipe distance to leave an app', v: '50% of the screen (N9)' }, { t: 'Back by swiping in', v: 'Disabled' }]],
-    ['Single hand mode', [{ t: '', pv: 'singlehand' }, { t: 'Size', s: 'The small screen\'s width; it always sits in a corner, and a tap moves it to the nearest one', sl: 0.5 }]],
-    // "Only from …" (2026-11-22): the edge's view leaves the row of home views and comes in only from that edge; for a
-    // view (not Open applications), the bottom and one side only, so the row always keeps views to swipe between.
-    ['After swiping an app away', [{ t: 'From the left side', v: 'Open applications (N9)' }, { t: 'Only from the left side', s: 'For a view: Applications, Events, Widgets or News', on: false, off: true },
-      { t: 'From the right side', v: 'Open applications (N9)' }, { t: 'Only from the right side', s: 'For a view: Applications, Events, Widgets or News', on: false, off: true },
-      { t: 'From the bottom', v: 'Applications' }, { t: 'Only from the bottom', s: 'Takes this view out of the home screen\'s views; it comes in from this edge', on: true }]]] },
+  // 2026-11-25: the home views, where each edge swipe goes and what it does are one page, the gesture deck
+  // (OS/Gesture deck); the old view switches, "After swiping an app away", "Only from …", "Back by swiping in" and
+  // "Swipe down for the status menu" are gone (Back and Status menu are actions on a hook now).
+  { key: 'gestures', icon: 'drag', title: 'Gestures', summary: 'Home screen, edge swipes', groups: [
+    [null, [{ t: '', deck: true }]],
+    ['Gestures', [{ t: 'Gesture system', v: 'N9 swipe' }, { t: 'Swipe distance to leave an app', v: '50% of the screen (N9)' }]],
+    ['Single hand mode', [{ t: '', pv: 'singlehand' }, { t: 'Size', s: 'The small screen\'s width; it always sits in a corner, and a tap moves it to the nearest one', sl: 0.5 }]]] },
   { key: 'sidesense', icon: 'menu', title: 'Breeze', summary: 'The edge bar or floating button: taps, flicks, its menu', groups: [
     [null, [{ t: 'Breeze', s: 'A handle on the screen edge, or a floating button. Long-press it and drag it to move it', on: false }, { t: 'Place', v: 'Right edge' }, { t: 'Theme', v: 'Same as the toolbar' },
       { t: 'Handle thickness', s: '12 dp', sl: 6 / 22 }, { t: 'Handle height', s: '140 dp', sl: 0.35 }, { t: 'Floating button size', s: '56 dp', sl: 0.05 }]],
@@ -165,14 +163,14 @@ const CSS = `<component is="style">
 .pv-small i { width: 62%; aspect-ratio: 1; margin: auto; }
 .es-tb { height: 56px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; background: #F2F2F2; border-top: 1px solid #D8D8D8; }
 </component>`;
-const ROWS = `<template v-for="r in rows"><template v-if="r.pv"><template v-for="k in [r.pv]">${PREVIEW}</template></template><div v-else class="es-row" :class="{ off: r.off }"><div><b>{{ r.t }}</b><small v-if="r.s">{{ r.s }}</small><small v-if="r.v" class="es-v">{{ r.v }}</small><div v-if="r.sl !== undefined" class="es-sl"><i :style="{ width: r.sl * 100 + '%' }" /></div></div>
+const ROWS = `<template v-for="r in rows"><div v-if="r.deck" style="margin:0 -16px"><XGestureDeck :guides="false" /></div><template v-else-if="r.pv"><template v-for="k in [r.pv]">${PREVIEW}</template></template><div v-else class="es-row" :class="{ off: r.off }"><div><b>{{ r.t }}</b><small v-if="r.s">{{ r.s }}</small><small v-if="r.v" class="es-v">{{ r.v }}</small><div v-if="r.sl !== undefined" class="es-sl"><i :style="{ width: r.sl * 100 + '%' }" /></div></div>
   <HdSwitch v-if="r.on !== undefined" :model-value="r.on" :aria-label="r.t" /><span v-else-if="r.link" class="es-chev">›</span></div></template>`;
 
 const page = (p: Page): StoryObj => ({
   name: p.title,
   parameters: { docs: { description: { story: `Etesian settings → ${p.title}: ${p.summary}.` } } },
   render: () => ({
-    components: { HdIcon, HdSwitch },
+    components: { HdIcon, HdSwitch, XGestureDeck },
     setup: () => ({ p, PV_H }),
     template: `${CSS}<div class="es"><div class="es-sb">09:41</div><div class="es-body"><h3>{{ p.title }}</h3>
       <template v-for="g in p.groups"><h4 v-if="g[0]">{{ g[0] }}</h4><template v-for="rows in [g[1]]">${ROWS}</template></template></div>

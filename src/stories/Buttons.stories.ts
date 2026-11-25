@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { ref } from 'vue';
 import HdButton from '../components/HdButton.vue';
 import HdToolIcon from '../components/HdToolIcon.vue';
+import HdInfoButton from '../components/HdInfoButton.vue';
 import HdIcon from '../components/HdIcon.vue';
 import HdToolBar from '../components/HdToolBar.vue';
 import HdTaskEditBar from '../components/HdTaskEditBar.vue';
@@ -102,4 +103,11 @@ export const Kinds: S = {
       <li>Don't mix the white blanco button into dark bars; use <code>variant="dark"</code>.</li></ul></div></section>
   </div>
   <component is="style">.hd-btn-kinds th, .hd-btn-kinds td { text-align: left; vertical-align: middle; padding: 6px 8px; border-bottom: 1px solid var(--hd-c-divider); }</component>` }),
+};
+
+export const InfoButton: StoryObj<typeof HdInfoButton> = {
+  name: 'InfoButton',
+  parameters: { docs: { description: { story: '**N9** (Settings, beside Flight mode): a filled dark squircle with a bold white i, at the end of a row or heading. It opens the guide for just that part, so pages carry no explanations.' } } },
+  render: () => ({ components: { HdInfoButton }, template: `<div style="background:#000;color:#fff;padding:12px 16px;width:360px;display:flex;align-items:center;gap:12px;font:700 18px var(--hd-font-family-base)">
+    <span style="flex:1">Flight mode</span><HdInfoButton label="About Flight mode" /><span style="width:52px;height:30px;border-radius:15px;background:#2c2c2e" /></div>` }),
 };

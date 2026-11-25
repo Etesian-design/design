@@ -42,6 +42,7 @@ export { default as HdSiteHeader } from './components/HdSiteHeader.vue';
 export { default as HdSlider } from './components/HdSlider.vue';
 export { default as HdSquircle } from './components/HdSquircle.vue';
 export { default as HdStatusBar } from './components/HdStatusBar.vue';
+export { default as HdInfoButton } from './components/HdInfoButton.vue';
 export { default as HdSwitch } from './components/HdSwitch.vue';
 export { default as HdTabBar } from './components/HdTabBar.vue';
 export { default as HdTabButton } from './components/HdTabButton.vue';
