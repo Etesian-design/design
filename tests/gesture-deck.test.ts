@@ -56,6 +56,19 @@ describe('gesture deck rules', () => {
     const c = drop(d, { kind: 'card', type: 'glance', from: 'tray' }, 'hook:top');
     expect(c.hooks.top.actions).toEqual([]); expect(c.hooks.top.card?.type).toBe('glance');
   });
+  it('Back is alone on its hook, on any edge: it clears the hook, and anything dropped there replaces it', () => {
+    for (const e of ['top', 'left', 'right', 'bottom'] as const) {
+      let d = drop(n9Deck(), { kind: 'card', type: 'glance', from: 'tray' }, `hook:${e}`);
+      d = drop(d, { kind: 'action', action: 'torch' }, `hook:${e}`);
+      expect(canDrop(d, { kind: 'action', action: 'back' }, `hook:${e}`)).toBe(true);
+      expect(drop(d, { kind: 'action', action: 'back' }, `hook:${e}`).hooks[e]).toEqual({ card: null, actions: ['back'] });
+    }
+    const d = drop(n9Deck(), { kind: 'action', action: 'back' }, 'hook:right');
+    expect(drop(d, { kind: 'action', action: 'torch' }, 'hook:right').hooks.right).toEqual({ card: null, actions: ['torch'] });
+    const c = drop(d, { kind: 'card', type: 'glance', from: 'tray' }, 'hook:right');
+    expect(c.hooks.right.actions).toEqual([]); expect(c.hooks.right.card?.type).toBe('glance');
+    expect(swipe(d, 'right', 'home').result).toBe('nothing');
+  });
   it('Close app can go on any hook; without it the top still lands on the task list', () => {
     let d = drop(n9Deck(), { kind: 'action', action: 'close' }, 'hook:left');
     expect(swipe(d, 'left', 'app').closes).toBe(true);

@@ -8,6 +8,8 @@
  * - The same card may sit on several hooks; each widgets card has its own widgets.
  * - Status menu is a page and an action in one, top hook only; it replaces the status-bar tap. Another action dropped
  *   there puts the page back to default; another card dropped there clears the hook.
+ * - Back is alone on its hook, on any edge (2026-11-26: the N9's are the only gestures, so Android's back swipe is this).
+ *   Dropped on a hook it clears it; anything dropped on a Back hook replaces it, as for Status menu.
  * - Applications and the task list must be on the deck or a hook. While one is not, nothing else may change.
  * - One card does not loop; two or more loop. */
 
@@ -84,8 +86,8 @@ export function drop(prev: Deck, drag: Drag, zone: Zone, at?: number): Deck {
   const d = clone(prev);
   if (drag.kind === 'action') {
     const h = d.hooks[zone.slice(5) as HookId];
-    if (drag.action === 'status') { h.actions = ['status']; h.card = null; }
-    else { if (h.actions.includes('status')) h.actions = []; h.actions.push(drag.action); }
+    if (drag.action === 'status' || drag.action === 'back') { h.actions = [drag.action]; h.card = null; }
+    else { if (alone(h)) h.actions = []; h.actions.push(drag.action); }
     return d;
   }
   let c: Card;
@@ -96,10 +98,13 @@ export function drop(prev: Deck, drag: Drag, zone: Zone, at?: number): Deck {
   if (zone === 'deck') { d.cards.splice(at ?? d.cards.length, 0, c); return d; }
   const h = d.hooks[zone.slice(5) as HookId];
   if (drag.from === 'deck') { d.cards.splice(drag.index!, 0, c); c = { ...c }; }   // a home page on a hook stays on the deck
-  if (h.actions.includes('status')) h.actions = [];                                 // a card replaces Status menu
+  if (alone(h)) h.actions = [];                                                     // a card replaces Status menu or Back
   h.card = c;
   return d;
 }
+
+/** Status menu or Back: an action that is its hook's only content. */
+function alone(h: { actions: ActionId[] }) { return h.actions.includes('status') || h.actions.includes('back'); }
 
 export function removeAction(prev: Deck, h: HookId, a: ActionId): Deck {
   const d = clone(prev);
