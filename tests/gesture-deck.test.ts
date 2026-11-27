@@ -123,13 +123,54 @@ describe('gesture deck page', () => {
     expect(w.find('.gd-hook--top').classes()).not.toContain('is-empty');
     expect(w.text()).not.toContain('Left to right is the order');
   });
-  it('guides show once as bubbles and the N9 info buttons bring them back', async () => {
+  it('the guide shows once as a bubble and the N9 info button brings it back', async () => {
     const w = mount(XGestureDeck, { props: { guides: true } });
-    expect(w.findAll('.gd-bubble').length).toBe(3);
+    expect(w.findAll('.gd-bubble').length).toBe(1);
     await w.find('.gd-bubble button').trigger('click');
-    expect(w.findAll('.gd-bubble').length).toBe(2);
+    expect(w.findAll('.gd-bubble').length).toBe(0);
     await w.findAll('.hd-info-button')[0]!.trigger('click');
-    expect(w.findAll('.gd-bubble').length).toBe(3);
+    expect(w.findAll('.gd-bubble').length).toBe(1);
+  });
+  it('has no title of its own: the finger buttons come first (2026-11-27)', () => {
+    const w = mount(XGestureDeck, { props: { guides: false } });
+    expect(w.find('.gd-h').exists()).toBe(false);
+    expect(w.find('.gd-fingers').text()).toContain('1 finger');
+    expect(w.find('.gd-fingers .hd-info-button').exists()).toBe(true);
+  });
+  it('the palette is Pages | Actions | Shortcuts, one group at a time, each with its line', async () => {
+    const w = mount(XGestureDeck, { props: { guides: false } });
+    expect(w.find('.gd-tray').exists()).toBe(true); expect(w.find('.gd-actions').exists()).toBe(false);
+    expect(w.text()).toContain('Drop on the deck to add a home page');
+    (w.vm as unknown as { tab: string }).tab = 'actions'; await nextTick();
+    const chips = () => w.findAll('.gd-actions .gd-chip').map((c) => c.text());
+    expect(chips()).toContain('Close app'); expect(chips()).not.toContain('Torch');
+    expect(w.text()).toContain('Run when the swipe ends');
+    (w.vm as unknown as { tab: string }).tab = 'shortcuts'; await nextTick();
+    expect(chips()).toContain('Torch'); expect(chips()).toContain('Back'); expect(chips()).not.toContain('Close app');
+    expect(w.find('.gd-tray').exists()).toBe(false);
+    expect(w.text()).toContain('Replace the swipe');
+  });
+  it('a shortcut fills its whole hook', () => {
+    const d = drop(n9Deck(), { kind: 'action', action: 'torch' }, 'hook:left');
+    const w = mount(XGestureDeck, { props: { guides: false, modelValue: d } });
+    const s = w.find('.gd-hook--left .gd-shortcut');
+    expect(s.exists()).toBe(true); expect(s.text()).toContain('Torch');
+    expect(w.find('.gd-hook--left .gd-slots').classes()).toContain('is-alone');
+    expect(w.findAll('.gd-hook--left .gd-chip').length).toBe(0);
+  });
+  it('two fingers: own hooks, the pages fixed, Same as one finger', async () => {
+    const w = mount(XGestureDeck, { props: { guides: false, fingers: 2 } });
+    const vm = w.vm as unknown as { decks: { one: { hooks: Record<string, { actions: string[] }> } }; deck: { hooks: Record<string, { actions: string[] }> }; reset: () => void };
+    expect(w.text()).toContain('here only the swipes change');
+    expect(w.find('.gd-deck .gd-card').classes()).toContain('is-fixed');
+    expect(w.findAll('.gd-btn').map((b) => b.text())).toContain('Same as one finger');
+    await w.findAll('.gd-deck .gd-card')[0]!.trigger('keydown', { key: 'Enter' });
+    await w.findAll('.gd-sheet button').find((x) => x.text() === 'Swipe from left')!.trigger('click'); await nextTick();
+    expect((vm.deck.hooks.left as unknown as { card: { type: string } }).card.type).toBe('events');   // two fingers' left
+    expect(w.findAll('.gd-deck .gd-card').length).toBe(3);                       // the pages stay
+    expect((vm.decks.one.hooks.left as unknown as { card: unknown }).card).toBeNull();   // one finger untouched
+    vm.reset(); await nextTick();
+    expect(w.find('.gd-hook--left').classes()).toContain('is-empty');
   });
   it('Enter on a card opens Move to…, which moves it', async () => {
     const w = mount(XGestureDeck, { props: { guides: false } });

@@ -1,23 +1,47 @@
 <script setup lang="ts">
 /**
- * Etesian settings → Gestures (2026-11-25): the home screen as a deck of cards, with the four edge swipes as hooks
- * around it. Drag cards between the deck, the hooks and the tray; drag actions onto hooks; tap a card for Move to….
- * On touch a card is picked up by holding it (as on the N9), so a plain swipe scrolls the row. Each section has an N9
- * info button; its guide shows once as a bubble. Rules: gestureDeck.ts.
+ * Etesian settings → Home screen and gestures (2026-11-25, 2026-11-27): the home screen as a deck of cards, with the
+ * four edge swipes as hooks around it. No title of its own (the page has it): 1 | 2 | 3 fingers first, each with its own
+ * hooks (two and three fingers edit only hooks; the cards are one finger's). The palette is Pages | Actions | Shortcuts,
+ * one group at a time. A shortcut fills its hook (it is alone there). Drag onto the deck and hooks; tap a card for
+ * Move to…. On touch a card is picked up by holding it (as on the N9). Rules: gestureDeck.ts.
  */
 import { computed, onBeforeUnmount, ref } from 'vue';
 import HdInfoButton from '../../components/HdInfoButton.vue';
+import HdTabBar from '../../components/HdTabBar.vue';
 import {
-  ACTIONS, CARDS, HOOKS, canDrop, drop, missing, n9Deck, onDeck, placed, removeAction,
-  type ActionId, type Card, type CardType, type Deck, type Drag, type HookId, type Zone,
+  ACTIONS, CARDS, HOOKS, canDrop, drop, forFingers, missing, n9Deck, onDeck, placed, removeAction, setForFingers, shortcutOf,
+  type ActionId, type Card, type CardType, type Deck, type Decks, type Drag, type Fingers, type HookId, type Zone,
 } from './gestureDeck';
 
-const props = withDefaults(defineProps<{ modelValue?: Deck; guides?: boolean }>(), { guides: true });
+const props = withDefaults(defineProps<{ modelValue?: Deck; guides?: boolean; fingers?: Fingers; tab?: 'pages' | 'actions' | 'shortcuts' }>(),
+  { guides: true, fingers: 1, tab: 'pages' });
 const emit = defineEmits<{ 'update:modelValue': [d: Deck]; info: [section: string] }>();
 
-const deck = ref<Deck>(props.modelValue ?? n9Deck());
-const history = ref<Deck[]>([]);
-const set = (d: Deck) => { history.value.push(deck.value); deck.value = d; emit('update:modelValue', d); };
+/* One finger's deck and the two and three fingers' hooks; [deck] is the one being edited. */
+const decks = ref<Decks>({ one: props.modelValue ?? n9Deck(), more: {} });
+const fingers = ref<Fingers>(props.fingers);
+const one = computed(() => fingers.value === 1);
+const deck = computed(() => forFingers(decks.value, fingers.value));
+const history = ref<Decks[]>([]);
+const set = (d: Deck) => {
+  if (!one.value && (d.cards !== deck.value.cards && JSON.stringify(d.cards) !== JSON.stringify(deck.value.cards))) return;   // pages are one finger's
+  history.value.push(decks.value); decks.value = setForFingers(decks.value, fingers.value, d); if (one.value) emit('update:modelValue', d);
+};
+const FINGER_TABS = [{ id: '1', label: '1 finger' }, { id: '2', label: '2 fingers' }, { id: '3', label: '3 fingers' }];
+const fingerNote = computed(() => (one.value ? "Swipes with one finger, and the home screen's pages"
+  : `Swipes with ${fingers.value} fingers. The home screen's pages are one finger's: here only the swipes change`));
+
+/* The palette, one group at a time (2026-11-27, owner: no scrolling to find things). */
+type Tab = 'pages' | 'actions' | 'shortcuts';
+const tab = ref<Tab>(props.tab);
+const TABS = [{ id: 'pages', label: 'Pages' }, { id: 'actions', label: 'Actions' }, { id: 'shortcuts', label: 'Shortcuts' }];
+const TAB_LINE: Record<Tab, string> = {
+  pages: 'Drop on the deck to add a home page, or on a swipe to make a page only it opens',
+  actions: 'Run when the swipe ends, and go with a page and each other',
+  shortcuts: 'Replace the swipe: they follow your finger, and are alone on their side',
+};
+const palette = computed(() => (Object.keys(ACTIONS) as ActionId[]).filter((a) => !!ACTIONS[a].shortcut === (tab.value === 'shortcuts')));
 const miss = computed(() => missing(deck.value));
 const tray = computed(() => (Object.keys(CARDS) as CardType[]).filter((t) => CARDS[t].multi || !placed(deck.value, t)));
 
@@ -51,7 +75,7 @@ const GUIDES: Record<string, string> = {
   cards: 'Drop on the deck to add a home page; drop on a hook to make a page that swipe opens like an app, never in the task list. Widgets can be added as often as you like.',
   actions: "They run at the end of the swipe and don't change where you land. Status menu is a page and an action in one, top only.",
 };
-const open = ref<Record<string, boolean>>(props.guides ? { deck: true, cards: true, actions: true } : {});
+const open = ref<Record<string, boolean>>(props.guides ? { deck: true } : {});
 const info = (k: string) => { open.value[k] = !open.value[k]; emit('info', k); };
 
 /* Drag and drop. Mouse: straight away. Touch: hold 280 ms, then drag; a swipe before that scrolls. */
@@ -112,26 +136,37 @@ const moveTo = (z: Zone) => { const d = menuFor.value; menuFor.value = null; if 
 
 const unset = (h: HookId, a: ActionId) => { if (!miss.value.length) set(removeAction(deck.value, h, a)); };
 const clearStatus = () => set(removeAction(deck.value, 'top', 'status'));
-const undo = () => { const p = history.value.pop(); if (p) { deck.value = p; emit('update:modelValue', p); } };
-const reset = () => set(n9Deck());
+const undo = () => { const p = history.value.pop(); if (p) { decks.value = p; emit('update:modelValue', p.one); } };
+/* One finger: back to the N9; two or three: the same as one finger again. */
+const reset = () => {
+  if (one.value) return set(n9Deck());
+  history.value.push(decks.value); const more = { ...decks.value.more }; delete more[fingers.value as 2 | 3]; decks.value = { ...decks.value, more };
+};
 const hookEmpty = (h: HookId) => !deck.value.hooks[h].card && !deck.value.hooks[h].actions.length;
 const zoneClass = (z: Zone) => (over.value?.zone === z ? (over.value.ok ? 'is-over' : 'is-deny') : '');
 const cardOnly = (c: Card) => !onDeck(deck.value, c);
-defineExpose({ deck, undo, reset });
+const cardDrag = (e: PointerEvent, d: Drag) => { if (one.value) start(e, d); };
+defineExpose({ deck, decks, fingers, tab, undo, reset });
 </script>
 
 <template>
   <div class="gd" :class="{ 'is-locked': miss.length }">
-    <h2 class="gd-h">Home screen and swipes<HdInfoButton label="About home screen and swipes" @click="info('deck')" /></h2>
+    <div class="gd-fingers">
+      <HdTabBar :tabs="FINGER_TABS" :model-value="String(fingers)" label="Fingers" id-prefix="gd-fingers" @update:model-value="(v: string) => (fingers = Number(v) as Fingers)" />
+      <HdInfoButton label="About home screen and swipes" @click="info('deck')" />
+    </div>
+    <p class="gd-note">{{ fingerNote }}</p>
     <p v-if="open.deck" class="gd-bubble">{{ GUIDES.deck }}<button type="button" @click="open.deck = false">Got it</button></p>
     <div class="gd-board">
       <div v-for="h in HOOKS" :key="h" class="gd-hook" :class="['gd-hook--' + h, { 'is-empty': hookEmpty(h) }, zoneClass(('hook:' + h) as Zone)]" :data-zone="'hook:' + h">
         <div class="gd-lbl"><b>{{ { top: '↓', left: '→', right: '←', bottom: '↑' }[h] }}</b> {{ { top: 'From top', left: 'Left', right: 'Right', bottom: 'From bottom' }[h] }}<span v-if="hookEmpty(h)"> · N9</span></div>
-        <div v-if="!hookEmpty(h)" class="gd-slots">
-          <template v-if="deck.hooks[h].actions.includes('status')">
-            <div class="gd-card gd-card--mini"><span class="gd-art" v-html="art('status')" /><span class="gd-nm">Status menu</span></div>
-            <span class="gd-chip gd-chip--combo">Status menu <button type="button" aria-label="Remove Status menu" @click="clearStatus">×</button></span>
-          </template>
+        <div v-if="!hookEmpty(h)" class="gd-slots" :class="{ 'is-alone': shortcutOf(deck.hooks[h]) }">
+          <div v-if="shortcutOf(deck.hooks[h])" class="gd-shortcut">
+            <span v-if="shortcutOf(deck.hooks[h]) === 'status'" class="gd-art" v-html="art('status')" />
+            <b>{{ ACTIONS[shortcutOf(deck.hooks[h])!].name }}</b>
+            <button type="button" :aria-label="'Remove ' + ACTIONS[shortcutOf(deck.hooks[h])!].name"
+              @click="shortcutOf(deck.hooks[h]) === 'status' ? clearStatus() : unset(h, shortcutOf(deck.hooks[h])!)">×</button>
+          </div>
           <template v-else>
             <div v-if="deck.hooks[h].card" class="gd-card gd-card--mini" :class="{ 'is-only': cardOnly(deck.hooks[h].card!), 'is-req': CARDS[deck.hooks[h].card!.type].required }"
               tabindex="0" role="button" :aria-label="name(deck.hooks[h].card!)"
@@ -144,31 +179,29 @@ defineExpose({ deck, undo, reset });
         </div>
       </div>
       <div class="gd-deck" :class="zoneClass('deck')" data-zone="deck">
-        <div v-for="(c, i) in deck.cards" :key="c.id" class="gd-card" :class="{ 'is-req': CARDS[c.type].required }" tabindex="0" role="button" :aria-label="name(c)"
-          @pointerdown="start($event, { kind: 'card', type: c.type, from: 'deck', index: i })" @keydown.enter.prevent="menuFor = { kind: 'card', type: c.type, from: 'deck', index: i }">
+        <div v-for="(c, i) in deck.cards" :key="c.id" class="gd-card" :class="{ 'is-req': CARDS[c.type].required, 'is-fixed': !one }" tabindex="0" role="button" :aria-label="name(c)"
+          @pointerdown="cardDrag($event, { kind: 'card', type: c.type, from: 'deck', index: i })" @keydown.enter.prevent="menuFor = { kind: 'card', type: c.type, from: 'deck', index: i }">
           <span class="gd-art" v-html="art(c.type, c.variant)" /><span class="gd-nm">{{ name(c) }}</span>
         </div>
         <span class="gd-loop">{{ deck.cards.length > 1 ? '↺ loops' : '' }}</span>
       </div>
     </div>
 
-    <h2 class="gd-h">Cards<HdInfoButton label="About cards" @click="info('cards')" /></h2>
-    <p v-if="open.cards" class="gd-bubble">{{ GUIDES.cards }}<button type="button" @click="open.cards = false">Got it</button></p>
-    <div class="gd-tray" :class="zoneClass('tray')" data-zone="tray">
+    <div class="gd-tabs"><HdTabBar v-model="tab" :tabs="TABS" label="Palette" id-prefix="gd-tab" /></div>
+    <p class="gd-note">{{ TAB_LINE[tab] }}</p>
+    <div v-if="tab === 'pages'" class="gd-tray" :class="zoneClass('tray')" data-zone="tray">
       <div v-for="t in tray" :key="t" class="gd-card" :class="{ 'is-req': CARDS[t].required, 'is-need': miss.includes(t) }" tabindex="0" role="button" :aria-label="CARDS[t].name"
         @pointerdown="start($event, { kind: 'card', type: t, from: 'tray' })" @keydown.enter.prevent="menuFor = { kind: 'card', type: t, from: 'tray' }">
         <span class="gd-art" v-html="art(t)" /><span class="gd-nm">{{ CARDS[t].name }}</span>
       </div>
     </div>
 
-    <h2 class="gd-h">Actions<HdInfoButton label="About actions" @click="info('actions')" /></h2>
-    <p v-if="open.actions" class="gd-bubble">{{ GUIDES.actions }}<button type="button" @click="open.actions = false">Got it</button></p>
-    <div class="gd-actions">
-      <span v-for="(a, id) in ACTIONS" :key="id" class="gd-chip" :class="{ 'gd-chip--combo': id === 'status' }" @pointerdown="start($event, { kind: 'action', action: id })">{{ a.name }}</span>
+    <div v-else class="gd-actions">
+      <span v-for="id in palette" :key="id" class="gd-chip" :class="{ 'gd-chip--combo': ACTIONS[id].shortcut }" @pointerdown="start($event, { kind: 'action', action: id })">{{ ACTIONS[id].name }}</span>
     </div>
 
     <p v-if="miss.length" class="gd-warn" role="alert">Place {{ miss.map((t) => CARDS[t].name).join(' and ') }} on the home screen or a swipe.</p>
-    <div class="gd-btns"><button type="button" class="gd-btn" :disabled="!history.length" @click="undo">Undo</button><button type="button" class="gd-btn" @click="reset">Back to N9 defaults</button></div>
+    <div class="gd-btns"><button type="button" class="gd-btn" :disabled="!history.length" @click="undo">Undo</button><button type="button" class="gd-btn" @click="reset">{{ one ? 'Back to N9 defaults' : 'Same as one finger' }}</button></div>
 
     <div v-if="menuFor" class="gd-sheet" role="dialog" aria-label="Move to">
       <h3>Move {{ menuFor.kind === 'card' ? CARDS[menuFor.type].name : '' }} to…</h3>
@@ -187,9 +220,20 @@ defineExpose({ deck, undo, reset });
 .gd-bubble button { all: unset; cursor: pointer; color: var(--gd-accent); white-space: nowrap; font-weight: 500; margin-left: auto; }
 .gd-board { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; background: #111214; border-radius: 18px; padding: 10px; }
 .gd-hook { border: 1.5px dashed var(--gd-line); border-radius: 14px; padding: 8px; display: flex; flex-direction: column; gap: 6px; align-items: center; min-height: 110px; }
+.gd-hook--top, .gd-hook--bottom { min-height: 0; padding: 4px 8px; gap: 4px; }
+.gd-shortcut { align-self: stretch; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 44px;
+  background: #26272a; border: 1px solid #47484c; border-radius: 10px; padding: 8px; }
+.gd-shortcut b { font-weight: 600; font-size: 13px; } .gd-shortcut button { all: unset; cursor: pointer; color: var(--gd-dim); }
+.gd-shortcut .gd-art svg { width: 52px; height: 45px; border-radius: 8px; }
+.gd-slots.is-alone { flex: 1; align-self: stretch; }
+.gd-fingers { display: flex; align-items: center; gap: 10px; margin-top: 8px; } .gd-fingers .hd-tab-bar { flex: 1; }
+.gd-tabs { margin-top: 12px; }
+.gd-note { font-size: 12px; color: var(--gd-dim); margin: 6px 0; }
+.gd-card.is-fixed { opacity: .6; cursor: default; }
 .gd-hook--top { grid-column: 2; grid-row: 1; } .gd-hook--bottom { grid-column: 2; grid-row: 3; }
 .gd-hook--left { grid-column: 1; grid-row: 2; } .gd-hook--right { grid-column: 3; grid-row: 2; }
 .gd-hook.is-empty { min-height: 0; padding: 4px 8px; justify-content: center; }
+.gd-hook--left.is-empty, .gd-hook--right.is-empty { min-height: 110px; }
 .gd-hook--left.is-empty .gd-lbl, .gd-hook--right.is-empty .gd-lbl { writing-mode: vertical-rl; }
 .gd-lbl { font-size: 11px; color: var(--gd-dim); letter-spacing: .06em; text-transform: uppercase; } .gd-lbl b { color: var(--gd-accent); }
 .gd-slots { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-items: center; }
