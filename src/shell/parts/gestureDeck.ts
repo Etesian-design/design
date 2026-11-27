@@ -8,8 +8,12 @@
  * - The same card may sit on several hooks; each widgets card has its own widgets.
  * - Status menu is a page and an action in one, top hook only; it replaces the status-bar tap. Another action dropped
  *   there puts the page back to default; another card dropped there clears the hook.
- * - Back is alone on its hook, on any edge (2026-11-26: the N9's are the only gestures, so Android's back swipe is this).
- *   Dropped on a hook it clears it; anything dropped on a Back hook replaces it, as for Status menu.
+ * - Actions and shortcuts (2026-11-27). An action runs at the end of the swipe and changes nothing else: it goes with a
+ *   card and other actions (Close app). A shortcut replaces the swipe: it answers the finger at once (the status menu
+ *   follows it, the others show their icon), letting go back where it began cancels it, and it is alone on its hook.
+ *   Dropped on a hook a shortcut clears it; anything dropped on a shortcut's hook replaces it. Back is a shortcut on any
+ *   edge (2026-11-26: the N9's are the only gestures, so Android's back swipe is this).
+ * - Two and three fingers (2026-11-27) have their own hooks, one finger's until changed; the deck's cards are shared.
  * - Applications and the task list must be on the deck or a hook. While one is not, nothing else may change.
  * - One card does not loop; two or more loop. */
 
@@ -28,16 +32,16 @@ export const CARDS: Record<CardType, { name: string; required?: boolean; multi?:
   widgets: { name: 'Widgets', multi: true },
   glance: { name: 'Glance news' },
 };
-/* Actions run at the end of the swipe and never change where you land. Status menu is the one that is also a page. */
-export const ACTIONS: Record<ActionId, { name: string; topOnly?: boolean }> = {
+/* Actions (shortcut false) run at the end of the swipe and never change where you land; shortcuts are the swipe itself. */
+export const ACTIONS: Record<ActionId, { name: string; topOnly?: boolean; shortcut?: boolean }> = {
   close: { name: 'Close app' },
-  status: { name: 'Status menu', topOnly: true },
-  back: { name: 'Back' },
-  previous: { name: 'Previous app' },
-  lock: { name: 'Lock screen' },
-  screenshot: { name: 'Screenshot' },
-  torch: { name: 'Torch' },
-  silent: { name: 'Silent' },
+  status: { name: 'Status menu', topOnly: true, shortcut: true },
+  back: { name: 'Back', shortcut: true },
+  previous: { name: 'Previous app', shortcut: true },
+  lock: { name: 'Lock screen', shortcut: true },
+  screenshot: { name: 'Screenshot', shortcut: true },
+  torch: { name: 'Torch', shortcut: true },
+  silent: { name: 'Silent', shortcut: true },
   onehand: { name: 'Single hand' },
   rotation: { name: 'Rotation lock' },
   media: { name: 'Play / pause' },
@@ -86,7 +90,7 @@ export function drop(prev: Deck, drag: Drag, zone: Zone, at?: number): Deck {
   const d = clone(prev);
   if (drag.kind === 'action') {
     const h = d.hooks[zone.slice(5) as HookId];
-    if (drag.action === 'status' || drag.action === 'back') { h.actions = [drag.action]; h.card = null; }
+    if (ACTIONS[drag.action].shortcut) { h.actions = [drag.action]; h.card = null; }
     else { if (alone(h)) h.actions = []; h.actions.push(drag.action); }
     return d;
   }
@@ -98,13 +102,24 @@ export function drop(prev: Deck, drag: Drag, zone: Zone, at?: number): Deck {
   if (zone === 'deck') { d.cards.splice(at ?? d.cards.length, 0, c); return d; }
   const h = d.hooks[zone.slice(5) as HookId];
   if (drag.from === 'deck') { d.cards.splice(drag.index!, 0, c); c = { ...c }; }   // a home page on a hook stays on the deck
-  if (alone(h)) h.actions = [];                                                     // a card replaces Status menu or Back
+  if (alone(h)) h.actions = [];                                                     // a card replaces a shortcut
   h.card = c;
   return d;
 }
 
 /** Status menu or Back: an action that is its hook's only content. */
-function alone(h: { actions: ActionId[] }) { return h.actions.includes('status') || h.actions.includes('back'); }
+export function alone(h: { actions: ActionId[] }) { return h.actions.some((a) => ACTIONS[a].shortcut); }
+export const shortcutOf = (h: Hook): ActionId | undefined => h.actions.find((a) => ACTIONS[a].shortcut);
+
+/* Two and three fingers: their own hooks over the shared cards; one finger's until set. */
+export type Fingers = 1 | 2 | 3;
+export interface Decks { one: Deck; more: Partial<Record<2 | 3, Record<HookId, Hook>>> }
+export const forFingers = (ds: Decks, n: Fingers): Deck =>
+  n === 1 || !ds.more[n] ? ds.one : { cards: ds.one.cards, hooks: ds.more[n]! };
+export function setForFingers(ds: Decks, n: Fingers, d: Deck): Decks {
+  if (n === 1) return { ...ds, one: d };
+  return { ...ds, more: { ...ds.more, [n]: d.hooks } };
+}
 
 export function removeAction(prev: Deck, h: HookId, a: ActionId): Deck {
   const d = clone(prev);

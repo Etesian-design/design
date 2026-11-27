@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import { n9Deck, canDrop, drop, missing, swipe, removeAction, onDeck, card, loops } from '../src/shell/parts/gestureDeck';
+import { n9Deck, canDrop, drop, missing, swipe, removeAction, onDeck, card, loops, alone, shortcutOf, forFingers, setForFingers, ACTIONS } from '../src/shell/parts/gestureDeck';
 import XGestureDeck from '../src/shell/parts/XGestureDeck.vue';
 import HdInfoButton from '../src/components/HdInfoButton.vue';
 
@@ -68,6 +68,29 @@ describe('gesture deck rules', () => {
     const c = drop(d, { kind: 'card', type: 'glance', from: 'tray' }, 'hook:right');
     expect(c.hooks.right.actions).toEqual([]); expect(c.hooks.right.card?.type).toBe('glance');
     expect(swipe(d, 'right', 'home').result).toBe('nothing');
+  });
+  it('shortcuts are alone on their hook; actions go with a card and each other (2026-11-27)', () => {
+    const shortcuts = Object.entries(ACTIONS).filter(([, a]) => a.shortcut).map(([k]) => k).sort();
+    expect(shortcuts).toEqual(['back', 'lock', 'previous', 'screenshot', 'silent', 'status', 'torch']);
+    let d = drop(n9Deck(), { kind: 'card', type: 'glance', from: 'tray' }, 'hook:left');
+    d = drop(d, { kind: 'action', action: 'media' }, 'hook:left');
+    d = drop(d, { kind: 'action', action: 'close' }, 'hook:left');
+    expect(d.hooks.left.card?.type).toBe('glance'); expect(d.hooks.left.actions).toEqual(['media', 'close']);
+    expect(alone(d.hooks.left)).toBe(false);
+    const s = drop(d, { kind: 'action', action: 'silent' }, 'hook:left');
+    expect(s.hooks.left).toEqual({ card: null, actions: ['silent'] }); expect(shortcutOf(s.hooks.left)).toBe('silent');
+    expect(drop(s, { kind: 'action', action: 'rotation' }, 'hook:left').hooks.left).toEqual({ card: null, actions: ['rotation'] });
+  });
+  it('two and three fingers have their own hooks over the shared cards, one finger\'s until set', () => {
+    const one = n9Deck();
+    let ds = { one, more: {} };
+    expect(forFingers(ds, 2)).toBe(one);
+    const two = drop(one, { kind: 'action', action: 'torch' }, 'hook:left');
+    ds = setForFingers(ds, 2, two);
+    expect(forFingers(ds, 2).hooks.left.actions).toEqual(['torch']);
+    expect(forFingers(ds, 1).hooks.left.actions).toEqual([]);
+    expect(forFingers(ds, 3)).toBe(one);
+    expect(forFingers(ds, 2).cards).toBe(one.cards);
   });
   it('Close app can go on any hook; without it the top still lands on the task list', () => {
     let d = drop(n9Deck(), { kind: 'action', action: 'close' }, 'hook:left');
