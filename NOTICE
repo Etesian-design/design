@@ -5,3 +5,7 @@ Licensed under the GNU Affero General Public License, version 3 only (AGPL-3.0-o
 terms in ADDITIONAL-TERMS.md (section 7(b) attribution, section 7(e) names and logos, the Phorepoc exception).
 
 Fira Sans font files come from @fontsource/fira-sans (SIL OFL-1.1). No Nokia fonts, icons, wallpapers or sounds are included.
+
+The example app icons in src/icon-examples/ come from the Reversal icon theme by yeyushengfan258
+(https://github.com/yeyushengfan258/Reversal-icon-theme), licensed under GPL-3.0 (src/icon-examples/COPYING); see
+src/icon-examples/README.md for the changes made.

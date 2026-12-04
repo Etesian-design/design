@@ -1,0 +1,54 @@
+<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g transform="translate(48 48) scale(1) translate(-48 -48)"><g transform="matrix(1.7454545454545454 0 0 1.7454545454545454 -7.8545454545454545 -7.8545454545454545)"><svg xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:svg="http://www.w3.org/2000/svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="64" height="64" version="1.1" viewBox="0 0 16.933 16.933" id="svg37_indicatorweather">
+  
+  <defs id="defs15_indicatorweather">
+    <filter id="filter2761_indicatorweather" x="-.024" y="-.024" width="1.048" height="1.048" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="0.14552168" id="feGaussianBlur2_indicatorweather"></feGaussianBlur>
+    </filter>
+    <linearGradient id="linearGradient4673_indicatorweather" x1="1.2573" x2="15.644" y1="15.429" y2="1.1082" gradientUnits="userSpaceOnUse" gradientTransform="translate(-5.4256159,2.4153676)">
+      <stop stop-color="#32dcff" offset="0" id="stop5_indicatorweather"></stop>
+      <stop stop-color="#3296ff" offset="1" id="stop7_indicatorweather"></stop>
+    </linearGradient>
+    <linearGradient id="linearGradient4691_indicatorweather" x1="10.574" x2="15.644" y1="6.1782" y2="1.1082" gradientTransform="translate(-6.7e-6)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff" offset="0" id="stop10_indicatorweather"></stop>
+      <stop stop-color="#c8e6fa" offset="1" id="stop12_indicatorweather"></stop>
+    </linearGradient>
+    <style type="text/css" id="style866_indicatorweather"></style>
+    <filter id="filter1057_indicatorweather" x="-.027" y="-.027" width="1.054" height="1.054" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="0.61875" id="feGaussianBlur868_indicatorweather"></feGaussianBlur>
+    </filter>
+    <linearGradient id="linearGradient1053_indicatorweather" x1="-127" x2="-72" y1="60" y2="5" gradientTransform="matrix(0.26457812,0,0,0.26457812,34.792022,-0.13493486)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#32d7ff" offset="0" id="stop871_indicatorweather"></stop>
+      <stop stop-color="#329bff" offset="1" id="stop873_indicatorweather"></stop>
+    </linearGradient>
+    <style type="text/css" id="style876_indicatorweather"></style>
+    <style type="text/css" id="style878_indicatorweather"></style>
+    <style type="text/css" id="style880_indicatorweather"></style>
+    <style type="text/css" id="style882_indicatorweather"></style>
+    <style type="text/css" id="style884_indicatorweather"></style>
+    <style type="text/css" id="style886_indicatorweather"></style>
+    <style type="text/css" id="style888_indicatorweather"></style>
+    <linearGradient xlink:href="#linearGradient4691_indicatorweather" id="linearGradient990_indicatorweather" gradientUnits="userSpaceOnUse" gradientTransform="matrix(3.779602,0,0,3.779602,-2.5323333e-5,0)" x1="10.574" y1="6.1782" x2="15.644" y2="1.1082"></linearGradient>
+  </defs>
+  <metadata id="metadata17_indicatorweather">
+    <rdf:rdf>
+      <cc:work rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"></dc:type>
+        <dc:title></dc:title>
+      </cc:work>
+    </rdf:rdf>
+  </metadata>
+  
+  
+  
+  <path id="path25_indicatorweather" style="stroke-width:3.7796;fill:#fafafa;fill-opacity:1;opacity:0.2" d="M 19.5 4.5 C 19.317857 4.5 19.141471 4.5209691 18.960938 4.5273438 A 40.392606 40.392606 0 0 0 59.199219 43.488281 C 59.286848 41.808807 59.488624 40.532506 59.5 38.488281 L 59.5 23.630859 C 59.494308 21.172944 59.432365 19.027887 59.296875 17.128906 C 58.164174 9.9563565 52.000744 4.5 44.5 4.5 L 19.5 4.5 z " transform="scale(0.26457812)"></path>
+  <path id="path27_indicatorweather" style="stroke-width:3.7796;fill:url(#linearGradient990_indicatorweather);opacity:0.8" d="M 34.167969 4.5 C 34.173644 4.6275687 34.174028 4.7553399 34.181641 4.8828125 C 34.24081 5.7206747 34.34185 6.5550419 34.484375 7.3828125 C 34.626896 8.2105075 34.810735 9.0305176 35.035156 9.8398438 C 35.260152 10.64883 35.525442 11.446025 35.830078 12.228516 C 36.133992 13.011422 36.476892 13.77868 36.857422 14.527344 C 37.238708 15.275667 37.657247 16.004417 38.111328 16.710938 C 38.565145 17.417874 39.05402 18.101661 39.576172 18.759766 C 40.098362 19.417265 40.653085 20.048262 41.238281 20.650391 C 41.823212 21.25301 42.437924 21.825986 43.080078 22.367188 C 43.722232 22.908086 44.391032 23.416512 45.083984 23.890625 C 45.777088 24.364927 46.493484 24.804277 47.230469 25.207031 C 47.967567 25.609861 48.7244 25.975534 49.498047 26.302734 C 50.27158 26.629742 51.060985 26.917847 51.863281 27.166016 C 52.66554 27.41423 53.479726 27.622193 54.302734 27.789062 C 55.126007 27.956159 55.957148 28.081965 56.792969 28.166016 C 57.628903 28.249605 58.468502 28.291322 59.308594 28.291016 C 59.372416 28.288707 59.436215 28.286007 59.5 28.283203 L 59.5 23.630859 C 59.49469 21.211203 59.437415 19.093922 59.310547 17.216797 C 58.214614 10.000976 52.031319 4.5 44.5 4.5 L 34.167969 4.5 z " transform="scale(0.26457812)"></path>
+  <circle cx="5.4716" cy="11.562" r="2.3167" fill="#fff" opacity=".1" id="circle29_indicatorweather"></circle>
+  <circle cx="9.5407" cy="6.9317" r="1.1942" fill="#fff" opacity=".1" id="circle31_indicatorweather"></circle>
+  <text x="5.4422855" y="12.438681" fill="#ffffff" font-family="sans-serif" font-size="5.1441px" letter-spacing="0px" stroke-width=".1286" word-spacing="0px" style="line-height:1.25" xml:space="preserve" id="text35_indicatorweather"><tspan x="5.4422855" y="12.438681" fill="#ffffff" stroke-width=".1286" id="tspan33_indicatorweather">6°</tspan></text>
+  <circle cx="-319.36996" cy="-338.47479" r="0" fill="#5e4aa6" id="circle892_indicatorweather" style="stroke-width:0.264578"></circle>
+  <circle cx="-288.02975" cy="-348.87265" r="0" id="circle894_indicatorweather" style="fill:#5e4aa6;stroke-width:0.26458"></circle>
+  <circle cx="2.8840337" cy="-14.051351" r="0" fill-rule="evenodd" id="circle896_indicatorweather" style="fill:#5e4aa6;stroke-width:0.26458"></circle>
+  <circle cx="-267.25977" cy="-367.79266" r="0" id="circle898_indicatorweather" style="fill:#5e4aa6;stroke-width:0.26458"></circle>
+  <circle cx="23.653234" cy="-32.961651" r="0" fill-rule="evenodd" id="circle900_indicatorweather" style="fill:#5e4aa6;stroke-width:0.26458"></circle>
+</svg></g></g></svg>

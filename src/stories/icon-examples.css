@@ -1,0 +1,3 @@
+/* the object layer of an example icon fills its squircle */
+.hd-icon-example { position: absolute; inset: 0; }
+.hd-icon-example > svg { display: block; width: 100%; height: 100%; }
