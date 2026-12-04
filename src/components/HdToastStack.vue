@@ -22,7 +22,7 @@ onBeforeUnmount(() => timers.forEach((t) => clearTimeout(t)));
 <template>
   <div class="hd-toast-region hd-toast-stack" :class="{ 'is-inline': inline }" role="status" aria-live="polite">
     <TransitionGroup name="hd-toast">
-      <div v-for="t in toasts" :key="t.id" class="hd-toast hd-on-banner" :class="`hd-toast--${t.tone ?? 'default'}`" data-test="toast"
+      <div v-for="t in toasts" :key="t.id" class="hd-toast hd-sqf hd-on-banner" :class="`hd-toast--${t.tone ?? 'default'}`" data-test="toast"
            @mouseenter="pause(t)" @mouseleave="arm(t)" @focusin="pause(t)" @focusout="arm(t)">
         <span class="hd-toast__text">{{ t.text }}</span>
         <button v-if="t.action" type="button" class="hd-toast__action hd-focusable" data-test="toast-action" @click="close(t.id, true)">{{ t.action }}</button>
