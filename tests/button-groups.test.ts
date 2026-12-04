@@ -29,6 +29,11 @@ describe('button groups and toggles have the text field shape', () => {
     expect(rule('.hd-btn-group-lit > :first-child')).toContain('var(--hd-cap-a)');
     expect(rule('.hd-btn-group-lit > :last-child')).toContain('var(--hd-cap-b)');
   });
+  it('horizontal Quasar groups give every segment the widest label\'s width (a longer label never wraps)', () => {
+    const g = rule('.hd-quasar .q-btn-group:not(.column):not(.hd-vertical) {');
+    expect(g).toContain('display: inline-grid'); expect(g).toContain('grid-auto-flow: column'); expect(g).toContain('grid-auto-columns: 1fr');
+    expect(rule('.hd-quasar .q-btn-group--spread:not(.column):not(.hd-vertical) {')).toContain('display: grid');
+  });
   it("a grouped Quasar button drops its own squircle face", () => {
     expect(q).toContain('.hd-quasar .q-btn-group > .q-btn-item::before { content: none !important; }');
     expect(q).not.toMatch(/\.q-btn-group \{[^}]*border-radius: calc/);

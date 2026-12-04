@@ -223,6 +223,10 @@ a.hd-link, :where(.hd-root) a:where(:not([class])) { color: var(--hd-c-link); }
   --hd-cap-a: var(--hd-sq-cap-t); --hd-cap-b: var(--hd-sq-cap-b); --hd-cap-size: 100% auto;
   --hd-cap-pos-a: center top; --hd-cap-pos-b: center bottom; flex-direction: column; flex-wrap: nowrap;
 }
+/* Quasar's horizontal groups and toggles: equal segments, each as wide as the widest label (equal flex shares of the group's
+ * own content width squeezed a longer label onto two lines) */
+.hd-quasar .q-btn-group:not(.column):not(.hd-vertical) { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.hd-quasar .q-btn-group--spread:not(.column):not(.hd-vertical) { display: grid; }
 .hd-btn-group-lit > *, .hd-quasar .q-btn-group > .q-btn-item, .hd-quasar .q-btn-group > .q-btn-group {
   flex: 1 1 0; min-width: 0; margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
   -webkit-mask: none !important; mask: none !important;
