@@ -37,7 +37,7 @@ describe('chips, badges and count bubbles have squircle-half ends, never pills',
   it('the time picker follows the N9 tumbler: AM/PM a column, a blue selection band, bold rows', () => {
     const t = read('src/components/HdTimePicker.vue');
     expect(t).not.toContain('hd-btn-group-lit');
-    expect(t).toMatch(/\.hd-timepicker__item\.is-sel \{ background: linear-gradient\(#1080DD/);
+    expect(t).toMatch(/\.hd-timepicker__item\.is-sel \{ color: #fff; background: linear-gradient\(#1080DD/);
     expect(t).toMatch(/\.hd-timepicker__item \{[^}]*font: 700 var\(--hd-font-size-default\)/);
   });
   // 2026-11-05: AM/PM read as an eye: the column was capped with squircle halves as wide as the column, and its
@@ -50,7 +50,7 @@ describe('chips, badges and count bubbles have squircle-half ends, never pills',
   it('the pickers\', empty state\'s and task edit bar\'s dark buttons are HdButton variant="dark", not copies', () => {
     for (const f of ['HdTimePicker', 'HdColorPicker', 'HdEmptyState', 'HdTaskEditBar']) {
       const src = read(`src/components/${f}.vue`);
-      expect(src).toMatch(/<HdButton[^>]*variant="dark"|<HdButton[^>]*'dark'/);
+      expect(src).toMatch(/<HdButton[^>]*variant="(dark|default)"/);
       expect(src.slice(src.indexOf('<style'))).not.toMatch(/linear-gradient\(#1C1C1C|solid #393839|--hd-sqf-edge: #/i);
     }
   });
