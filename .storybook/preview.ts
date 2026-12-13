@@ -38,7 +38,7 @@ const preview: Preview = {
       components: { story, HdTheme },
       setup: () => ({ mode: ctx.globals.mode ?? 'hybrid', accent: ctx.globals.accent || undefined, full: ctx.parameters.layout === 'fullscreen', fv: fontVars(ctx.globals.font || ETESIAN_FONT) }),
       template: `<div v-if="mode === 'all'" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-height:100%">
-          <HdTheme v-for="m in ['hybrid','dark','light']" :key="m" :mode="m" :accent="accent" :style="[fv, 'padding:16px;position:relative;overflow:hidden']"><div style="font:700 11px/1 sans-serif;opacity:.6;margin-bottom:8px;text-transform:uppercase">{{ m }}</div><story /></HdTheme></div>
+          <HdTheme v-for="m in ['hybrid','dark','light']" :key="m" :mode="m" :accent="accent" :style="[fv, 'padding:16px;position:relative;overflow:hidden']"><div style="font:700 11px/1 var(--hd-font-family-base, sans-serif);color:var(--hd-c-fg-secondary, inherit);margin-bottom:8px;text-transform:uppercase">{{ m }}</div><story /></HdTheme></div>
         <HdTheme v-else :mode="mode" :accent="accent" :style="[fv, full ? 'min-height:100vh;position:relative' : 'padding:16px;position:relative']"><story /></HdTheme>`,
     }),
   ],
