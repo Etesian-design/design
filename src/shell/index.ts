@@ -55,3 +55,4 @@ export { default as BelleDial } from './widgets/BelleDial.vue';
 export { default as BelleGearDial } from './widgets/BelleGearDial.vue';
 export { default as BelleOnOff } from './widgets/BelleOnOff.vue';
 export { default as BelleWidget, type BelleMail, type BelleKind } from './widgets/BelleWidget.vue';
+export { SIZE as BELLE_SIZE, MIN as BELLE_MIN, RESIZE as BELLE_RESIZE, clampSize as clampBelleSize, allowedSizes as belleAllowedSizes, type BelleResize } from './widgets/belleSizes';

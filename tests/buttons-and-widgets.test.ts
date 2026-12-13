@@ -28,8 +28,43 @@ describe('buttons', () => {
 });
 
 describe('Belle widgets', () => {
+  it('sizes are clamped to the launcher provider xml: minimum, resize mode, 4 × 8 grid', () => {
+    const cells = (props: Record<string, unknown>) => mount(BelleWidget, { props: props as any }).attributes('data-cells');
+    expect(cells({ kind: 'mail', cols: 1, rows: 1 })).toBe('3x2');
+    expect(cells({ kind: 'bigclock', cols: 2, rows: 2 })).toBe('4x3'); // resizeMode none
+    expect(cells({ kind: 'music', cols: 3, rows: 5 })).toBe('3x2'); // horizontal only
+    expect(cells({ kind: 'm-analog', cols: 9, rows: 12 })).toBe('4x8');
+    expect(cells({ kind: 'music', free: true, rows: 1.5 })).toBe('4x1.5');
+  });
+  it('edit chrome: ✕ emits remove, a corner handle drag emits resize in whole cells', async () => {
+    const w = mount(BelleWidget, { props: { kind: 'm-clock', editing: true } });
+    await w.find('.bw-close').trigger('click');
+    expect(w.emitted('remove')).toHaveLength(1);
+    expect(w.findAll('.bw-handle')).toHaveLength(3);
+    const h = w.find('.bw-handle--br');
+    const ev = async (type: string, clientX: number, clientY: number) => { h.element.dispatchEvent(new MouseEvent(type, { clientX, clientY, bubbles: true, cancelable: true })); await w.vm.$nextTick(); };
+    await ev('pointerdown', 0, 0);
+    await ev('pointermove', -180, 95);
+    expect(w.emitted('resize')?.at(-1)).toEqual([2, 3]);
+    await ev('pointermove', -900, -900);
+    expect(w.emitted('resize')?.at(-1)).toEqual([2, 2]); // not below the minimum
+    expect(mount(BelleWidget, { props: { kind: 'bigclock', editing: true } }).findAll('.bw-handle')).toHaveLength(0);
+    expect(w.find('.bw-in').attributes('inert')).toBeDefined();
+  });
+  it('music play toggles and emits; notes buttons are real buttons', async () => {
+    const w = mount(BelleWidget, { props: { kind: 'music', art: '#333' } });
+    await w.find('[aria-label=Play]').trigger('click');
+    expect(w.emitted('play')).toHaveLength(1);
+    await w.find('[aria-label=Pause]').trigger('click');
+    expect(w.emitted('pause')).toHaveLength(1);
+    await w.find('[aria-label=Next]').trigger('click'); expect(w.emitted('next')).toHaveLength(1);
+    const n = mount(BelleWidget, { props: { kind: 'notes' } });
+    expect(n.findAll('.bw-notes__bar button')).toHaveLength(4);
+    await n.find('[aria-label="Next note"]').trigger('click'); expect(n.emitted('note-down')).toHaveLength(1);
+    await n.find('[aria-label="Delete note"]').trigger('click'); expect(n.emitted('note-delete')).toHaveLength(1);
+  });
   it('sizes follow the 4-column grid (n x 90 - 12)', () => {
-    const cases: [string, number, number][] = [['switch', 78, 78], ['wifi', 168, 78], ['music', 348, 123], ['agenda', 348, 258], ['analog', 168, 168]];
+    const cases: [string, number, number][] = [['switch', 78, 78], ['wifi', 168, 78], ['music', 348, 168], ['mail', 348, 168], ['agenda', 348, 258], ['analog', 168, 168]];
     for (const [kind, w, h] of cases) {
       const el = mount(BelleWidget, { props: { kind: kind as any } }).element as HTMLElement;
       expect([el.style.width, el.style.height]).toEqual([`${w}px`, `${h}px`]);
@@ -44,8 +79,9 @@ describe('Belle widgets', () => {
     const w = mount(BelleWidget, { props: { kind: 'notes', editing: true } });
     const b = w.find('.bw-close');
     expect(b.exists()).toBe(true);
-    expect(b.attributes('style')).toContain('width: 30px');
-    expect(read('src/shell/widgets/BelleWidget.vue')).toMatch(/\.bw-close \{ position: absolute !important; top: 0; right: 0;/);
+    expect(b.find('.hd-squircle').attributes('style')).toContain('width: 30px');
+    // centred on the top right corner, 44px to touch, so it covers no content (the agenda's Next arrow, the data amount)
+    expect(read('src/shell/widgets/BelleWidget.vue')).toMatch(/\.bw-close \{ position: absolute; top: -22px; right: -22px;[^}]*width: 44px; height: 44px;/);
     expect(mount(BelleWidget, { props: { kind: 'notes' } }).find('.bw-close').exists()).toBe(false);
   });
   // Regression 2026-10-30: the feed and mail widgets showed a fixed few rows; Belle's hold up to 20 and scroll.
@@ -508,7 +544,7 @@ describe('edit modes, Back, edit bar', () => {
     expect(two.findAll('.p2-tg [role=switch]').length).toBe(10);
     expect(read('src/stories/explorations/phone2/PhoneV2.vue')).toContain('.p2-tg { display: grid; grid-template-columns: repeat(6, auto); justify-content: space-between;');
     expect(mount(PhoneV2, { props: { state: 'status-settings' } }).text()).toContain('Opens the toggles editor');
-    expect(read('src/shell/widgets/BelleWidget.vue')).toMatch(/\.bw-close \{[^}]*right: 0;/);
+    expect(read('src/shell/widgets/BelleWidget.vue')).toMatch(/\.bw-close \{[^}]*right: -22px;/);
     expect(read('src/components/HdTaskCard.vue')).toMatch(/\.hd-task-card__close \{[\s\S]*?right: calc/);
   });
   it('Back arrow: bounding box (with stroke) centred ±1px and padded inside the 33px squircle', () => {
