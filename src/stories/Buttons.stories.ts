@@ -6,6 +6,7 @@ import HdInfoButton from '../components/HdInfoButton.vue';
 import HdIcon from '../components/HdIcon.vue';
 import HdToolBar from '../components/HdToolBar.vue';
 import HdTaskEditBar from '../components/HdTaskEditBar.vue';
+import HdTabButton from '../components/HdTabButton.vue';
 
 const meta: Meta<typeof HdButton> = {
   title: 'Controls/Button',
@@ -61,7 +62,7 @@ const kinds = [
 ];
 export const Kinds: S = {
   name: 'All button kinds (sizes, states, do / don\'t)',
-  render: () => ({ components: { HdButton, HdToolIcon, HdToolBar, HdTaskEditBar }, setup: () => ({ kinds }), template: `<div style="display:grid;gap:24px;max-width:900px">
+  render: () => ({ components: { HdButton, HdToolIcon, HdToolBar, HdTaskEditBar, HdTabButton }, setup: () => ({ kinds }), template: `<div style="display:grid;gap:24px;max-width:900px">
   <table class="hd-btn-kinds" style="border-collapse:collapse;width:100%;font-size:13px">
     <thead><tr><th>Kind</th><th>Sample</th><th>n9px</th><th>CSS px</th><th>Notes</th></tr></thead>
     <tbody><tr v-for="k in kinds" :key="k[0]">
@@ -85,7 +86,12 @@ export const Kinds: S = {
   <section><h3 style="margin:0 0 8px">Bottom bar layout</h3>
     <p style="font-size:13px;margin:0 0 8px">Measured on the N9 (480 n9px): the first and last buttons’ centres are always 44 n9px (29.33px) from the bar edges, whatever the number of items (Back’s squircle starts ~18 n9px in); the items between are evenly spaced (space-between with that edge inset), not equal-width slots. A lone button sits at its side at the same position (Back, + left; ≡ right). Action buttons are their squircle only. Real tabs (Store) fill the bar in equal full-height cells.</p>
     <div style="display:grid;gap:8px;width:360px"><HdToolBar back><HdToolIcon icon="add" label="New" /><HdToolIcon icon="search" label="Search" /><HdToolIcon icon="menu" label="Menu" /></HdToolBar>
-      <HdToolBar back /><HdToolBar align="end"><template #right><HdToolIcon icon="menu" label="Menu" /></template></HdToolBar></div></section>
+      <HdToolBar back /><HdToolBar align="end"><template #right><HdToolIcon icon="menu" label="Menu" /></template></HdToolBar></div>
+    <h4 style="margin:16px 0 4px">Tabs only: equal cells, the selected one lit</h4>
+    <div style="width:360px"><HdToolBar><HdTabButton icon="calendar" label="Month" selected /><HdTabButton icon="clock" label="Agenda" /><HdTabButton icon="list" label="Tasks" /><HdTabButton icon="search" label="Search" /></HdToolBar></div>
+    <h4 style="margin:16px 0 4px">With Back: every item is a button (no selected cell), first and last at the edges</h4>
+    <div style="width:360px"><HdToolBar back><HdTabButton icon="calendar" label="Month" selected /><HdTabButton icon="clock" label="Agenda" /><HdToolIcon icon="add" label="New" /><HdToolIcon icon="more" label="Menu" /></HdToolBar></div>
+    <p style="font-size:13px;margin:8px 0 0">Don't: Back beside equal tab cells. Some third-party N9 apps did it (a disabled Back on their first tab); it only passed on the N9's narrow screen.</p></section>
   <section><h3 style="margin:0 0 8px">Edit bar (72 n9px, buttons centred)</h3><div style="width:360px;background:#000"><HdTaskEditBar done-label="Done" close-all-label="Add widget" /></div></section>
   <section style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:13px">
     <div><h3 style="margin:0 0 8px;color:#3a8a1a">Do</h3><ul style="margin:0;padding-left:18px">
