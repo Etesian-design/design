@@ -56,8 +56,13 @@ const side = computed(() => props.align ?? (lone.value ? 'start' : undefined));
 .hd-toolbar--end { justify-content: flex-end; }
 /* a bar of tabs only: equal full-height cells across the whole bar */
 .hd-toolbar:has(.hd-tab-button--icon):not(:has(.hd-toolbar__back, .hd-toolbar__owner, .hd-tool-icon)) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); justify-items: center; padding: 0; }
-/* tabs among other buttons keep the rule of every bar: first and last at the edges, the rest evenly between */
-.hd-toolbar:has(.hd-toolbar__back, .hd-toolbar__owner, .hd-tool-icon) .hd-tab-button--icon { flex: none; width: 40px; min-width: 0; padding: 0; }
+/* Tab cells only when every item is a tab. With a back button (or any action) every item is a button: first and last at the
+   edges, the rest evenly between; no selected cell, full strength; the squircle shows only on hover and press, as the tool
+   icons. (Back + equal tabs is a third-party anti-pattern: it only passed on the N9's narrow screen.) */
+.hd-toolbar:has(.hd-toolbar__back, .hd-toolbar__owner, .hd-tool-icon) .hd-tab-button--icon { flex: none; align-self: center; width: 40px; height: 40px; min-width: 0; padding: 0; opacity: 1; background: transparent;
+  -webkit-mask: var(--hd-squircle-mask) center / 40px 40px no-repeat; mask: var(--hd-squircle-mask) center / 40px 40px no-repeat; }
+.hd-toolbar:has(.hd-toolbar__back, .hd-toolbar__owner, .hd-tool-icon) .hd-tab-button--icon:hover { background: var(--hd-lit-fill); }
+.hd-toolbar:has(.hd-toolbar__back, .hd-toolbar__owner, .hd-tool-icon) .hd-tab-button--icon:active { background: var(--hd-c-pressed); }
 .hd-toolbar__back { margin: 0 3px; }
 /* action buttons: the squircle is the whole button (hit + pressed area), never the slot */
 .hd-toolbar .hd-tool-icon { width: 40px; height: 40px; }

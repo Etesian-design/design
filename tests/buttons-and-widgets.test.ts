@@ -296,7 +296,9 @@ describe('bottom bar layout', () => {
     expect(tb).toContain('.hd-toolbar__back { margin: 0 3px; }');
     expect(tb).toMatch(/\.hd-toolbar:has\(\.hd-tab-button--icon\):not\(:has\(\.hd-toolbar__back, \.hd-toolbar__owner, \.hd-tool-icon\)\) \{ display: grid; grid-auto-flow: column; grid-auto-columns: minmax\(0, 1fr\);/);
     // 2026-12-13: a bar mixing back / actions with tabs went to equal cells, so its first and last buttons left the edges
-    expect(tb).toContain('.hd-toolbar:has(.hd-toolbar__back, .hd-toolbar__owner, .hd-tool-icon) .hd-tab-button--icon { flex: none; width: 40px;');
+    expect(tb).toContain('.hd-toolbar:has(.hd-toolbar__back, .hd-toolbar__owner, .hd-tool-icon) .hd-tab-button--icon { flex: none; align-self: center; width: 40px; height: 40px; min-width: 0; padding: 0; opacity: 1; background: transparent;');
+    // and those are buttons: no selected cell, the squircle only on hover / press
+    expect(tb).not.toMatch(/__back, \.hd-toolbar__owner, \.hd-tool-icon\) \.hd-tab-button--icon\.is-selected/);
     expect(88 / 3).toBeCloseTo(44 * 2 / 3);
     expect(tb).toContain('.hd-toolbar__side, .hd-toolbar__center, .hd-toolbar .hd-tab-bar { display: contents; }');
     expect(q).toContain('.q-footer .q-toolbar:not(.hd-q-free) { display: flex; justify-content: space-between; align-items: center; padding: 0 calc(88px / 3 - var(--hd-size-touch-target) / 2); }');
@@ -310,6 +312,12 @@ describe('bottom bar layout', () => {
     expect(many.classes().some((c) => c === 'hd-toolbar--start' || c === 'hd-toolbar--end')).toBe(false);
     expect(tb).toContain('.hd-toolbar--end { justify-content: flex-end; }');
     expect(q).toContain('.hd-quasar .q-footer .q-toolbar.hd-q-bar--end { justify-content: flex-end; }');
+  });
+  // 2026-12-13: transparent buttons show their box only on hover and press, like header links
+  it('plain text buttons draw a squircle-half box only on hover and press', async () => {
+    const { default: HdButton } = await import('../src/components/HdButton.vue');
+    expect(mount(HdButton, { props: { variant: 'plain' }, slots: { default: 'Cancel' } }).classes()).toContain('hd-sqh');
+    expect(read('src/components/HdButton.vue')).toContain('.hd-button--plain.hd-sqh:hover:not(:disabled) {');
   });
   it('action buttons hit only their squircle; only tabs fill the slot', () => {
     expect(tb).toContain('.hd-toolbar .hd-tool-icon { width: 40px; height: 40px; }');

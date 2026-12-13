@@ -18,7 +18,7 @@ defineEmits<{ click: [e: MouseEvent] }>();
 </script>
 <template>
   <component :is="href ? 'a' : 'button'" class="hd-button hd-focusable"
-    :class="[`hd-button--${variant}`, size !== 'default' && `hd-button--${size}`, { 'is-pressed': pressed, 'hd-button--block': block, 'hd-button--fixed': fixedWidth, 'hd-button--checked': checked, 'hd-button--flat': lighting === 'flat', 'hd-button--icon-only hd-sq': icon && !$slots.default, 'hd-sqf': !(icon && !$slots.default) && variant !== 'plain' }]"
+    :class="[`hd-button--${variant}`, size !== 'default' && `hd-button--${size}`, { 'is-pressed': pressed, 'hd-button--block': block, 'hd-button--fixed': fixedWidth, 'hd-button--checked': checked, 'hd-button--flat': lighting === 'flat', 'hd-button--icon-only hd-sq': icon && !$slots.default, 'hd-sqf': !(icon && !$slots.default) && variant !== 'plain', 'hd-sqh': variant === 'plain' && !!$slots.default }]"
     :type="href ? undefined : type" :href="href && !disabled ? href : undefined"
     :disabled="href ? undefined : disabled" :aria-disabled="disabled ? 'true' : undefined"
     :aria-pressed="checked === undefined ? undefined : String(checked)"
@@ -50,6 +50,9 @@ defineEmits<{ click: [e: MouseEvent] }>();
 .hd-button--icon-only.hd-button--negative { --hd-sq-fill: var(--hd-color-palette-warning); --hd-sq-ring: transparent; }
 .hd-button--icon-only.hd-button--plain { --hd-sq-fill: transparent; --hd-sq-ring: transparent; }
 .hd-button--icon-only.hd-button--plain:hover:not(:disabled) { --hd-sq-fill: var(--hd-c-pressed); }
+/* plain text buttons: transparent, the squircle-half box only on hover and press (.hd-sqh), as header links */
+.hd-button--plain.hd-sqh:hover:not(:disabled) { background: color-mix(in srgb, var(--hd-c-pressed) 60%, transparent); }
+.hd-button--plain.hd-sqh:active:not(:disabled) { background: var(--hd-c-pressed); }
 .hd-button { --hd-btn-base: var(--hd-c-button-bg); border-radius: calc(var(--hd-btn-h) * .21); }
 .hd-button--accent, .hd-button--checked { --hd-btn-base: var(--hd-accent); }
 .hd-button--negative { --hd-btn-base: var(--hd-color-palette-warning); }
