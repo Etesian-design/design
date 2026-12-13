@@ -11,6 +11,9 @@ import HdLockScreenStack from '../components/HdLockScreenStack.vue';
 import HdEventsHeader from '../components/HdEventsHeader.vue';
 import HdButton from '../components/HdButton.vue';
 import XFit from '../shell/parts/XFit.vue';
+import HdSquircle from '../components/HdSquircle.vue';
+import HdIcon from '../components/HdIcon.vue';
+import HdProgressBar from '../components/HdProgressBar.vue';
 import XMiniApp from '../shell/parts/XMiniApp.vue';
 
 const meta: Meta = { title: 'OS/Home & lock screen', excludeStories: ['apps', 'lockItems'], tags: ['autodocs'], parameters: { docs: { description: { component: '**Canon** (matched to the ROM, see docs/20-phone.md): lock-screen cards and the default stacked carousel, Open applications (2 per row by default; pinch: carousel, 2, 3, 4) with edit mode and the carousel action row, the Applications grid (4 columns), and the black Events view.' } } } };
@@ -75,4 +78,22 @@ export const EventsFeed: S = {
   <HdEventsFeedItem title="Hacker News: Front Page" body="Show HN: a squircle calculator for the Etesian design language" time="12:18" icon="globe" accent="#FF8500" />
   <HdEventsFeedItem title="Design weekly" body="Why squircles feel softer than rounded rectangles" time="11:51" icon="globe" accent="#FF8500" />
   <HdEventsFeedItem title="Mikko Laine" body="Posted 6 new photos from Lapland" time="10:53" icon="photo" accent="#821DDE" /></div>` }),
+};
+
+// N9 (photo of a MeeGo update): a system task takes the whole screen as a see-through black sheet over what was there; the
+// app's icon, a bold title, a short line, a progress bar with what it is doing and how much, and one Cancel. Nothing else
+// can be touched until it ends or is cancelled.
+export const SystemUpdate: S = {
+  name: 'System update (full-screen see-through modal)',
+  render: () => ({ components: { HdAppGrid, HdAppIcon, HdSquircle, HdIcon, HdProgressBar, HdButton }, setup: () => ({ apps }), template: `<div class="hd-on-home" style="position:relative;width:360px;height:640px;overflow:hidden;background:var(--hd-surface-home)">
+  <HdAppGrid style="padding-top:24px"><li v-for="a in apps" :key="a[0]"><HdAppIcon :label="a[0]" :icon="a[1]" :color="a[2]" /></li></HdAppGrid>
+  <div role="alertdialog" aria-modal="true" aria-labelledby="su-t" aria-describedby="su-d" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--hd-space-double);padding:0 var(--hd-space-section);background:rgba(0,0,0,.8);color:#fff;text-align:center">
+    <HdSquircle :size="43" color="#1A1A1A" lighting="lit"><span style="color:#62B700;display:inline-flex"><HdIcon name="restart" :size="26" /></span></HdSquircle>
+    <h2 id="su-t" style="margin:var(--hd-space-double) 0 0;font:700 var(--hd-font-size-large)/1.2 var(--hd-font-family-base)">Etesian update</h2>
+    <p id="su-d" style="margin:0;font:var(--hd-font-size-button)/1.3 var(--hd-font-family-base)">Preparing the phone for the update. Please wait.</p>
+    <div style="align-self:stretch;margin-top:var(--hd-space-xlarge)"><HdProgressBar :value="38" label="Downloading" /><div style="display:flex;justify-content:space-between;margin-top:var(--hd-space-medium);font-size:var(--hd-font-size-small);color:#8C8C8C"><span>Downloading</span><span>76.9 MB</span></div></div>
+    <HdButton variant="dark" block style="align-self:stretch;margin-top:var(--hd-space-double)">Cancel</HdButton>
+  </div>
+</div>
+` }),
 };
