@@ -60,19 +60,19 @@ export const HomeScreen: S = {
 };
 export const EditMode: S = {
   name: 'Edit mode (✕ removes, corner handles resize, Done / Add widget bar)',
-  parameters: { docs: { description: { story: 'Long-press: every widget gets the accent outline, the red ✕ on its top right corner (removes it) and, if it can be resized, handles on the other three corners. Dragging a handle snaps to whole cells within the widget\'s minimum and the grid; the widget re-lays itself out at each step. Content does not take touches while editing.' } } },
+  parameters: { docs: { description: { story: 'Long-press: every widget gets the accent outline and the red ✕ on its top right corner (removes it). Tap a widget to pick it: only the picked one, if it can be resized, shows handles on its other three corners. Dragging a handle snaps to whole cells within the widget\'s minimum and the grid; the widget re-lays itself out at each step. Content does not take touches while editing.' } } },
   render: () => ({ components: { BelleWidget, HdTaskEditBar }, setup: () => {
     const start = (): { id: number; kind: BelleKind; cols: number; rows: number; on?: boolean; word?: string; glyph?: string; art?: string }[] => [
       { id: 1, kind: 'switch', cols: 1, rows: 1, word: 'VPN' }, { id: 2, kind: 'switch', cols: 1, rows: 1, glyph: 'bluetooth', on: true }, { id: 3, kind: 'data', cols: 1, rows: 1 }, { id: 4, kind: 'wifi', cols: 1, rows: 1, on: true },
       { id: 5, kind: 'agenda', cols: 4, rows: 3 }, { id: 6, kind: 'music', cols: 4, rows: 2, on: true, art: 'linear-gradient(135deg,#d24b6a,#3b1d5a)' }, { id: 7, kind: 'm-weather', cols: 2, rows: 1 }, { id: 8, kind: 'm-clock', cols: 2, rows: 2 }];
-    const items = ref(start()); const edit = ref(true); const log = ref('');
-    return { items, edit, log, reset: () => (items.value = start()),
+    const items = ref(start()); const edit = ref(true); const log = ref(''); const sel = ref(5);
+    return { items, edit, log, sel, reset: () => (items.value = start()),
       remove: (id: number) => { items.value = items.value.filter((w) => w.id !== id); log.value = `removed #${id}`; },
       resize: (w: { id: number; cols: number; rows: number }, c: number, r: number) => { w.cols = c; w.rows = r; log.value = `#${w.id} → ${c} × ${r}`; } };
   }, template: `<div style="width:360px;color:#fff">
     <label><input type="checkbox" v-model="edit"> Edit mode (long-press)</label> <button type="button" @click="reset">Reset</button> <output data-test="edit-log">{{ log }}</output>
     <div style="margin-top:12px;display:grid;grid-template-columns:repeat(4,90px);grid-auto-rows:90px;grid-auto-flow:row dense;justify-items:center;align-items:center">
-      <BelleWidget v-for="w in items" :key="w.id" :kind="w.kind" :cols="w.cols" :rows="w.rows" :on="w.on" :word="w.word" :glyph="w.glyph" :art="w.art" :editing="edit"
+      <BelleWidget v-for="w in items" :key="w.id" :kind="w.kind" :cols="w.cols" :rows="w.rows" :on="w.on" :word="w.word" :glyph="w.glyph" :art="w.art" :editing="edit" :selected="sel === w.id" @select="sel = w.id"
         :style="{ gridColumn: 'span ' + w.cols, gridRow: 'span ' + w.rows }" @remove="remove(w.id)" @resize="(c, r) => resize(w, c, r)" /></div>
     <HdTaskEditBar v-if="edit" done-label="Done" close-all-label="Add widget" @done="edit = false" /></div>` }),
 };

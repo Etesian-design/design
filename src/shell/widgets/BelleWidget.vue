@@ -22,7 +22,7 @@ import HdSquircle from '../../components/HdSquircle.vue';
 export type { BelleKind } from './belleSizes';
 /** a mail for the mail widgets: when is shown as given ("10:02", "Yesterday") */
 export interface BelleMail { from: string; subject: string; when: string; unread: boolean }
-const props = withDefaults(defineProps<{ kind: BelleKind; cols?: number; rows?: number; on?: boolean; glyph?: string; word?: string; editing?: boolean; cell?: number; art?: string; title?: string; out?: string; place?: string; at?: string;
+const props = withDefaults(defineProps<{ kind: BelleKind; cols?: number; rows?: number; on?: boolean; glyph?: string; word?: string; editing?: boolean; selected?: boolean; cell?: number; art?: string; title?: string; out?: string; place?: string; at?: string;
   /** not on the home grid (the status menu's music block): any size, no clamping to the widget's minimum */
   free?: boolean;
   /** the mail widgets' mails and account (a host's real ones; sample mail without them) */
@@ -35,7 +35,7 @@ const props = withDefaults(defineProps<{ kind: BelleKind; cols?: number; rows?: 
  *  remove / resize: the edit chrome (resize fires for every cell step while dragging, as the launcher re-lays the widget out);
  *  play / pause / prev / next / library: the music transport; note-*: the notes bar */
 const emit = defineEmits<{ place: []; open: [index: number]; post: [id: string]; refresh: []; remove: []; resize: [cols: number, rows: number];
-  play: []; pause: []; prev: []; next: []; library: []; 'note-up': []; 'note-down': []; 'note-add': []; 'note-delete': [] }>();
+  play: []; pause: []; prev: []; next: []; library: []; 'note-up': []; 'note-down': []; 'note-add': []; 'note-delete': []; select: [] }>();
 /** sample posts and mails: more than fit, as the Belle list widgets scroll (they hold up to 20) */
 const POSTS = ['City opens new tram line to the harbour', 'Northern lights expected again tonight', 'Local team wins the winter cup', 'Library extends its weekend hours',
   'Ferry timetable changes for the winter season', 'New cycle lanes along the lake shore', 'Museum night returns this Saturday', 'Snow expected by the end of the week',
@@ -152,7 +152,8 @@ const dataOuter = squircleRectPath(80, 80, 2.7, 0, 0), dataInner = squircleRectP
 const wedge = (from: number, to: number) => { const p = (a: number) => `${40 + 60 * Math.sin(a * Math.PI * 2)} ${40 - 60 * Math.cos(a * Math.PI * 2)}`; let d = `M40 40L${p(from)}`; for (let a = from + 0.05; a < to; a += 0.05) d += `L${p(a)}`; return `${d}L${p(to)}Z`; };
 </script>
 <template>
-  <div class="bw" :class="[`bw--${kind}`, `bw--r${Math.floor(r)}`, { 'bw--editing': editing, 'bw--resizing': live }]" :style="box" :data-cells="`${c}x${r}`" @scroll.capture="scrolled">
+  <div class="bw" :class="[`bw--${kind}`, `bw--r${Math.floor(r)}`, { 'bw--editing': editing, 'bw--selected': editing && selected, 'bw--resizing': live }]" :style="box" :data-cells="`${c}x${r}`"
+    @scroll.capture="scrolled" @click="editing && !selected && emit('select')">
     <!-- the content: a size container, clipped to the widget; inert while editing (the launcher takes the touches) -->
     <div class="bw-in" :inert="editing || undefined">
     <!-- ---- 1×1 switch: Belle's metal cap (BelleCap), up over a blue glow when on; a glyph or embossed word ---- -->
@@ -309,7 +310,8 @@ const wedge = (from: number, to: number) => { const p = (a: number) => `${40 + 6
     <div v-if="editing" class="bw-chrome">
       <svg class="bw-outline" :viewBox="`0 0 ${W} ${H}`" aria-hidden="true"><path :d="outline" /></svg>
       <button type="button" class="bw-close" aria-label="Remove widget" @click="emit('remove')"><HdSquircle :size="30" color="linear-gradient(var(--hd-belle-accent-close-top), var(--hd-belle-accent-close-bottom))"><svg viewBox="0 0 30 30" width="30" height="30"><path d="M9.3 9.3l11.4 11.4M20.7 9.3 9.3 20.7" stroke="#fff" stroke-width="3.9" stroke-linecap="round" /></svg></HdSquircle></button>
-      <template v-if="resizable"><span v-for="[k, sx, sy] in HANDLES" :key="k" class="bw-handle" :class="`bw-handle--${k}`" role="slider" :aria-label="`Resize widget (${c} × ${r} cells)`" :aria-valuenow="c * 10 + r" aria-valuetext="" tabindex="-1"
+      <!-- handles only on the widget being resized (Belle): on every widget at once they crowd the 12px gaps and cover neighbours -->
+      <template v-if="resizable && selected"><span v-for="[k, sx, sy] in HANDLES" :key="k" class="bw-handle" :class="`bw-handle--${k}`" role="slider" :aria-label="`Resize widget (${c} × ${r} cells)`" :aria-valuenow="c * 10 + r" aria-valuetext="" tabindex="-1"
         @pointerdown.prevent="grab($event, sx, sy)" @pointermove="pull" @pointerup="drop" @pointercancel="drop"><i class="hd-squircle" /></span></template>
     </div>
   </div>
@@ -557,7 +559,8 @@ const wedge = (from: number, to: number) => { const p = (a: number) => `${40 + 6
 .bw-close { position: absolute; top: -22px; right: -22px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; }
 .bw-close:focus-visible, .bw-handle:focus-visible { outline: 2px solid var(--hd-color-accent-default); }
 .bw-handle { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; pointer-events: auto; touch-action: none; cursor: nwse-resize; }
-.bw-handle--br { right: -22px; bottom: -22px; } .bw-handle--bl { left: -22px; bottom: -22px; cursor: nesw-resize; } .bw-handle--tl { left: -22px; top: -22px; }
+/* inside the widget's own corners: in the 12px gaps they sat under a neighbour's ✕ (content is inert while editing) */
+.bw-handle--br { right: -6px; bottom: -6px; } .bw-handle--bl { left: -6px; bottom: -6px; cursor: nesw-resize; } .bw-handle--tl { left: -6px; top: -6px; }
 .bw-handle i { position: relative; width: 22px; height: 22px; background: #fff; }
 .bw-handle i::after { content: ''; position: absolute; inset: 2px; background: var(--hd-color-accent-default); -webkit-mask: var(--hd-squircle-mask) center / 100% 100% no-repeat; mask: var(--hd-squircle-mask) center / 100% 100% no-repeat; }
 </style>

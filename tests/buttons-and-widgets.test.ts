@@ -37,7 +37,11 @@ describe('Belle widgets', () => {
     expect(cells({ kind: 'music', free: true, rows: 1.5 })).toBe('4x1.5');
   });
   it('edit chrome: ✕ emits remove, a corner handle drag emits resize in whole cells', async () => {
-    const w = mount(BelleWidget, { props: { kind: 'm-clock', editing: true } });
+    // handles only on the picked widget; an unpicked one asks to be picked when tapped
+    const other = mount(BelleWidget, { props: { kind: 'm-clock', editing: true } });
+    expect(other.findAll('.bw-handle')).toHaveLength(0);
+    await other.find('.bw').trigger('click'); expect(other.emitted('select')).toHaveLength(1);
+    const w = mount(BelleWidget, { props: { kind: 'm-clock', editing: true, selected: true } });
     await w.find('.bw-close').trigger('click');
     expect(w.emitted('remove')).toHaveLength(1);
     expect(w.findAll('.bw-handle')).toHaveLength(3);
