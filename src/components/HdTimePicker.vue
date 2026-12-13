@@ -3,6 +3,8 @@
  * TimePicker: the N9's time picker is the round dial (HdTimeDial, the default, kind="dial"), as in the Calendar's event
  * times: just the dial under the title, minutes on the outer ring, hours on the inner disc, the values on the knobs (the
  * Clock's alarm editor adds the time in large type above it, HdTimeDial on its own).
+ * showTime: the time in large type above the dial, as in the alarm editor. Show it when the picker covers what it sets (a
+ * modal); leave it off when the field it fills stays in view (an expansion item under a time field).
  * kind="tumbler" is the alternative, the N9 com.nokia.extras TimePickerDialog + Tumbler, from its QML and constants.js; n9px x 2/3): a dark dialog
  * with a bold title in the accent (32 n9px), a tumbler framed by a 1px selection-blue line on black, columns split by 1px
  * white lines at 10%, rows of 64 n9px in bold white 24 n9px, the selected row on the blue selection band
@@ -14,8 +16,8 @@
 import { ref, computed, watch } from 'vue';
 import HdButton from './HdButton.vue';
 import HdTimeDial from './HdTimeDial.vue';
-const props = withDefaults(defineProps<{ kind?: 'dial' | 'tumbler'; modelValue?: string; title?: string; hour24?: boolean; acceptLabel?: string; cancelLabel?: string; minuteStep?: number }>(),
-  { kind: 'dial', modelValue: '10:45', title: 'Pick time', hour24: false, acceptLabel: 'Done', cancelLabel: 'Cancel', minuteStep: 1 });
+const props = withDefaults(defineProps<{ kind?: 'dial' | 'tumbler'; showTime?: boolean; modelValue?: string; title?: string; hour24?: boolean; acceptLabel?: string; cancelLabel?: string; minuteStep?: number }>(),
+  { kind: 'dial', showTime: false, modelValue: '10:45', title: 'Pick time', hour24: false, acceptLabel: 'Done', cancelLabel: 'Cancel', minuteStep: 1 });
 const emit = defineEmits<{ 'update:modelValue': [v: string]; accept: [v: string]; cancel: [] }>();
 const parse = (v: string) => { const [h, m] = v.split(':').map((n) => parseInt(n, 10)); return { h: (h ?? 0) % 24, m: (m ?? 0) % 60 }; };
 const h = ref(parse(props.modelValue).h);
@@ -53,7 +55,7 @@ function key(e: KeyboardEvent, col: 'h' | 'm') {
   <section class="hd-timepicker" role="dialog" :aria-label="title">
     <h2 class="hd-timepicker__title">{{ title }}</h2>
     <template v-if="kind === 'dial'">
-      <HdTimeDial class="hd-timepicker__dial" :model-value="value" :size="260" :label="title" :show-time="false" @update:model-value="setValue" />
+      <HdTimeDial class="hd-timepicker__dial" :model-value="value" :size="260" :label="title" :show-time="showTime" @update:model-value="setValue" />
     </template>
     <div v-else class="hd-timepicker__tumbler" :style="{ '--hd-tp-row': `${ROW}px` }">
       <div v-for="col in (['h', 'm'] as const)" :key="col" class="hd-timepicker__col">
@@ -96,6 +98,7 @@ function key(e: KeyboardEvent, col: 'h' | 'm') {
 .hd-timepicker__item { position: absolute; left: 0; right: 0; height: var(--hd-tp-row); padding: 0; border: 0; background: none; color: #fff; font: 700 var(--hd-font-size-default)/1 var(--hd-font-family-base); font-variant-numeric: tabular-nums; cursor: inherit; }
 .hd-timepicker__item.is-sel { background: linear-gradient(#1080DD, var(--hd-color-accent-selected) 50%, #3F99E4); }
 .hd-timepicker__label { height: 36px; display: flex; align-items: center; justify-content: center; color: var(--hd-color-palette-button-secondary-foreground); font: var(--hd-font-weight-light) var(--hd-font-size-button)/1 var(--hd-font-family-light); }
+.hd-timepicker .hd-td__time { color: inherit; } /* the dialog is dark in every colour mode */
 .hd-timepicker__dial { align-self: center; margin: var(--hd-space-xlarge) 0 var(--hd-space-xxlarge); }
 .hd-timepicker__buttons { display: flex; gap: 4px; }
 </style>

@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
 import HdTimePicker from '../src/components/HdTimePicker.vue';
 import HdColorPicker from '../src/components/HdColorPicker.vue';
+import { readFileSync } from 'node:fs';
+const read = (f: string) => readFileSync(f, 'utf8');
 
 describe('HdTimePicker', () => {
   it('is the N9 dial by default: just the dial, its knobs set the time, then Done', async () => {
@@ -14,6 +16,11 @@ describe('HdTimePicker', () => {
     expect(w.emitted('update:modelValue')?.at(-1)).toEqual(['10:46']);
     await w.findAll('.hd-picker-btn')[0]!.trigger('click');
     expect(w.emitted('accept')?.[0]).toEqual(['10:46']);
+  });
+  it('shows the time above the dial with showTime (a modal), in the dialog\'s white', () => {
+    const w = mount(HdTimePicker, { props: { modelValue: '10:45', showTime: true } });
+    expect(w.get('.hd-td__time').text()).toBe('10:45');
+    expect(read('src/components/HdTimePicker.vue')).toContain('.hd-timepicker .hd-td__time { color: inherit; }');
   });
 });
 
