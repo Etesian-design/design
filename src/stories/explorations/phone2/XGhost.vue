@@ -70,8 +70,9 @@ const dragStyle = (id: number) => (drag.id === id ? { transform: `translateX(${d
         </div>
       </TransitionGroup>
       <!-- the ghost rows: one item (tap = Earlier page, swipe = expire them all) -->
-      <div v-if="rows.length" class="xg__ghosts" :class="'xg__ghosts--' + st.size" role="button" :aria-label="`Earlier notifications (${ghosts.length})`" :style="dragStyle(0)"
+      <div v-if="rows.length" class="xg__ghosts" :class="'xg__ghosts--' + st.size" role="button" :style="dragStyle(0)"
         @pointerdown="pdown(0, $event)" @pointermove="pmove" @pointerup="pup(() => (openEarlier = true))">
+        <span class="hd-visually-hidden">Earlier notifications ({{ ghosts.length }}): </span>
         <TransitionGroup name="xg-g">
           <div v-for="r in rows" :key="r.n.id" class="xg__g" :class="{ 'xg__g--half': r.half }" :style="{ opacity: r.o }">
             <template v-if="st.size === 'small'"><HdSquircle :size="22" :color="r.n.accent" lighting="lit"><HdIcon :name="r.n.icon" :size="13" lit /></HdSquircle><span class="xg__t">{{ r.n.title }}: {{ r.n.body }}</span><em>{{ r.n.time }}</em></template>
