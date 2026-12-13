@@ -23,8 +23,8 @@ const style = computed(() => {
     </component>
   </span>
   <component :is="tag" v-else class="hd-squircle hd-squircle-box" :style="style"
-    :role="src || alt ? 'img' : undefined" :aria-label="!src ? alt : undefined">
-    <img v-if="src" :src="src" :alt="alt ?? ''" />
+    :role="alt ? 'img' : undefined" :aria-label="alt">
+    <img v-if="src" :src="src" alt="" />
     <slot v-else />
   </component>
 </template>

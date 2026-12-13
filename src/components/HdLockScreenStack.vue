@@ -17,7 +17,7 @@ const strips = computed(() => Math.min(3, rest.value));
   <section class="hd-lock-stack" :class="`hd-lock-stack--${variant}`" aria-label="Notifications">
     <HdLockScreenNotificationCard v-for="(it, i) in shown" :key="i" v-bind="it" />
     <template v-if="rest > 0">
-      <div v-if="variant === 'stack'" class="hd-lock-stack__strips" :aria-label="`${rest} more notifications`">
+      <div v-if="variant === 'stack'" class="hd-lock-stack__strips" role="img" :aria-label="`${rest} more notifications`">
         <span v-for="s in strips" :key="s" class="hd-lock-stack__strip" :style="{ width: `${100 - s * 7}%`, opacity: String(1 - s * 0.22) }"></span>
       </div>
       <p v-else class="hd-lock-stack__more">More <span>({{ rest }})</span></p>

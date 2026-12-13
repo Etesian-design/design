@@ -15,7 +15,7 @@
  * squircle icon bottom-left instead of Back; tapping it goes to the owning app. Behaviour unconfirmed on the device.
  */
 import { BACK_ARROW_PATH } from './backArrow';
-import { computed, useSlots } from 'vue';
+import { computed, onMounted, onUpdated, ref, useSlots } from 'vue';
 import HdSquircle from './HdSquircle.vue';
 import HdIcon from './HdIcon.vue';
 import HdToolIcon from './HdToolIcon.vue';
@@ -25,6 +25,11 @@ const props = withDefaults(defineProps<{ back?: boolean; align?: 'start' | 'end'
 defineEmits<{ back: []; menu: []; owner: [] }>();
 const slots = useSlots();
 const BACK_ARROW = BACK_ARROW_PATH;
+/* tabs placed straight in the bar: their group is the tablist they need */
+const center = ref<HTMLElement>();
+const hasTabs = ref(false);
+const findTabs = () => { hasTabs.value = !!center.value?.querySelector(':scope > [role=tab]'); };
+onMounted(findTabs); onUpdated(findTabs);
 /** a lone Back / owner icon sits left without asking */
 const lone = computed(() => props.backSide !== 'end' && !slots.default && !slots.left && !slots.right && !props.menu && (props.back || !!props.owner));
 const side = computed(() => props.align ?? (lone.value ? 'start' : undefined));
@@ -36,7 +41,7 @@ const side = computed(() => props.align ?? (lone.value ? 'start' : undefined));
       <button v-if="owner && !back" type="button" class="hd-toolbar__owner hd-focusable" :aria-label="owner.label" :title="owner.label" @click="$emit('owner')"><HdSquircle :size="22" :color="owner.color ?? '#1C6FD1'" lighting="lit"><HdIcon :name="owner.icon" :size="14" lit /></HdSquircle></button>
       <slot name="left" />
     </div>
-    <div class="hd-toolbar__center"><slot /></div>
+    <div ref="center" class="hd-toolbar__center" :role="hasTabs ? 'tablist' : undefined" :aria-label="hasTabs ? `${label} tabs` : undefined"><slot /></div>
     <div class="hd-toolbar__side hd-toolbar__side--end">
       <slot name="right" />
       <HdToolIcon v-if="menu" :icon="menuIcon ?? (tabbed ? 'menu' : 'more')" label="Menu" aria-haspopup="menu" :disabled="menuDisabled" @click="$emit('menu')" />
