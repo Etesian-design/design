@@ -14,6 +14,7 @@
     "test": "npm run tokens && npm run check && vitest run",
     "pack-packages": "node scripts/build-packages.mjs && for p in tokens vue quasar shell; do (cd packages/$p && npm pack --pack-destination ../../dist-packs); done",
     "shape-audit": "node scripts/shape-audit.mjs",
+    "belle-overflow": "node scripts/belle-overflow.mjs",
     "prepare": "husky"
   },
   "devDependencies": {
