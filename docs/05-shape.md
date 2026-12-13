@@ -44,6 +44,8 @@ curvature changes continuously and its sides bulge outward).
 - Segmented controls (button groups, toggles, segmented tabs, QTabs outside a bar) have the text field shape:
   squircle-half caps at start and end, flat between. A bottom bar's selected tab is the full, square cell (N9).
 - Large surfaces: cards, sheets, banners use `--hd-radius-card` (EXT) or are square-edged (N9 pages).
+- Belle home widgets (docs/22): bodies keep their measured corners as squircle corners (`.hd-sqf` with `--hd-sqf-h` = twice
+  the corner, or a corner mask); unread dots and counts are squircles. Round only for date bubbles and the data disc.
 - Task cards (open applications) are screen-shaped rectangles with tiny radii (N9).
 
 ## Squircle controls and highlights
