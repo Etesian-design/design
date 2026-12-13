@@ -170,7 +170,7 @@ const apps: [string, string, string][] = [['Phone', 'phone', '#62B700'], ['Messa
             <!-- A1: a red lit squircle with the cross, label under it -->
             <button v-if="is('medical-a1')" type="button" class="p2-ma p2-ma--sq" aria-label="Emergency info"><HdSquircle :size="44" color="#C9201B" lighting="lit"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z" fill="#fff" /></svg></HdSquircle><small>Emergency</small></button>
             <!-- A2: the owner's essentials in small type, a red rule on the left -->
-            <button v-if="is('medical-a2')" type="button" class="p2-ma p2-ma--card" aria-label="Emergency info"><b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z" fill="#E8463F" /></svg> Anna Virtanen</b><span>Blood A+ · Penicillin</span><span class="p2-ma__more">Emergency info ›</span></button>
+            <button v-if="is('medical-a2')" type="button" class="p2-ma p2-ma--card"><b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z" fill="#E8463F" /></svg> Anna Virtanen</b><span>Blood A+ · Penicillin</span><span class="p2-ma__more">Emergency info ›</span></button>
             <!-- A3: the Star of Life, quiet white, no label until pressed -->
             <button v-if="is('medical-a3')" type="button" class="p2-ma p2-ma--star" aria-label="Emergency info"><svg viewBox="-12 -12 24 24" width="40" height="40" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><rect v-for="r in [0, 60, 120]" :key="r" x="-2.6" y="-11" width="5.2" height="22" :transform="`rotate(${r})`" /></g><path d="M0 -7v14M-1.6 -5c3 1 3 2 0 3s-3 2 0 3 3 2 0 3" stroke="#fff" stroke-width="1" fill="none" /></svg><small>Emergency</small></button>
             <div class="p2-lock__clock">14:20</div></div><div class="p2-lock__date">Monday, 26 October 2026</div>
@@ -182,7 +182,7 @@ const apps: [string, string, string][] = [['Phone', 'phone', '#62B700'], ['Messa
             <HdLockScreenNotificationCard message="Missed call" source="Anna Virtanen" time="26/10/2026 | 13:58" icon="phone" accent="#62B700" />
           </div>
           <!-- B: an owner line on the bottom edge, below the cards: not a card, not a button -->
-          <button v-if="is('medical-bar')" type="button" class="p2-medbar" aria-label="Emergency info"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z" fill="#fff" /></svg><span>Emergency info · Anna Virtanen</span><HdIcon name="chevron-right" :size="14" /></button>
+          <button v-if="is('medical-bar')" type="button" class="p2-medbar"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z" fill="#fff" /></svg><span>Emergency info · Anna Virtanen</span><HdIcon name="chevron-right" :size="14" /></button>
           <!-- what both open: a full-screen card over the lock screen; dialling lives here, not on the lock screen -->
           <div v-if="is('medical-card')" class="p2-medcard" role="dialog" aria-label="Emergency info">
             <div class="p2-medcard__h"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z" fill="#fff" /></svg>Emergency information</div>

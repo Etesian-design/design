@@ -20,23 +20,23 @@ describe('browser frame for a host', () => {
   it('draws the tabs as a strip above the row, or as a list on the side', () => {
     const tabs = [{ id: 'a', title: 'One' }, { id: 'b', title: 'Two' }];
     const top = mount(XBrowserFrame, { props: { tabs, current: 'a', tabsAt: 'top' } });
-    expect(top.findAll('.x-bf__strip [role=tab]')).toHaveLength(2);
+    expect(top.findAll('.x-bf__strip .x-bt__pick')).toHaveLength(2);
     expect(top.find('.x-bf__side').exists()).toBe(false);
     const side = mount(XBrowserFrame, { props: { tabs, current: 'a', tabsAt: 'side' } });
     expect(side.find('.x-bf__strip').exists()).toBe(false);
-    expect(side.findAll('.x-bf__side [role=tab]')).toHaveLength(2);
+    expect(side.findAll('.x-bf__side .x-bt__pick')).toHaveLength(2);
   });
   it('in a window, puts the tabs in its decoration in place of the title, with no strip of their own', async () => {
     const tabs = [{ id: 'a', title: 'One' }, { id: 'b', title: 'Two' }];
     const w = mount(XWindow, { props: { title: 'Browser', icon: 'globe', color: '#2a6' }, slots: { default: () => h(XBrowserFrame, { tabs, current: 'b', max: 3 }) } });
     await nextTick();
     const bar = w.find('.x-win__bar');
-    expect(bar.findAll('[role=tab]')).toHaveLength(2);
-    expect(bar.find('[role=tab][aria-selected=true]').text()).toContain('Two');
+    expect(bar.findAll('.x-bt__pick')).toHaveLength(2);
+    expect(bar.find('.x-bt__pick[aria-pressed=true]').text()).toContain('Two');
     expect(bar.find('h2.x-win__title').exists()).toBe(false);
     expect(w.find('.x-bf__strip').exists()).toBe(false);
     const frame = w.findComponent(XBrowserFrame);
-    await bar.findAll('[role=tab]')[0]!.trigger('click');
+    await bar.findAll('.x-bt__pick')[0]!.trigger('click');
     await bar.find('[aria-label="Close Two"]').trigger('click');
     await bar.find('[aria-label="New tab"]').trigger('click');
     expect(frame.emitted('pick')).toEqual([['a']]);
@@ -47,7 +47,7 @@ describe('browser frame for a host', () => {
     const tabs = [{ id: 'a', title: 'One' }];
     const w = mount(XClassic, { props: { apps: [{ id: 'web', title: 'Browser', icon: 'globe', color: '#2a6' }], app: 'web' }, slots: { default: () => h(XBrowserFrame, { tabs, current: 'a' }) } });
     await nextTick();
-    expect(w.findAll('.x-cl__bar [role=tab]')).toHaveLength(1);
+    expect(w.findAll('.x-cl__bar .x-bt__pick')).toHaveLength(1);
     expect(w.find('.x-bf__strip').exists()).toBe(false);
   });
   it('gives the address field squircle-half ends, not a pill', () => {

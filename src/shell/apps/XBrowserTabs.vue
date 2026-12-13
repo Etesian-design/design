@@ -7,10 +7,10 @@ defineProps<{ tabs: BrowserTab[]; current: string; max?: number; vertical?: bool
 defineEmits<{ pick: [id: string]; close: [id: string]; add: [] }>();
 </script>
 <template>
-  <div class="x-bt" :class="{ 'is-vertical': vertical }" role="tablist" aria-label="Tabs" :aria-orientation="vertical ? 'vertical' : undefined">
+  <div class="x-bt" :class="{ 'is-vertical': vertical }" role="group" aria-label="Tabs">
     <div v-for="t in tabs" :key="t.id" class="x-bt__tab hd-sqh" :class="{ 'is-on': t.id === current }" role="presentation" @click="$emit('pick', t.id)">
-      <!-- the tab is the icon + title; the close button sits beside it (a tab can't hold another control) -->
-      <span class="x-bt__pick" role="tab" :aria-selected="t.id === current ? 'true' : 'false'" tabindex="0" @keydown.enter.space.prevent="$emit('pick', t.id)"><HdIcon :name="t.icon ?? 'globe'" :size="14" /><span class="x-bt__label">{{ t.title }}</span></span>
+      <!-- the tab picks with the icon + title; its close button sits beside it: a group of buttons, not a tablist (a tablist may hold only tabs) -->
+      <span class="x-bt__pick" role="button" :aria-pressed="t.id === current ? 'true' : 'false'" tabindex="0" @keydown.enter.space.prevent="$emit('pick', t.id)"><HdIcon :name="t.icon ?? 'globe'" :size="14" /><span class="x-bt__label">{{ t.title }}</span></span>
       <button type="button" class="x-bt__x hd-sqh" :aria-label="`Close ${t.title}`" @click.stop="$emit('close', t.id)"><HdIcon name="close" :size="12" /></button>
     </div>
     <HdToolIcon icon="add" label="New tab" class="x-bt__add" :disabled="max !== undefined && tabs.length >= max" @click="$emit('add')" />
