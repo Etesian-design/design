@@ -54,8 +54,10 @@ const side = computed(() => props.align ?? (lone.value ? 'start' : undefined));
 .hd-toolbar__side, .hd-toolbar__center, .hd-toolbar .hd-tab-bar { display: contents; }
 .hd-toolbar--start { justify-content: flex-start; }
 .hd-toolbar--end { justify-content: flex-end; }
-/* real tabs: equal full-height cells across the whole bar */
-.hd-toolbar:has(.hd-tab-button--icon) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); justify-items: center; padding: 0; }
+/* a bar of tabs only: equal full-height cells across the whole bar */
+.hd-toolbar:has(.hd-tab-button--icon):not(:has(.hd-toolbar__back, .hd-toolbar__owner, .hd-tool-icon)) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); justify-items: center; padding: 0; }
+/* tabs among other buttons keep the rule of every bar: first and last at the edges, the rest evenly between */
+.hd-toolbar:has(.hd-toolbar__back, .hd-toolbar__owner, .hd-tool-icon) .hd-tab-button--icon { flex: none; width: 40px; min-width: 0; padding: 0; }
 .hd-toolbar__back { margin: 0 3px; }
 /* action buttons: the squircle is the whole button (hit + pressed area), never the slot */
 .hd-toolbar .hd-tool-icon { width: 40px; height: 40px; }

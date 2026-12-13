@@ -281,7 +281,7 @@ const wedge = (from: number, to: number) => { const p = (a: number) => `${40 + 6
 .bw-notes__head { display: flex; justify-content: space-between; align-items: baseline; color: #1A1A1A; }
 .bw-notes__head b { font-size: 22px; } .bw-notes__head span { font-size: 15px; color: #E07A12; }
 .bw-notes__paper p { margin: 6px 0 0; font-size: 18px; line-height: 1.3; }
-.bw-notes__bar { display: flex; justify-content: space-around; align-items: center; height: 40px; margin: 0 8px; border-radius: 0 0 12px 12px; background: linear-gradient(#3A3B3F, #121214); color: #fff; }
+.bw-notes__bar { display: flex; justify-content: space-between; align-items: center; height: 40px; margin: 0 8px; padding: 0 var(--hd-space-double); /* first and last at the edges, as every bar */ border-radius: 0 0 12px 12px; background: linear-gradient(#3A3B3F, #121214); color: #fff; }
 .bw-notes__bar .dim { color: #6A6B70; }
 /* paper cards */
 .bw-paperwrap { position: relative; padding-top: 5px; }

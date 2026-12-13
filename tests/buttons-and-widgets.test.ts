@@ -294,7 +294,9 @@ describe('bottom bar layout', () => {
     expect(tb).toContain('--hd-toolbar-inset: calc(88px / 3 - 20px);');
     expect(tb).toMatch(/display: flex; justify-content: space-between; align-items: center; height: var\(--hd-size-toolbar\); padding: 0 var\(--hd-toolbar-inset\);/);
     expect(tb).toContain('.hd-toolbar__back { margin: 0 3px; }');
-    expect(tb).toMatch(/\.hd-toolbar:has\(\.hd-tab-button--icon\) \{ display: grid; grid-auto-flow: column; grid-auto-columns: minmax\(0, 1fr\);/);
+    expect(tb).toMatch(/\.hd-toolbar:has\(\.hd-tab-button--icon\):not\(:has\(\.hd-toolbar__back, \.hd-toolbar__owner, \.hd-tool-icon\)\) \{ display: grid; grid-auto-flow: column; grid-auto-columns: minmax\(0, 1fr\);/);
+    // 2026-12-13: a bar mixing back / actions with tabs went to equal cells, so its first and last buttons left the edges
+    expect(tb).toContain('.hd-toolbar:has(.hd-toolbar__back, .hd-toolbar__owner, .hd-tool-icon) .hd-tab-button--icon { flex: none; width: 40px;');
     expect(88 / 3).toBeCloseTo(44 * 2 / 3);
     expect(tb).toContain('.hd-toolbar__side, .hd-toolbar__center, .hd-toolbar .hd-tab-bar { display: contents; }');
     expect(q).toContain('.q-footer .q-toolbar:not(.hd-q-free) { display: flex; justify-content: space-between; align-items: center; padding: 0 calc(88px / 3 - var(--hd-size-touch-target) / 2); }');
