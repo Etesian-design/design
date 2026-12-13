@@ -59,7 +59,7 @@ function go(href: string) { if (typeof window !== 'undefined') window.location.a
   </header>
 </template>
 <style>
-.hd-site-header { /* see-through, as the camera's bars: the page shows through, blurred (--hd-opacity-chrome) */ background: color-mix(in srgb, var(--hd-c-bg) calc(var(--hd-opacity-chrome) * 100%), transparent); -webkit-backdrop-filter: blur(var(--hd-size-chrome-blur)) saturate(1.4); backdrop-filter: blur(var(--hd-size-chrome-blur)) saturate(1.4); border-bottom: 1px solid var(--hd-c-divider); z-index: var(--hd-z-toolbar); }
+.hd-site-header { /* solid, as N9 page headers: content scrolling under it never shows through its text */ background: var(--hd-c-bg); border-bottom: 1px solid var(--hd-c-divider); z-index: var(--hd-z-toolbar); }
 .hd-site-header.is-sticky { position: sticky; top: 0; }
 .hd-site-header__skip { position: absolute; left: 8px; top: 8px; padding: 8px 12px; background: var(--hd-c-fg); color: var(--hd-c-bg); border-radius: 6px; z-index: 2;
   /* Hidden until focused with the keyboard (not just moved off-screen, which can peek out). */
@@ -86,8 +86,8 @@ function go(href: string) { if (typeof window !== 'undefined') window.location.a
      last centres 29.33px from the edges, the rest evenly between; the label stays for screen readers (and the title) */
   .hd-site-header__nav { position: fixed; left: 0; right: 0; bottom: 0; height: var(--hd-size-toolbar); box-sizing: content-box; align-items: center; justify-content: space-between; gap: 0; padding: 0 calc(88px / 3 - 20px) env(safe-area-inset-bottom); overflow: visible; isolation: isolate; background: none;
     -webkit-backdrop-filter: blur(var(--hd-size-chrome-blur)) saturate(1.4); backdrop-filter: blur(var(--hd-size-chrome-blur)) saturate(1.4); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
-  /* --hd-surface-chrome is a gradient (color-mix() of it is invalid and left the bar transparent): drawn on a layer, see-through, but half as much as --hd-opacity-chrome so the bar reads over light pages */
-  .hd-site-header__nav::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--hd-surface-chrome); opacity: calc((var(--hd-opacity-chrome) + 1) / 2); }
+  /* --hd-surface-chrome is a gradient (color-mix() of it is invalid and left the bar transparent): drawn on a layer, solid like the N9's bottom bar */
+  .hd-site-header__nav::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--hd-surface-chrome); }
   .hd-site-header .hd-site-header__nav > .hd-site-header__link { flex: none; width: 40px; height: 40px; min-height: 0; justify-content: center; padding: 0; border: 0; background: transparent; font: inherit; cursor: pointer; color: var(--hd-surface-chrome-fg); }
   /* not just visually hidden: the link's background is clipped to its text (base.css), so hidden text would still show the fill */
   .hd-site-header__label { display: none; }
@@ -109,9 +109,10 @@ function go(href: string) { if (typeof window !== 'undefined') window.location.a
 /* the dark toolbar version */
 .hd-site-header--chrome:not(.is-sticky) { position: relative; }
 .hd-site-header--chrome { background: none; isolation: isolate; color: var(--hd-surface-chrome-fg); border-bottom-color: rgba(255,255,255,.08); color-scheme: dark; }
-/* --hd-surface-chrome is a gradient, so color-mix() of it is invalid (the bar was left see-through, its light text on the page):
-   drawn on a layer at the chrome opacity instead, as the phone's bottom bar does */
-.hd-site-header--chrome::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--hd-surface-chrome); opacity: var(--hd-opacity-chrome); }
+/* the N9's dark bars (inverted toolbar, status bar) are solid: --hd-surface-chrome, a gradient, drawn on a layer (color-mix() of a
+   gradient is invalid). Never see-through: --hd-opacity-chrome is for bars over a photo (the camera), and over a light page it
+   left grey light text on mid-grey */
+.hd-site-header--chrome::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--hd-surface-chrome); }
 .hd-site-header--chrome .hd-site-header__link { color: var(--hd-surface-chrome-fg-secondary); }
 .hd-site-header--chrome .hd-site-header__link:hover { background: rgba(255,255,255,.1); color: var(--hd-surface-chrome-fg); }
 .hd-site-header--chrome .hd-site-header__link[aria-current='page'] { color: var(--hd-surface-chrome-fg); }
