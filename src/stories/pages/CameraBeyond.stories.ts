@@ -39,8 +39,8 @@ const CSS = `<component is="style">
 </component>`;
 const comps = { HdIcon, HdTabBar };
 const MODES2 = `[{ id: 'photo', label: 'Photo', icon: 'camera' }, { id: 'video', label: 'Video', icon: 'record' }]`;
-const top = (mode = 'photo', tabs = MODES2, centre = '<span class="cb-btn cb-btn--big" aria-label="Front camera"><HdIcon name="camera" :size="28" /></span>') =>
-  `<div class="cb-top"><span class="cb-btn" aria-label="Gallery"><HdIcon name="photo" :size="22" /></span>${centre}<HdTabBar variant="overlay" label="Mode" model-value="${mode}" :tabs="${tabs.replace(/"/g, "'")}" /></div>`;
+const top = (mode = 'photo', tabs = MODES2, centre = '<span class="cb-btn cb-btn--big" role="img" aria-label="Front camera"><HdIcon name="camera" :size="28" /></span>') =>
+  `<div class="cb-top"><span class="cb-btn" role="img" aria-label="Gallery"><HdIcon name="photo" :size="22" /></span>${centre}<HdTabBar variant="overlay" label="Mode" model-value="${mode}" :tabs="${tabs.replace(/"/g, "'")}" /></div>`;
 const strip = (items = '<span>8M</span><span>⚡A</span>') => `<span class="cb-strip" aria-label="Settings">${items}</span>`;
 const story = (name: string, text: string, inner: string): S => ({ name, parameters: { docs: { description: { story: text } } }, render: () => ({ components: comps, template: `${CSS}<div class="cb">${inner}</div>` }) });
 

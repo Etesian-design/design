@@ -157,7 +157,7 @@ const wedge = (from: number, to: number) => { const p = (a: number) => `${40 + 6
     <!-- the content: a size container, clipped to the widget; inert while editing (the launcher takes the touches) -->
     <div class="bw-in" :inert="editing || undefined">
     <!-- ---- 1×1 switch: Belle's metal cap (BelleCap), up over a blue glow when on; a glyph or embossed word ---- -->
-    <BelleCap v-if="kind === 'switch'" class="bw-sw" :on="on" role="switch" :aria-checked="!!on" :aria-label="word ?? glyph">
+    <BelleCap v-if="kind === 'switch'" class="bw-sw" :on="on" role="switch" :aria-checked="!!on" :aria-label="word ?? glyph ?? 'Switch'">
       <span v-if="word" class="bw-sw__word">{{ word }}</span>
       <svg v-else-if="G[glyph ?? '']" viewBox="0 0 24 24" class="bw-sw__g"><path :d="G[glyph!]" fill="currentColor" /></svg>
       <HdIcon v-else :name="glyph ?? 'wifi'" :size="34" />

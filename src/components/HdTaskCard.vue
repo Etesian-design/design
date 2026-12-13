@@ -10,9 +10,9 @@ defineEmits<{ open: []; close: [] }>();
 </script>
 <template>
   <div class="hd-task-card" :class="{ 'is-editing': editing }">
-    <button type="button" class="hd-task-card__body hd-focusable" :aria-label="`Switch to ${title}`" @click="$emit('open')">
+    <button type="button" class="hd-task-card__body hd-focusable" @click="$emit('open')">
       <span class="hd-task-card__preview" aria-hidden="true" :style="accent ? { '--hd-accent': accent } : undefined"><slot><span class="hd-task-card__placeholder"></span></slot></span>
-      <span class="hd-task-card__title">{{ title }}</span>
+      <span class="hd-visually-hidden">Switch to </span><span class="hd-task-card__title">{{ title }}</span>
     </button>
     <button v-if="editing" type="button" class="hd-task-card__close hd-sq hd-focusable" :aria-label="`Close ${title}`" @click="$emit('close')">
       <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M31 31L69 69M69 31L31 69" stroke="#fff" stroke-width="13" stroke-linecap="round" fill="none" /></svg>

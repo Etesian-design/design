@@ -1,12 +1,18 @@
 <script setup lang="ts">
 /** TabButton: one tab in a TabBar (role=tab). N9-original: icon tab in the toolbar, or text segment (ButtonRow). */
+import { onMounted, ref } from 'vue';
 import HdIcon from './HdIcon.vue';
+const el = ref<HTMLButtonElement>();
+/** a tab needs a tablist around it; in a toolbar mixing tabs and tool icons (no tablist) it is a toggle button instead */
+const inList = ref(true);
+onMounted(() => { inList.value = !!el.value?.parentElement?.closest('[role="tablist"]'); });
 defineProps<{ label: string; icon?: string; selected?: boolean; controls?: string; id?: string; /** the label under the icon (third-party apps, AccuWeather): short words only */ showLabel?: boolean }>();
 defineEmits<{ click: [] }>();
 </script>
 <template>
-  <button type="button" role="tab" class="hd-tab-button hd-focusable" :id="id" :class="{ 'is-selected': selected, 'hd-tab-button--icon': icon, 'hd-tab-button--labelled': icon && showLabel }"
-    :aria-selected="selected ? 'true' : 'false'" :aria-controls="controls" :tabindex="selected ? 0 : -1"
+  <button ref="el" type="button" :role="inList ? 'tab' : undefined" class="hd-tab-button hd-focusable" :id="id" :class="{ 'is-selected': selected, 'hd-tab-button--icon': icon, 'hd-tab-button--labelled': icon && showLabel }"
+    :aria-selected="inList ? (selected ? 'true' : 'false') : undefined" :aria-pressed="inList ? undefined : (selected ? 'true' : 'false')"
+    :aria-controls="inList ? controls : undefined" :tabindex="inList && !selected ? -1 : 0"
     :aria-label="icon && !showLabel ? label : undefined" :title="icon && !showLabel ? label : undefined" @click="$emit('click')">
     <HdIcon v-if="icon" :name="icon" :size="showLabel ? 20 : 24" /><span v-if="!icon || showLabel" :class="{ 'hd-tab-button__label': showLabel }">{{ label }}</span>
   </button>

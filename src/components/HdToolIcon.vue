@@ -6,7 +6,7 @@ withDefaults(defineProps<{ icon: string; label: string; disabled?: boolean; badg
 defineEmits<{ click: [e: MouseEvent] }>();
 </script>
 <template>
-  <button type="button" class="hd-tool-icon hd-sq hd-focusable" :class="{ 'is-active': active }" :aria-label="label" :aria-pressed="active ? 'true' : undefined" :title="label" :disabled="disabled"
+  <button type="button" class="hd-tool-icon hd-sq hd-focusable" :class="{ 'is-active': active }" :aria-label="badge ? `${label}, ${badge}` : label" :aria-pressed="active ? 'true' : undefined" :title="label" :disabled="disabled"
     @click="(e: MouseEvent) => $emit('click', e)">
     <HdIcon :name="icon" :size="24" />
     <span v-if="badge" class="hd-tool-icon__badge" aria-hidden="true">{{ badge }}</span>
