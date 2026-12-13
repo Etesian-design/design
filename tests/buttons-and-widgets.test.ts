@@ -294,7 +294,7 @@ describe('bottom bar layout', () => {
     expect(tb).toContain('--hd-toolbar-inset: calc(88px / 3 - 20px);');
     expect(tb).toMatch(/display: flex; justify-content: space-between; align-items: center; height: var\(--hd-size-toolbar\); padding: 0 var\(--hd-toolbar-inset\);/);
     expect(tb).toContain('.hd-toolbar__back { margin: 0 3px; }');
-    expect(tb).toMatch(/\.hd-toolbar--tabbed, \.hd-toolbar:has\(\.hd-tab-button--icon\):not\(:has\(\.hd-toolbar__back, \.hd-toolbar__owner, \.hd-tool-icon\)\) \{ display: grid; grid-auto-flow: column; grid-auto-columns: minmax\(0, 1fr\); justify-items: center; padding: 1px 0 0; \}/); // 2026-12-13: the selected cell covered the top line
+    expect(tb).toMatch(/\.hd-toolbar:has\(\.hd-tab-button--icon\):not\(:has\(\.hd-toolbar__back, \.hd-toolbar__owner, \.hd-tool-icon\)\) \{ display: grid; grid-auto-flow: column; grid-auto-columns: minmax\(0, 1fr\); justify-items: center; padding: 1px 0 0; \}/); // 2026-12-13: the selected cell covered the top line
     // 2026-12-13: a bar mixing back / actions with tabs went to equal cells, so its first and last buttons left the edges
     expect(tb).toContain('.hd-toolbar:not(.hd-toolbar--tabbed):has(.hd-toolbar__back, .hd-toolbar__owner, .hd-tool-icon) .hd-tab-button--icon { flex: none; align-self: center; width: 40px; height: 40px; min-width: 0; padding: 0; opacity: 1; background: transparent;');
     // and those are buttons: no selected cell, the squircle only on hover / press
@@ -302,6 +302,9 @@ describe('bottom bar layout', () => {
     // the third-party tabbed bar (Warehouse) opts in: Back and the menu disable, labelled tabs show their words
     const t = mount(HdToolBar, { props: { tabbed: true, back: true, backDisabled: true, menu: true, menuDisabled: true } });
     expect(t.classes()).toContain('hd-toolbar--tabbed');
+    // Back and the menu keep button size at the edges; only the tabs between share the width
+    expect(tb).toContain('.hd-toolbar--tabbed .hd-toolbar__back, .hd-toolbar--tabbed .hd-tool-icon { flex: none; align-self: center; }');
+    expect(tb).toContain('.hd-toolbar--tabbed .hd-tab-button--icon { flex: 1 1 0; min-width: 0; }');
     expect(t.get('.hd-toolbar__back').attributes('disabled')).toBeDefined();
     expect(t.get('.hd-tool-icon').attributes('disabled')).toBeDefined();
     expect(88 / 3).toBeCloseTo(44 * 2 / 3);

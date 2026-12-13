@@ -54,8 +54,8 @@ const side = computed(() => props.align ?? (lone.value ? 'start' : undefined));
 .hd-toolbar__side, .hd-toolbar__center, .hd-toolbar .hd-tab-bar { display: contents; }
 .hd-toolbar--start { justify-content: flex-start; }
 .hd-toolbar--end { justify-content: flex-end; }
-/* a bar of tabs only (or the third-party tabbed bar): equal full-height cells across the whole bar */
-.hd-toolbar--tabbed, .hd-toolbar:has(.hd-tab-button--icon):not(:has(.hd-toolbar__back, .hd-toolbar__owner, .hd-tool-icon)) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); justify-items: center; padding: 1px 0 0; } /* the cells start under the bar's top line */
+/* a bar of tabs only: equal full-height cells across the whole bar */
+.hd-toolbar:has(.hd-tab-button--icon):not(:has(.hd-toolbar__back, .hd-toolbar__owner, .hd-tool-icon)) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); justify-items: center; padding: 1px 0 0; } /* the cells start under the bar's top line */
 /* Tab cells only when every item is a tab. With a back button (or any action) every item is a button: first and last at the
    edges, the rest evenly between; no selected cell, full strength; the squircle shows only on hover and press, as the tool
    icons. (Back + equal tabs is a third-party anti-pattern: it only passed on the N9's narrow screen.) */
@@ -80,9 +80,13 @@ const side = computed(() => props.align ?? (lone.value ? 'start' : undefined));
 .hd-toolbar--dark .hd-toolbar__back { --hd-sq-fill: linear-gradient(#3A3A3C, #262628 50%, #161618); --hd-sq-ring: rgba(255,255,255,.1); color: #EDEDED; }
 .hd-toolbar__back:active:not(:disabled) { filter: brightness(.9); }
 .hd-toolbar__back:disabled { opacity: var(--hd-opacity-disabled); cursor: default; }
-/* tabbed: Back and ≡ centred in their cells, the tabs keep theirs */
-.hd-toolbar--tabbed > .hd-toolbar__side > .hd-toolbar__back, .hd-toolbar--tabbed .hd-tool-icon { justify-self: center; }
-.hd-toolbar--tabbed .hd-tab-button--icon { justify-self: stretch; align-self: stretch; }
+/* tabbed (third-party): Back and ≡ are buttons of their own size at the usual edge positions; the tabs between share the
+   rest in equal full-height cells */
+.hd-toolbar--tabbed { align-items: stretch; padding-top: 1px; }
+.hd-toolbar--tabbed .hd-toolbar__back, .hd-toolbar--tabbed .hd-tool-icon { flex: none; align-self: center; }
+.hd-toolbar--tabbed .hd-toolbar__back { margin-right: var(--hd-toolbar-inset); }
+.hd-toolbar--tabbed .hd-tool-icon { margin-left: var(--hd-toolbar-inset); }
+.hd-toolbar--tabbed .hd-tab-button--icon { flex: 1 1 0; min-width: 0; }
 .hd-toolbar__back .hd-toolbar__arrow { position: relative; z-index: 1; }
 .hd-toolbar__owner { display: inline-flex; padding: 0; border: 0; background: none; cursor: pointer; }
 /* selected tab (N9): a lighter full-height cell, square edges, the tab's width */
