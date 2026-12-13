@@ -23,6 +23,8 @@ defineEmits<{ action: [label: string] }>();
 .hd-empty-state::before { content: ''; position: absolute; inset: 0; background: linear-gradient(#1A1A1C 25%, rgba(26,26,28,0) 100%); pointer-events: none; }
 .hd-empty-state__text { position: relative; flex: 1.6; display: flex; align-items: center; margin: 0; padding: 0 4px; text-align: center; font: 200 37px/1.2 var(--hd-font-family-light); }
 .hd-empty-state__actions { position: relative; flex: 1; display: flex; flex-direction: column; gap: 9px; justify-content: flex-start; width: 67%; }
-/* HdButton variant="dark" at 50 n9px */
+/* HdButton variant="dark" at 50 n9px, lit lighter than the edit bar's (sampled from n9-messaging-empty.png: #393839 at the
+   top to #181818, a bright rim along the top edge) */
 .hd-empty-state__btn.hd-button { --hd-btn-h: 33px; height: 33px; padding: 0; }
+.hd-empty-state__btn.hd-button--dark.hd-sqf { --hd-sqf-fill: linear-gradient(#393839, #292829 50%, #181818); --hd-sqf-edge: linear-gradient(#6B6D6B, #393839 35%, #292829); }
 </style>
