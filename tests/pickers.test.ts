@@ -3,9 +3,23 @@ import { mount } from '@vue/test-utils';
 import HdTimePicker from '../src/components/HdTimePicker.vue';
 import HdColorPicker from '../src/components/HdColorPicker.vue';
 
-describe('HdTimePicker (N9 tumbler)', () => {
-  it('shows hour and minute columns with the selection in the band, AM/PM and lit buttons', async () => {
+describe('HdTimePicker', () => {
+  it('is the N9 dial by default: just the dial, its knobs set the time, then Done', async () => {
     const w = mount(HdTimePicker, { props: { modelValue: '10:45' } });
+    expect(w.find('[role=spinbutton]').exists()).toBe(false);
+    expect(w.find('.hd-td__time').exists()).toBe(false);
+    const [mins, hrs] = w.findAll('[role=slider]');
+    expect([mins!.text(), hrs!.text()]).toEqual(['45', '10']);
+    await mins!.trigger('keydown', { key: 'ArrowUp' });
+    expect(w.emitted('update:modelValue')?.at(-1)).toEqual(['10:46']);
+    await w.findAll('.hd-picker-btn')[0]!.trigger('click');
+    expect(w.emitted('accept')?.[0]).toEqual(['10:46']);
+  });
+});
+
+describe('HdTimePicker kind="tumbler" (N9 com.nokia.extras)', () => {
+  it('shows hour and minute columns with the selection in the band, AM/PM and lit buttons', async () => {
+    const w = mount(HdTimePicker, { props: { kind: 'tumbler', modelValue: '10:45' } });
     const cols = w.findAll('[role=spinbutton]');
     expect(cols.map((c) => c.attributes('aria-label'))).toEqual(['Hours', 'Minutes']);
     expect(cols.map((c) => c.get('.is-sel').text())).toEqual(['10', '45']);
@@ -21,7 +35,7 @@ describe('HdTimePicker (N9 tumbler)', () => {
     expect(w.emitted('accept')?.[0]).toEqual(['21:46']);
   });
   it('24-hour mode has no AM/PM and wraps', async () => {
-    const w = mount(HdTimePicker, { props: { modelValue: '23:59', hour24: true } });
+    const w = mount(HdTimePicker, { props: { kind: 'tumbler', modelValue: '23:59', hour24: true } });
     expect(w.find('[role=radiogroup]').exists()).toBe(false);
     await w.findAll('[role=spinbutton]')[0]!.trigger('keydown', { key: 'ArrowDown' });
     expect(w.emitted('update:modelValue')?.[0]).toEqual(['00:59']);

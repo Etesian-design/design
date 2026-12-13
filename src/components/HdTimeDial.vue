@@ -4,10 +4,11 @@
  * above. The outer light ring holds the minutes (a flat dark brown knob), the inner black disc the hours (a flat light
  * knob, 12 to the turn as on the N9: going past 12 switches between morning and afternoon). Each knob runs near the outer
  * edge of its ring. Drag a knob around, or focus it and use the arrow keys (Page Up / Down: 10 minutes or 3 hours).
+ * showTime=false: just the dial, as in the time picker dialog (the Calendar's); the knobs carry the values.
  * v-model: "HH:mm" (24-hour).
  */
 import { computed, ref } from 'vue';
-const props = withDefaults(defineProps<{ modelValue?: string; size?: number; label?: string }>(), { modelValue: '07:00', size: 292, label: 'Time' });
+const props = withDefaults(defineProps<{ modelValue?: string; size?: number; label?: string; showTime?: boolean }>(), { modelValue: '07:00', size: 292, label: 'Time', showTime: true });
 const emit = defineEmits<{ 'update:modelValue': [v: string] }>();
 const pad = (n: number) => String(n).padStart(2, '0');
 const h = computed(() => (parseInt(props.modelValue.split(':')[0] ?? '0', 10) || 0) % 24);
@@ -51,7 +52,7 @@ function key(e: KeyboardEvent, which: 'h' | 'm') {
 </script>
 <template>
   <div class="hd-td" role="group" :aria-label="label">
-    <div class="hd-td__time" aria-live="polite">{{ pad(h) }}:{{ pad(m) }}</div>
+    <div v-if="showTime" class="hd-td__time" aria-live="polite">{{ pad(h) }}:{{ pad(m) }}</div>
     <div ref="dial" class="hd-td__ring" :style="{ width: `${size}px`, height: `${size}px` }">
       <div class="hd-td__core" :style="{ inset: `${R - core}px` }"></div>
       <span class="hd-td__knob is-min" role="slider" tabindex="0" aria-label="Minutes" aria-valuemin="0" aria-valuemax="59" :aria-valuenow="m"

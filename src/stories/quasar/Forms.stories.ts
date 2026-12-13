@@ -22,6 +22,7 @@ export const Knob = qs(`<q-knob :model-value="60" size="72px" show-value :thickn
 export const Date = qs(`<div class="column q-gutter-md items-start"><q-date :model-value="'2026/10/24'" /><q-date :model-value="'2026/10/24'" default-view="Months" /><q-date :model-value="'2026/10/24'" default-view="Years" /></div>`, undefined, { name: 'QDate' });
 export const Time = qs(`<div class="row q-gutter-lg items-start">
   <HdTimePicker v-model="t" />
+  <HdTimePicker v-model="t" kind="tumbler" title="Pick time (tumbler)" />
   <section class="hd-alarms" aria-label="Alarms">
     <h2 class="hd-alarms__title">Alarms</h2>
     <div v-for="a in alarms" :key="a.t" class="hd-alarms__row"><span class="hd-alarms__t"><b>{{ a.t }}</b><small>{{ a.d }}</small></span><HdSwitch v-model="a.on" :aria-label="'Alarm ' + a.t" /></div>
