@@ -186,6 +186,50 @@
   --hd-icon-light-tile-bottom: #D1D3D4;
   --hd-icon-light-tile-glyph-top: #231F20;
   --hd-icon-light-tile-glyph-bottom: #5E5E60;
+  --hd-belle-glass-top: #505155; /* extrapolated */
+  --hd-belle-glass-mid: #2A2B2E; /* extrapolated */
+  --hd-belle-glass-bottom: #141416; /* extrapolated */
+  --hd-belle-glass-rim: #0A0A0B; /* extrapolated */
+  --hd-belle-pill-top: #4C4D52; /* extrapolated */
+  --hd-belle-pill-mid: #26272A; /* extrapolated */
+  --hd-belle-pill-bottom: #101012; /* extrapolated */
+  --hd-belle-pill-rim: #050506; /* extrapolated */
+  --hd-belle-paper-top: #FFFFFF; /* extrapolated */
+  --hd-belle-paper-bottom: #E6E6E8; /* extrapolated */
+  --hd-belle-paper-rim: #BDBDC0; /* extrapolated */
+  --hd-belle-paper-fg: #1A1A1A; /* extrapolated */
+  --hd-belle-paper-fg-secondary: #6E6E73; /* extrapolated */
+  --hd-belle-paper-rule: #DADADD; /* extrapolated */
+  --hd-belle-paper-icon: #77777B; /* extrapolated */
+  --hd-belle-paper-backing: rgba(18,18,18,.94); /* extrapolated */
+  --hd-belle-panel-bg: rgba(0,0,0,.7); /* extrapolated */
+  --hd-belle-panel-rim: rgba(255,255,255,.15); /* extrapolated */
+  --hd-belle-panel-fg-secondary: #8C8C8C; /* extrapolated */
+  --hd-belle-state-idle: #8E8F94; /* extrapolated */
+  --hd-belle-state-dim: #6A6B70; /* extrapolated */
+  --hd-belle-accent-cyan: #19D3E6; /* extrapolated */
+  --hd-belle-accent-blue: #2F7FD6; /* extrapolated */
+  --hd-belle-accent-ring: #2F8BEA; /* extrapolated */
+  --hd-belle-accent-green-top: #D3EE7A; /* extrapolated */
+  --hd-belle-accent-green-bottom: #4F8A14; /* extrapolated */
+  --hd-belle-accent-lcd: #23B14D; /* extrapolated */
+  --hd-belle-accent-pink: #E0287A; /* extrapolated */
+  --hd-belle-accent-rss-top: #F7A13A; /* extrapolated */
+  --hd-belle-accent-rss-bottom: #E5620F; /* extrapolated */
+  --hd-belle-accent-mail-top: #4DB2F0; /* extrapolated */
+  --hd-belle-accent-mail-bottom: #0E6CB8; /* extrapolated */
+  --hd-belle-accent-mail-text: #1C8FD8; /* extrapolated */
+  --hd-belle-accent-link: #4A9BFF; /* extrapolated */
+  --hd-belle-accent-close-top: #F78673; /* extrapolated */
+  --hd-belle-accent-close-bottom: #EF2C10; /* extrapolated */
+  --hd-belle-placeholder-art-top: #2F5FD0; /* extrapolated */
+  --hd-belle-placeholder-art-mid: #0D2A82; /* extrapolated */
+  --hd-belle-placeholder-art-bottom: #061650; /* extrapolated */
+  --hd-belle-placeholder-web-bar: #2A6FB5; /* extrapolated */
+  --hd-belle-placeholder-web-hero: #DFE6EE; /* extrapolated */
+  --hd-belle-placeholder-web-line: #C8CCD2; /* extrapolated */
+  --hd-belle-placeholder-photo-top: #C9A27A; /* extrapolated */
+  --hd-belle-placeholder-photo-bottom: #6B4A33; /* extrapolated */
 }
 /* Colour modes (docs/15-colour-modes.md). Hybrid = N9 original and the default. */
 :root, [data-hd-mode="hybrid"], .hd-mode-hybrid, .hd-theme-light, [data-hd-theme="light"] {
