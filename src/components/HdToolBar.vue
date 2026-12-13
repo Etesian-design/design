@@ -19,7 +19,7 @@ import { computed, useSlots } from 'vue';
 import HdSquircle from './HdSquircle.vue';
 import HdIcon from './HdIcon.vue';
 import HdToolIcon from './HdToolIcon.vue';
-const props = withDefaults(defineProps<{ back?: boolean; align?: 'start' | 'end'; owner?: { icon: string; color?: string; label: string }; menu?: boolean; /** Back at the far left (default, as on the N9) or, by the user's choice, the far right; the other items keep their order. */ backSide?: 'start' | 'end'; label?: string; landscape?: boolean; fixed?: boolean; variant?: 'light' | 'dark' }>(), {
+const props = withDefaults(defineProps<{ back?: boolean; align?: 'start' | 'end'; owner?: { icon: string; color?: string; label: string }; menu?: boolean; /** Third-party pattern (Warehouse): Back and ≡ as equal cells beside the tabs. Avoid in built-in apps. */ tabbed?: boolean; /** the menu's icon: ··· by default, ≡ in the tabbed bar */ menuIcon?: string; backDisabled?: boolean; menuDisabled?: boolean; /** Back at the far left (default, as on the N9) or, by the user's choice, the far right; the other items keep their order. */ backSide?: 'start' | 'end'; label?: string; landscape?: boolean; fixed?: boolean; variant?: 'light' | 'dark' }>(), {
   label: 'Toolbar', variant: 'light', backSide: 'start',
 });
 defineEmits<{ back: []; menu: []; owner: [] }>();
@@ -30,17 +30,17 @@ const lone = computed(() => props.backSide !== 'end' && !slots.default && !slots
 const side = computed(() => props.align ?? (lone.value ? 'start' : undefined));
 </script>
 <template>
-  <nav class="hd-toolbar" :class="[`hd-toolbar--${variant}`, side && `hd-toolbar--${side}`, { 'hd-toolbar--landscape': landscape, 'hd-toolbar--fixed': fixed }]" :aria-label="label">
+  <nav class="hd-toolbar" :class="[`hd-toolbar--${variant}`, side && `hd-toolbar--${side}`, { 'hd-toolbar--landscape': landscape, 'hd-toolbar--fixed': fixed, 'hd-toolbar--tabbed': tabbed }]" :aria-label="label">
     <div class="hd-toolbar__side">
-      <button v-if="back && backSide === 'start'" type="button" class="hd-toolbar__back hd-sq hd-focusable" aria-label="Back" title="Back" @click="$emit('back')"><svg class="hd-toolbar__arrow" width="33" height="33" viewBox="0 0 24 24" aria-hidden="true"><path :d="BACK_ARROW" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+      <button v-if="back && backSide === 'start'" type="button" class="hd-toolbar__back hd-sq hd-focusable" aria-label="Back" title="Back" :disabled="backDisabled" @click="$emit('back')"><svg class="hd-toolbar__arrow" width="33" height="33" viewBox="0 0 24 24" aria-hidden="true"><path :d="BACK_ARROW" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
       <button v-if="owner && !back" type="button" class="hd-toolbar__owner hd-focusable" :aria-label="owner.label" :title="owner.label" @click="$emit('owner')"><HdSquircle :size="22" :color="owner.color ?? '#1C6FD1'" lighting="lit"><HdIcon :name="owner.icon" :size="14" lit /></HdSquircle></button>
       <slot name="left" />
     </div>
     <div class="hd-toolbar__center"><slot /></div>
     <div class="hd-toolbar__side hd-toolbar__side--end">
       <slot name="right" />
-      <HdToolIcon v-if="menu" icon="more" label="Menu" aria-haspopup="menu" @click="$emit('menu')" />
-      <button v-if="back && backSide === 'end'" type="button" class="hd-toolbar__back hd-sq hd-focusable" aria-label="Back" title="Back" @click="$emit('back')"><svg class="hd-toolbar__arrow" width="33" height="33" viewBox="0 0 24 24" aria-hidden="true"><path :d="BACK_ARROW" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+      <HdToolIcon v-if="menu" :icon="menuIcon ?? (tabbed ? 'menu' : 'more')" label="Menu" aria-haspopup="menu" :disabled="menuDisabled" @click="$emit('menu')" />
+      <button v-if="back && backSide === 'end'" type="button" class="hd-toolbar__back hd-sq hd-focusable" aria-label="Back" title="Back" :disabled="backDisabled" @click="$emit('back')"><svg class="hd-toolbar__arrow" width="33" height="33" viewBox="0 0 24 24" aria-hidden="true"><path :d="BACK_ARROW" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
     </div>
   </nav>
 </template>
@@ -54,15 +54,15 @@ const side = computed(() => props.align ?? (lone.value ? 'start' : undefined));
 .hd-toolbar__side, .hd-toolbar__center, .hd-toolbar .hd-tab-bar { display: contents; }
 .hd-toolbar--start { justify-content: flex-start; }
 .hd-toolbar--end { justify-content: flex-end; }
-/* a bar of tabs only: equal full-height cells across the whole bar */
-.hd-toolbar:has(.hd-tab-button--icon):not(:has(.hd-toolbar__back, .hd-toolbar__owner, .hd-tool-icon)) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); justify-items: center; padding: 1px 0 0; } /* the cells start under the bar's top line */
+/* a bar of tabs only (or the third-party tabbed bar): equal full-height cells across the whole bar */
+.hd-toolbar--tabbed, .hd-toolbar:has(.hd-tab-button--icon):not(:has(.hd-toolbar__back, .hd-toolbar__owner, .hd-tool-icon)) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); justify-items: center; padding: 1px 0 0; } /* the cells start under the bar's top line */
 /* Tab cells only when every item is a tab. With a back button (or any action) every item is a button: first and last at the
    edges, the rest evenly between; no selected cell, full strength; the squircle shows only on hover and press, as the tool
    icons. (Back + equal tabs is a third-party anti-pattern: it only passed on the N9's narrow screen.) */
-.hd-toolbar:has(.hd-toolbar__back, .hd-toolbar__owner, .hd-tool-icon) .hd-tab-button--icon { flex: none; align-self: center; width: 40px; height: 40px; min-width: 0; padding: 0; opacity: 1; background: transparent;
+.hd-toolbar:not(.hd-toolbar--tabbed):has(.hd-toolbar__back, .hd-toolbar__owner, .hd-tool-icon) .hd-tab-button--icon { flex: none; align-self: center; width: 40px; height: 40px; min-width: 0; padding: 0; opacity: 1; background: transparent;
   -webkit-mask: var(--hd-squircle-mask) center / 40px 40px no-repeat; mask: var(--hd-squircle-mask) center / 40px 40px no-repeat; }
-.hd-toolbar:has(.hd-toolbar__back, .hd-toolbar__owner, .hd-tool-icon) .hd-tab-button--icon:hover { background: var(--hd-lit-fill); }
-.hd-toolbar:has(.hd-toolbar__back, .hd-toolbar__owner, .hd-tool-icon) .hd-tab-button--icon:active { background: var(--hd-c-pressed); }
+.hd-toolbar:not(.hd-toolbar--tabbed):has(.hd-toolbar__back, .hd-toolbar__owner, .hd-tool-icon) .hd-tab-button--icon:hover { background: var(--hd-lit-fill); }
+.hd-toolbar:not(.hd-toolbar--tabbed):has(.hd-toolbar__back, .hd-toolbar__owner, .hd-tool-icon) .hd-tab-button--icon:active { background: var(--hd-c-pressed); }
 .hd-toolbar__back { margin: 0 3px; }
 /* action buttons: the squircle is the whole button (hit + pressed area), never the slot */
 .hd-toolbar .hd-tool-icon { width: 40px; height: 40px; }
@@ -78,7 +78,11 @@ const side = computed(() => props.align ?? (lone.value ? 'start' : undefined));
 .hd-toolbar__back { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 33px; padding: 0; border: 0; cursor: pointer; color: inherit; --hd-sq-size: 33px; }
 .hd-toolbar--light .hd-toolbar__back { --hd-sq-fill: linear-gradient(#F7F7F8, #E6E6E8 50%, #D4D4D7); --hd-sq-ring: rgba(0,0,0,.18); color: #1A1A1A; }
 .hd-toolbar--dark .hd-toolbar__back { --hd-sq-fill: linear-gradient(#3A3A3C, #262628 50%, #161618); --hd-sq-ring: rgba(255,255,255,.1); color: #EDEDED; }
-.hd-toolbar__back:active { filter: brightness(.9); }
+.hd-toolbar__back:active:not(:disabled) { filter: brightness(.9); }
+.hd-toolbar__back:disabled { opacity: var(--hd-opacity-disabled); cursor: default; }
+/* tabbed: Back and ≡ centred in their cells, the tabs keep theirs */
+.hd-toolbar--tabbed > .hd-toolbar__side > .hd-toolbar__back, .hd-toolbar--tabbed .hd-tool-icon { justify-self: center; }
+.hd-toolbar--tabbed .hd-tab-button--icon { justify-self: stretch; align-self: stretch; }
 .hd-toolbar__back .hd-toolbar__arrow { position: relative; z-index: 1; }
 .hd-toolbar__owner { display: inline-flex; padding: 0; border: 0; background: none; cursor: pointer; }
 /* selected tab (N9): a lighter full-height cell, square edges, the tab's width */

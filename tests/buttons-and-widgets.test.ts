@@ -294,11 +294,16 @@ describe('bottom bar layout', () => {
     expect(tb).toContain('--hd-toolbar-inset: calc(88px / 3 - 20px);');
     expect(tb).toMatch(/display: flex; justify-content: space-between; align-items: center; height: var\(--hd-size-toolbar\); padding: 0 var\(--hd-toolbar-inset\);/);
     expect(tb).toContain('.hd-toolbar__back { margin: 0 3px; }');
-    expect(tb).toMatch(/\.hd-toolbar:has\(\.hd-tab-button--icon\):not\(:has\(\.hd-toolbar__back, \.hd-toolbar__owner, \.hd-tool-icon\)\) \{ display: grid; grid-auto-flow: column; grid-auto-columns: minmax\(0, 1fr\); justify-items: center; padding: 1px 0 0; \}/); // 2026-12-13: the selected cell covered the top line
+    expect(tb).toMatch(/\.hd-toolbar--tabbed, \.hd-toolbar:has\(\.hd-tab-button--icon\):not\(:has\(\.hd-toolbar__back, \.hd-toolbar__owner, \.hd-tool-icon\)\) \{ display: grid; grid-auto-flow: column; grid-auto-columns: minmax\(0, 1fr\); justify-items: center; padding: 1px 0 0; \}/); // 2026-12-13: the selected cell covered the top line
     // 2026-12-13: a bar mixing back / actions with tabs went to equal cells, so its first and last buttons left the edges
-    expect(tb).toContain('.hd-toolbar:has(.hd-toolbar__back, .hd-toolbar__owner, .hd-tool-icon) .hd-tab-button--icon { flex: none; align-self: center; width: 40px; height: 40px; min-width: 0; padding: 0; opacity: 1; background: transparent;');
+    expect(tb).toContain('.hd-toolbar:not(.hd-toolbar--tabbed):has(.hd-toolbar__back, .hd-toolbar__owner, .hd-tool-icon) .hd-tab-button--icon { flex: none; align-self: center; width: 40px; height: 40px; min-width: 0; padding: 0; opacity: 1; background: transparent;');
     // and those are buttons: no selected cell, the squircle only on hover / press
     expect(tb).not.toMatch(/__back, \.hd-toolbar__owner, \.hd-tool-icon\) \.hd-tab-button--icon\.is-selected/);
+    // the third-party tabbed bar (Warehouse) opts in: Back and the menu disable, labelled tabs show their words
+    const t = mount(HdToolBar, { props: { tabbed: true, back: true, backDisabled: true, menu: true, menuDisabled: true } });
+    expect(t.classes()).toContain('hd-toolbar--tabbed');
+    expect(t.get('.hd-toolbar__back').attributes('disabled')).toBeDefined();
+    expect(t.get('.hd-tool-icon').attributes('disabled')).toBeDefined();
     expect(88 / 3).toBeCloseTo(44 * 2 / 3);
     expect(tb).toContain('.hd-toolbar__side, .hd-toolbar__center, .hd-toolbar .hd-tab-bar { display: contents; }');
     expect(q).toContain('.q-footer .q-toolbar:not(.hd-q-free) { display: flex; justify-content: space-between; align-items: center; padding: 0 calc(88px / 3 - var(--hd-size-touch-target) / 2); }');

@@ -91,7 +91,15 @@ export const Kinds: S = {
     <div style="width:360px"><HdToolBar><HdTabButton icon="calendar" label="Month" selected /><HdTabButton icon="clock" label="Agenda" /><HdTabButton icon="list" label="Tasks" /><HdTabButton icon="search" label="Search" /></HdToolBar></div>
     <h4 style="margin:16px 0 4px">With Back: every item is a button (no selected cell), first and last at the edges</h4>
     <div style="width:360px"><HdToolBar back><HdTabButton icon="calendar" label="Month" selected /><HdTabButton icon="clock" label="Agenda" /><HdToolIcon icon="add" label="New" /><HdToolIcon icon="more" label="Menu" /></HdToolBar></div>
-    <p style="font-size:13px;margin:8px 0 0">Don't: Back beside equal tab cells. Some third-party N9 apps did it (a disabled Back on their first tab); it only passed on the N9's narrow screen.</p></section>
+    <h3 style="margin:24px 0 4px">Third-party patterns (avoid in built-in apps)</h3>
+    <p style="font-size:13px;margin:0 0 8px">Seen in N9 store apps. Built-in apps use the layouts above; these are for third-party apps with no better way to present their data.</p>
+    <h4 style="margin:8px 0 4px">Tabbed bar with Back and ≡ (Warehouse): its top level, Back visible but disabled</h4>
+    <div style="width:360px"><HdToolBar tabbed back back-disabled menu menu-disabled><HdTabButton icon="home" label="Home" selected /><HdTabButton icon="list" label="Categories" /><HdTabButton icon="search" label="Search" /></HdToolBar></div>
+    <h4 style="margin:8px 0 4px">…a page opened from a tab: the tabs go, Back is enabled, ≡ only when the page has options</h4>
+    <div style="width:360px"><HdToolBar back menu menu-icon="menu" /></div>
+    <h4 style="margin:8px 0 4px">Labelled tabs (AccuWeather): short words that fit under the icon</h4>
+    <div style="width:360px"><HdToolBar variant="dark"><HdTabButton icon="star" label="Forecast" show-label /><HdTabButton icon="clock" label="Hourly" show-label selected /><HdTabButton icon="location" label="Maps" show-label /><HdTabButton icon="person" label="Lifestyle" show-label /><HdTabButton icon="settings" label="Settings" show-label /></HdToolBar></div>
+    <p style="font-size:13px;margin:8px 0 0">Don't, in built-in apps: Back beside equal tab cells. It only passed on the N9's narrow screen; on wider screens the cells stretch and Back drifts from its place.</p></section>
   <section><h3 style="margin:0 0 8px">Edit bar (72 n9px, buttons centred)</h3><div style="width:360px;background:#000"><HdTaskEditBar done-label="Done" close-all-label="Add widget" /></div></section>
   <section style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:13px">
     <div><h3 style="margin:0 0 8px;color:#3a8a1a">Do</h3><ul style="margin:0;padding-left:18px">

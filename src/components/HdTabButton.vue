@@ -1,14 +1,14 @@
 <script setup lang="ts">
 /** TabButton: one tab in a TabBar (role=tab). N9-original: icon tab in the toolbar, or text segment (ButtonRow). */
 import HdIcon from './HdIcon.vue';
-defineProps<{ label: string; icon?: string; selected?: boolean; controls?: string; id?: string }>();
+defineProps<{ label: string; icon?: string; selected?: boolean; controls?: string; id?: string; /** the label under the icon (third-party apps, AccuWeather): short words only */ showLabel?: boolean }>();
 defineEmits<{ click: [] }>();
 </script>
 <template>
-  <button type="button" role="tab" class="hd-tab-button hd-focusable" :id="id" :class="{ 'is-selected': selected, 'hd-tab-button--icon': icon }"
+  <button type="button" role="tab" class="hd-tab-button hd-focusable" :id="id" :class="{ 'is-selected': selected, 'hd-tab-button--icon': icon, 'hd-tab-button--labelled': icon && showLabel }"
     :aria-selected="selected ? 'true' : 'false'" :aria-controls="controls" :tabindex="selected ? 0 : -1"
-    :aria-label="icon ? label : undefined" :title="icon ? label : undefined" @click="$emit('click')">
-    <HdIcon v-if="icon" :name="icon" :size="24" /><span v-else>{{ label }}</span>
+    :aria-label="icon && !showLabel ? label : undefined" :title="icon && !showLabel ? label : undefined" @click="$emit('click')">
+    <HdIcon v-if="icon" :name="icon" :size="showLabel ? 20 : 24" /><span v-if="!icon || showLabel" :class="{ 'hd-tab-button__label': showLabel }">{{ label }}</span>
   </button>
 </template>
 <style>
@@ -34,4 +34,7 @@ defineEmits<{ click: [] }>();
 /* the N9 bottom bar's selected cell: square, the full cell (as the Quasar footer tabs) */
 .hd-tab-button--icon, .hd-tab-button--icon:first-child, .hd-tab-button--icon:last-child { border-radius: 0; }
 .hd-tab-button--icon.is-selected { background: var(--hd-tab-selected, linear-gradient(rgba(255,255,255,.22), rgba(255,255,255,.08))); color: inherit; opacity: 1; }
+.hd-tab-button--labelled { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0 2px; }
+/* AccuWeather on the N9: an icon about 27 n9px over a one-line label about 16 n9px, light, inside the 72 n9px bar */
+.hd-tab-button__label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--hd-font-weight-light) var(--hd-font-size-xsmall)/1 var(--hd-font-family-light); }
 </style>

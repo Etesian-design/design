@@ -12,6 +12,21 @@ Web adaptation (EXT):
 - Max ~4 levels. Deeper structures need search instead.
 - Use `HdPageStack` or your router with the `hd-stack-push`/`hd-stack-pop` transitions.
 
+## Bottom bar (N9)
+
+- **Tabs only**: equal full-height cells, the selected one lit (`HdToolBar` with `HdTabButton`s alone).
+- **Back or any action in the bar**: every item is a button. First and last at the edges (centres 44 n9px in), the rest
+  evenly between; no selected cell; a button's box shows only on hover and press. Back is the one boxed button.
+- **A lone button** sits at its side: Back and + left, ≡ right.
+
+Third-party patterns, seen in N9 store apps. Built-in apps avoid them unless there is no better way to present the data:
+- **Tabbed bar with Back and ≡** (Warehouse; `tabbed`): Back and ≡ take equal cells beside the tabs. At the top level
+  Back is visible but disabled (`back-disabled`); a page opened from a tab drops the tabs and enables Back; ≡ is enabled
+  only on pages with options (`menu-disabled`). It passed on the N9's narrow screen; on wider screens the cells stretch
+  and Back leaves its place, so built-in apps never use it.
+- **Labelled tabs** (AccuWeather; `show-label`): one short word under each icon, light, one line. If a label doesn't fit
+  under its icon, the tab is icon-only.
+
 ## Settings (N9)
 
 Section headers, list items with a trailing Switch or a value + drill-down, no Save button:
