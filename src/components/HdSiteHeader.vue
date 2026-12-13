@@ -107,7 +107,11 @@ function go(href: string) { if (typeof window !== 'undefined') window.location.a
 .hd-site-header--app .hd-site-header__brand { margin-left: 4px; white-space: nowrap; }
 .hd-site-header--app .hd-site-header__actions { margin-left: 0; gap: 0; align-items: center; }
 /* the dark toolbar version */
-.hd-site-header--chrome { background: color-mix(in srgb, var(--hd-surface-chrome) calc(var(--hd-opacity-chrome) * 100%), transparent); color: var(--hd-surface-chrome-fg); border-bottom-color: rgba(255,255,255,.08); color-scheme: dark; }
+.hd-site-header--chrome:not(.is-sticky) { position: relative; }
+.hd-site-header--chrome { background: none; isolation: isolate; color: var(--hd-surface-chrome-fg); border-bottom-color: rgba(255,255,255,.08); color-scheme: dark; }
+/* --hd-surface-chrome is a gradient, so color-mix() of it is invalid (the bar was left see-through, its light text on the page):
+   drawn on a layer at the chrome opacity instead, as the phone's bottom bar does */
+.hd-site-header--chrome::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--hd-surface-chrome); opacity: var(--hd-opacity-chrome); }
 .hd-site-header--chrome .hd-site-header__link { color: var(--hd-surface-chrome-fg-secondary); }
 .hd-site-header--chrome .hd-site-header__link:hover { background: rgba(255,255,255,.1); color: var(--hd-surface-chrome-fg); }
 .hd-site-header--chrome .hd-site-header__link[aria-current='page'] { color: var(--hd-surface-chrome-fg); }
