@@ -53,10 +53,10 @@ const initials = (n: string) => n.split(' ').map((w) => w[0]).join('').slice(0, 
 /* ---- Settings (main page: no toolbar, like the phone) ---- */
 export const SettingsApp = qs(CSS + phone(`${head('Settings')}
   <q-page-container><q-page>${pull}
-    <q-list>
+    <q-list role="presentation">
       <q-item-label header>Connectivity</q-item-label>
-      <q-item tag="label"><q-item-section avatar><q-avatar color="primary" text-color="white" :icon="ic('wifi')" /></q-item-section><q-item-section><q-item-label>Wi-Fi</q-item-label><q-item-label caption>HomeNet</q-item-label></q-item-section><q-item-section side><q-toggle v-model="wifi" aria-label="Wi-Fi" /></q-item-section></q-item>
-      <q-item tag="label"><q-item-section avatar><q-avatar color="accent" text-color="white" :icon="ic('bluetooth')" /></q-item-section><q-item-section><q-item-label>Bluetooth</q-item-label><q-item-label caption>Off</q-item-label></q-item-section><q-item-section side><q-toggle v-model="bt" aria-label="Bluetooth" /></q-item-section></q-item>
+      <q-item><q-item-section avatar><q-avatar color="primary" text-color="white" :icon="ic('wifi')" /></q-item-section><q-item-section><q-item-label>Wi-Fi</q-item-label><q-item-label caption>HomeNet</q-item-label></q-item-section><q-item-section side><q-toggle v-model="wifi" aria-label="Wi-Fi" /></q-item-section></q-item>
+      <q-item><q-item-section avatar><q-avatar color="accent" text-color="white" :icon="ic('bluetooth')" /></q-item-section><q-item-section><q-item-label>Bluetooth</q-item-label><q-item-label caption>Off</q-item-label></q-item-section><q-item-section side><q-toggle v-model="bt" aria-label="Bluetooth" /></q-item-section></q-item>
       <q-item clickable><q-item-section avatar><q-avatar color="positive" text-color="white" :icon="ic('phone')" /></q-item-section><q-item-section><q-item-label>Calls</q-item-label><q-item-label caption>Call waiting, voicemail</q-item-label></q-item-section><q-item-section side><q-icon :name="ic('chevron-right')" /></q-item-section></q-item>
       <q-item-label header>Device</q-item-label>
       <q-item clickable><q-item-section avatar><q-avatar color="orange" text-color="white" :icon="ic('battery')" /></q-item-section><q-item-section><q-item-label>Battery</q-item-label><q-item-label caption>82%, power save off</q-item-label></q-item-section><q-item-section side><q-icon :name="ic('chevron-right')" /></q-item-section></q-item>
@@ -76,9 +76,9 @@ const mails = [
 export const EmailApp = qs(CSS + phone(`${head('Inbox', ' <q-badge color="white" text-color="primary" :label="2" aria-label="2 unread" />', '#0067BC')}
   ${footer(tool('refresh', 'Refresh') + tool('edit', 'Compose'), { menu: true })}
   <q-page-container><q-page>${pull}
-    <q-list separator>
+    <q-list role="presentation" separator>
       <q-slide-item v-for="m in mails" :key="m.subject" right-color="negative"><template #right>Delete</template>
-        <q-item clickable :class="{ 'hd-q-unread': m.unread }" :aria-label="(m.unread ? 'Unread, ' : '') + m.from + ': ' + m.subject"><q-item-section avatar><q-avatar :color="m.c" text-color="white">{{ initials(m.from) }}</q-avatar></q-item-section>
+        <q-item clickable :class="{ 'hd-q-unread': m.unread }"><span v-if="m.unread" class="hd-visually-hidden">Unread, </span><q-item-section avatar><q-avatar :color="m.c" text-color="white">{{ initials(m.from) }}</q-avatar></q-item-section>
           <q-item-section><q-item-label class="hd-q-t hd-q-from">{{ m.from }}</q-item-label><q-item-label>{{ m.subject }}</q-item-label><q-item-label caption lines="1">{{ m.snippet }}</q-item-label></q-item-section>
           <q-item-section side top><q-item-label caption>{{ m.time }}</q-item-label></q-item-section></q-item>
       </q-slide-item>
@@ -123,7 +123,7 @@ export const ContactsApp = qs(CSS + row(
       <div class="hd-q-big">Anna Virtanen</div><div class="hd-q-sub">Designer, Etesian Oy</div>
       <div class="row" style="gap:12px"><q-btn unelevated color="positive" :icon="ic('phone')" label="Call" /><q-btn unelevated :icon="ic('message')" label="Message" /></div>
     </div>
-    <q-list class="q-mt-md">
+    <q-list role="presentation" class="q-mt-md">
       <q-item-label header>Phone</q-item-label>
       <q-item clickable><q-item-section><q-item-label class="hd-q-t">+358 40 123 4567</q-item-label><q-item-label caption>Mobile</q-item-label></q-item-section><q-item-section side><q-icon :name="ic('message')" /></q-item-section></q-item>
       <q-item-label header>Email</q-item-label>
@@ -138,7 +138,7 @@ export const ContactsCompact = qs(CSS + row(
       <div class="hd-q-big">Anna Virtanen</div><div class="hd-q-sub">Designer, Etesian Oy</div>
       <div class="row" style="gap:12px"><q-btn unelevated color="positive" :icon="ic('phone')" label="Call" /><q-btn unelevated :icon="ic('message')" label="Message" /></div>
     </div>
-    <q-list class="q-mt-md">
+    <q-list role="presentation" class="q-mt-md">
       <q-item-label header>Phone</q-item-label>
       <q-item clickable><q-item-section><q-item-label class="hd-q-t">+358 40 123 4567</q-item-label><q-item-label caption>Mobile</q-item-label></q-item-section><q-item-section side><q-icon :name="ic('message')" /></q-item-section></q-item>
       <q-item-label header>Email</q-item-label>
@@ -151,7 +151,7 @@ export const ContactsCompact = qs(CSS + row(
       <div class="hd-q-sqart" style="width:43px;height:43px;${art('#7fb0d8', '#2a5b8a')};display:grid;place-items:center;color:#fff;font:300 18px/1 var(--hd-font-family-light)" role="img" aria-label="Photo of Anna Virtanen">AV</div>
       <div style="min-width:0"><div class="hd-q-t ellipsis">Anna Virtanen</div><div class="hd-q-sub ellipsis">Designer, Etesian Oy</div></div></div>
     <div class="row no-wrap q-px-sm" style="gap:8px"><q-btn unelevated dense color="positive" :icon="ic('phone')" label="Call" style="flex:1" /><q-btn unelevated dense no-wrap :icon="ic('message')" label="Text" style="flex:1" /></div>
-    <q-list dense class="q-mt-sm">
+    <q-list role="presentation" dense class="q-mt-sm">
       <q-item-label header>Phone</q-item-label>
       <q-item clickable><q-item-section><q-item-label class="hd-q-t">+358 40 123 4567</q-item-label><q-item-label caption>Mobile</q-item-label></q-item-section></q-item>
       <q-item-label header>Email</q-item-label>
@@ -169,7 +169,7 @@ const threads = [
 export const MessagingApp = qs(CSS + row(
   phone(`${head('Messages', '', '#09A7CC')}
   ${footer(tool('edit', 'New message') + tool('search', 'Search'), { back: false, menu: true })}
-  <q-page-container><q-page>${pull}<q-list separator>
+  <q-page-container><q-page>${pull}<q-list role="presentation" separator>
     <q-item v-for="t in threads" :key="t.who" clickable :class="{ 'hd-q-unread': t.n }"><q-item-section avatar><q-avatar :color="t.c" text-color="white">{{ initials(t.who) }}</q-avatar></q-item-section>
       <q-item-section><q-item-label class="hd-q-t hd-q-from">{{ t.who }}<span v-if="t.n" class="hd-q-sub"> ({{ t.n }})</span></q-item-label><q-item-label caption lines="1">{{ t.last }}</q-item-label></q-item-section>
       <q-item-section side top><q-item-label caption>{{ t.time }}</q-item-label></q-item-section></q-item>
@@ -385,4 +385,4 @@ export const AdminDashboard = qs(CSS + `<div class="hd-q-app" style="max-width:9
   cols: computed(() => [
     { name: 'id', label: 'Order', field: 'id', align: 'left', sortable: true }, { name: 'customer', label: 'Customer', field: 'customer', align: 'left', sortable: true },
     { name: 'item', label: 'Item', field: 'item', align: 'left' }, { name: 'total', label: 'Total', field: 'total', format: (v: number) => `${v} €`, sortable: true },
-    { name: 'status', label: 'Status', field: 'status', align: 'left' }, { name: 'actions', label: '', field: 'id' }]) }), { name: 'Web: admin dashboard' });
+    { name: 'status', label: 'Status', field: 'status', align: 'left' }, { name: 'actions', label: 'Actions', field: 'id' }]) }), { name: 'Web: admin dashboard' });

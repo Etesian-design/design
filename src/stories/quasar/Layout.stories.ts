@@ -10,7 +10,7 @@ const layout = (footer = true) => `<q-layout view="hHh lpR fFf" container style=
 export const Layout = qs(layout());
 export const HeaderPlain = qs(`<q-layout view="hHh lpR fFf" container style="height:200px"><q-header class="hd-plain"><q-toolbar><q-toolbar-title>Inbox</q-toolbar-title></q-toolbar></q-header><q-page-container><q-page class="q-pa-md">Plain header with divider</q-page></q-page-container></q-layout>`, undefined, { name: 'QHeader (plain)' });
 export const Drawer = qs(`<q-layout view="hHh Lpr fFf" container style="height:300px"><q-header><q-toolbar><q-toolbar-title>Drawer</q-toolbar-title></q-toolbar></q-header>
-  <q-drawer :model-value="true" bordered :width="200" :breakpoint="0"><q-list><q-item clickable active><q-item-section>Inbox</q-item-section></q-item><q-item clickable><q-item-section>Sent</q-item-section></q-item><q-item clickable><q-item-section>Drafts</q-item-section></q-item></q-list></q-drawer>
+  <q-drawer :model-value="true" bordered :width="200" :breakpoint="0"><q-list role="presentation"><q-item clickable active><q-item-section>Inbox</q-item-section></q-item><q-item clickable><q-item-section>Sent</q-item-section></q-item><q-item clickable><q-item-section>Drafts</q-item-section></q-item></q-list></q-drawer>
   <q-page-container><q-page class="q-pa-md">Content</q-page></q-page-container></q-layout>`, undefined, { name: 'QDrawer' });
 export const Toolbar = qs(`<q-toolbar class="bg-primary text-white"><q-toolbar-title>Toolbar title</q-toolbar-title><q-btn flat label="Done" /></q-toolbar>`, undefined, { name: 'QToolbar / QToolbarTitle' });
 export const Bar = qs(`<q-bar><div>Operator</div><q-space /><div>12:45</div></q-bar>`, undefined, { name: 'QBar (status bar)' });

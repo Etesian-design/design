@@ -13,8 +13,8 @@ const unread = () => props.posts.filter((p) => p.unread).length;
   <div class="x-fp">
     <header class="x-fp__head"><h2>{{ title }}</h2><b v-if="unread()" class="x-fp__count hd-sqm" :aria-label="`${unread()} unread`">{{ unread() }}</b></header>
     <p v-if="!posts.length" class="x-fp__none">{{ empty }}</p>
-    <div role="list" :aria-label="title">
-      <button v-for="p in posts" :key="p.id" type="button" role="listitem" class="x-fp__row" :class="{ 'is-unread': p.unread }" :data-post="p.id" @click="$emit('open', p.id)">
+    <div role="group" :aria-label="title">
+      <button v-for="p in posts" :key="p.id" type="button" class="x-fp__row" :class="{ 'is-unread': p.unread }" :data-post="p.id" @click="$emit('open', p.id)">
         <b>{{ p.title }}</b><small v-if="showFeed && p.feed">{{ p.feed }}</small><time v-if="p.when">{{ p.when }}</time>
       </button>
     </div>

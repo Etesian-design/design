@@ -12,13 +12,13 @@ const total = () => props.feeds.reduce((n, f) => n + (f.unread ?? 0), 0);
 const unreadText = (n: number) => (n ? `${n} unread post${n === 1 ? '' : 's'}` : 'No unread posts');
 </script>
 <template>
-  <div class="x-fl" role="list" aria-label="Feeds">
-    <button type="button" role="listitem" class="x-fl__row" :class="{ 'is-current': current === 'all' }" data-feed="all" @click="$emit('open', 'all')">
+  <div class="x-fl" role="group" aria-label="Feeds">
+    <button type="button" class="x-fl__row" :class="{ 'is-current': current === 'all' }" data-feed="all" @click="$emit('open', 'all')">
       <span class="x-fl__icon hd-sq x-fl__icon--all"><HdIcon name="rss" :size="26" /></span>
       <span class="x-fl__text"><b>All posts</b><small>{{ unreadText(total()) }}</small></span>
       <HdIcon name="chevron-right" :size="20" class="x-fl__go" />
     </button>
-    <button v-for="f in feeds" :key="f.id" type="button" role="listitem" class="x-fl__row" :class="{ 'is-unread': !!f.unread, 'is-current': current === f.id }" :data-feed="f.id" @click="$emit('open', f.id)">
+    <button v-for="f in feeds" :key="f.id" type="button" class="x-fl__row" :class="{ 'is-unread': !!f.unread, 'is-current': current === f.id }" :data-feed="f.id" @click="$emit('open', f.id)">
       <span class="x-fl__icon hd-sq" :style="{ '--hd-sq-fill': f.icon ? `center/cover url(${f.icon})` : (f.color ?? '#FF6600') }">{{ f.icon ? '' : f.title.trim().charAt(0).toUpperCase() }}</span>
       <span class="x-fl__text"><b>{{ f.title }}</b><small :class="{ 'is-error': !!f.error }">{{ f.error ?? unreadText(f.unread ?? 0) }}</small></span>
       <span class="x-fl__side"><i v-if="f.error" class="x-fl__warn hd-sqm" aria-hidden="true">!</i><time v-if="f.updated">{{ f.updated }}</time></span>

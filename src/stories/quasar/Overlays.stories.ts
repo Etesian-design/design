@@ -5,7 +5,7 @@ import { overlay } from './q';
 import HdQSpinnerSquircle from '../../quasar/HdQSpinnerSquircle';
 const meta: Meta = { title: 'Quasar/Components/Overlays & plugins' };
 export default meta;
-const menu = `<q-btn label="Options"><q-menu :model-value="true"><q-list style="min-width:200px"><q-item clickable><q-item-section>Mark as read</q-item-section></q-item><q-item clickable><q-item-section>Move</q-item-section></q-item><q-separator /><q-item clickable><q-item-section>Delete</q-item-section></q-item></q-list></q-menu></q-btn>`;
+const menu = `<q-btn label="Options"><q-menu :model-value="true"><q-list role="presentation" style="min-width:200px"><q-item clickable><q-item-section>Mark as read</q-item-section></q-item><q-item clickable><q-item-section>Move</q-item-section></q-item><q-separator /><q-item clickable><q-item-section>Delete</q-item-section></q-item></q-list></q-menu></q-btn>`;
 export const Menu = overlay(menu, 'hybrid'); Menu.name = 'QMenu';
 export const MenuDark = overlay(menu, 'dark'); MenuDark.name = 'QMenu (dark)';
 const tip = `<q-btn label="Hover"><q-tooltip :model-value="true">Tooltip text</q-tooltip></q-btn>`;

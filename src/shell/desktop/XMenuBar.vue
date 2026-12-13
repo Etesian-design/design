@@ -46,24 +46,26 @@ const shownTime = computed(() => props.time ?? now.value.toLocaleTimeString([], 
 const shownDate = computed(() => props.date ?? now.value.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }));
 </script>
 <template>
-  <header v-bind="$attrs" class="x-mbar hd-on-home" role="menubar" :aria-label="`${name} menu bar`">
+  <header v-bind="$attrs" class="x-mbar hd-on-home" :aria-label="`${name} menu bar`">
     <span v-if="$slots.mark" class="x-mbar__mark"><slot name="mark" /></span>
     <span class="x-mbar__app">{{ name }}</span>
+    <span class="x-mbar__menus" role="menubar" :aria-label="`${name} menus`">
     <span v-for="m in list" :key="m.label" class="x-mbar__m">
       <button type="button" role="menuitem" class="x-mbar__menu hd-focusable" :class="{ 'is-open': local === m.label }" :aria-expanded="local === m.label ? 'true' : 'false'" aria-haspopup="menu"
         @click="click(m.label)" @mouseenter="hover(m.label)">{{ m.label }}</button>
       <span v-if="local === m.label" class="x-mbar__drop"><XContextMenu :open="true" :items="m.items" :label="m.label" @select="pick" @update:open="setOpen(null)" /></span>
+    </span>
     </span>
     <XKey v-if="hints && list.length" keys="Alt" label="Alt opens the menus" />
     <span class="x-mbar__sp"></span>
     <span class="x-mbar__status" aria-label="Status">
       <slot name="indicators"><XKey v-if="hints" keys="Super+N" /></slot>
       <button v-if="count != null" type="button" class="x-mbar__events hd-focusable" :class="{ 'is-active': active === 'events' }" :aria-label="`Events: ${count} new`" title="Events" @click="emit('events')"><HdCountBubble :value="count" /></button>
-      <button v-if="statusButton" type="button" class="x-mbar__sicons hd-focusable" :class="{ 'is-active': active === 'status' }" aria-label="Status menu" :aria-expanded="active === 'status' ? 'true' : 'false'" @click="emit('status')">
-        <slot name="status-icons"><HdIcon name="wifi" :size="15" /><HdIcon name="bluetooth" :size="15" /><span class="x-mbar__batt"><HdIcon name="battery" :size="17" />82%</span></slot>
+      <button v-if="statusButton" type="button" class="x-mbar__sicons hd-focusable" :class="{ 'is-active': active === 'status' }" :aria-expanded="active === 'status' ? 'true' : 'false'" @click="emit('status')">
+        <span class="hd-visually-hidden">Status menu, </span><slot name="status-icons"><HdIcon name="wifi" :size="15" /><HdIcon name="bluetooth" :size="15" /><span class="x-mbar__batt"><HdIcon name="battery" :size="17" />82%</span></slot>
       </button>
-      <button type="button" class="x-mbar__clock hd-focusable" :class="{ 'is-active': active === 'events' }" :aria-label="`${shownDate}, ${shownTime}, Events`" :aria-expanded="active === 'events' ? 'true' : 'false'" title="Events" @click="emit('events')">
-        <span>{{ shownDate }}</span><b>{{ shownTime }}</b></button>
+      <button type="button" class="x-mbar__clock hd-focusable" :class="{ 'is-active': active === 'events' }" :aria-expanded="active === 'events' ? 'true' : 'false'" title="Events" @click="emit('events')">
+        <span>{{ shownDate }}</span><span class="hd-visually-hidden">, </span><b>{{ shownTime }}</b><span class="hd-visually-hidden">, Events</span></button>
     </span>
   </header>
   <div v-if="local" class="x-mbar__scrim" @pointerdown="setOpen(null)"></div>
@@ -72,6 +74,7 @@ const shownDate = computed(() => props.date ?? now.value.toLocaleDateString([], 
 .x-mbar { position: relative; z-index: 60; flex: none; display: flex; align-items: center; gap: 2px; height: 30px; padding: 0 6px 0 14px; background: var(--hd-surface-home); color: var(--hd-c-fg); font: 400 var(--hd-font-size-xsmall)/1 var(--hd-font-family-base); font-variant-numeric: tabular-nums; box-shadow: 0 1px 0 var(--hd-c-divider); }
 .x-mbar__mark { display: inline-flex; margin-right: 8px; }
 .x-mbar__app { margin-right: 10px; font-weight: 700; font-size: var(--hd-font-size-small); }
+.x-mbar__menus { display: contents; }
 .x-mbar__menu { height: 24px; padding: 0 10px; border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit; font-size: var(--hd-font-size-small); cursor: pointer; }
 .x-mbar__menu:hover, .x-mbar__menu.is-open { background: var(--hd-c-pressed); }
 .x-mbar .x-key { margin-left: 6px; }
