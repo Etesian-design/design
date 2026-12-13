@@ -55,7 +55,7 @@ const side = computed(() => props.align ?? (lone.value ? 'start' : undefined));
 .hd-toolbar--start { justify-content: flex-start; }
 .hd-toolbar--end { justify-content: flex-end; }
 /* a bar of tabs only: equal full-height cells across the whole bar */
-.hd-toolbar:has(.hd-tab-button--icon):not(:has(.hd-toolbar__back, .hd-toolbar__owner, .hd-tool-icon)) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); justify-items: center; padding: 0; }
+.hd-toolbar:has(.hd-tab-button--icon):not(:has(.hd-toolbar__back, .hd-toolbar__owner, .hd-tool-icon)) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); justify-items: center; padding: 1px 0 0; } /* the cells start under the bar's top line */
 /* Tab cells only when every item is a tab. With a back button (or any action) every item is a button: first and last at the
    edges, the rest evenly between; no selected cell, full strength; the squircle shows only on hover and press, as the tool
    icons. (Back + equal tabs is a third-party anti-pattern: it only passed on the N9's narrow screen.) */
