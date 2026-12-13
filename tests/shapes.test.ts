@@ -32,15 +32,19 @@ describe('chips, badges and count bubbles have squircle-half ends, never pills',
   it('segmented Quasar tabs take the text field shape', () => {
     expect(q).toContain('.q-tabs:not(.q-tabs--vertical):not(:is(.q-header, .q-footer) *) .q-tabs__content { gap: 1px;');
   });
-  it('the time picker AM/PM column is a vertical group (top and bottom caps)', () => {
-    expect(read('src/components/HdTimePicker.vue')).toContain('class="hd-timepicker__ampm hd-btn-group-lit hd-vertical"');
+  // 2026-12-13: the time picker had AM/PM buttons, a grey band and light digits; the N9 tumbler (com.nokia.extras) has AM/PM as a
+  // third column, the selected row on the blue selection band, bold white rows and the labels under the frame
+  it('the time picker follows the N9 tumbler: AM/PM a column, a blue selection band, bold rows', () => {
+    const t = read('src/components/HdTimePicker.vue');
+    expect(t).not.toContain('hd-btn-group-lit');
+    expect(t).toMatch(/\.hd-timepicker__item\.is-sel \{ background: linear-gradient\(#1080DD/);
+    expect(t).toMatch(/\.hd-timepicker__item \{[^}]*font: 700 var\(--hd-font-size-default\)/);
   });
   // 2026-11-05: AM/PM read as an eye: the column was capped with squircle halves as wide as the column, and its
   // buttons had collapsed to 16px. Corners are now a button tall (--hd-vcap) and the buttons keep their height.
   it('vertical groups round only their corners, a button tall, and keep their buttons\' height', () => {
     expect(base).toMatch(/\.hd-btn-group-lit\.hd-vertical[^{]*\{ --hd-vcap: calc\(var\(--hd-size-button\) \+ 2px\); -webkit-mask: var\(--hd-squircle-mask\) left top \/ var\(--hd-vcap\) var\(--hd-vcap\)/);
     expect(base).toMatch(/\.hd-btn-group-lit\.hd-vertical > \*[^{]*\{ flex: 1 1 auto; \}/);
-    expect(read('src/components/HdTimePicker.vue')).toContain('--hd-vcap: 46px;');
   });
   // 2026-12-13: these drew their own copies of the dark button (one with other colours); they use HdButton, so the shape follows
   it('the pickers\', empty state\'s and task edit bar\'s dark buttons are HdButton variant="dark", not copies', () => {

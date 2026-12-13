@@ -1,8 +1,11 @@
 <script setup lang="ts">
 /**
- * TimePicker (N9 TimePickerDialog / Tumbler, recreated): a dark dialog with a coloured bold title, large light hour and
- * minute columns that flick vertically (drag, wheel, Up/Down keys, or tap a value), the selected row centred in a
- * highlighted band across the columns, AM/PM buttons in 12-hour mode, and lit Accept / Cancel buttons.
+ * TimePicker (N9, com.nokia.extras TimePickerDialog + Tumbler, from its QML and constants.js; n9px x 2/3): a dark dialog
+ * with a bold title in the accent (32 n9px), a tumbler framed by a 1px selection-blue line on black, columns split by 1px
+ * white lines at 10%, rows of 64 n9px in bold white 24 n9px, the selected row on the blue selection band
+ * (meegotouch-list-fullwidth-background-selected: #1080DD to #3F99E4), the column labels HR / MIN under the frame in
+ * light grey #8C8C8C 22 n9px, AM/PM as a third column that doesn't loop, and two dark buttons 6 n9px apart.
+ * Columns flick vertically (drag, wheel, Up/Down keys, or tap a value).
  * v-model: "HH:mm" (24-hour).
  */
 import { ref, computed, watch } from 'vue';
@@ -25,7 +28,7 @@ const minuteIndex = computed(() => Math.round(m.value / props.minuteStep) % minu
 function setHourIndex(i: number) { const n = hours.value.length; i = ((i % n) + n) % n; h.value = props.hour24 ? i : i + (pm.value ? 12 : 0); commit(); }
 function setMinuteIndex(i: number) { const n = minutes.value.length; i = ((i % n) + n) % n; m.value = minutes.value[i]!; commit(); }
 function setPm(on: boolean) { if (on !== pm.value) { h.value = (h.value + 12) % 24; commit(); } }
-const ROW = 64, VISIBLE = 5;
+const ROW = 43, VISIBLE = 5; // 64 n9px rows; the frame shows the selected row with the ones around it cut
 /** the rows around the selection (loops), offset -2..+2 */
 const around = (list: number[], idx: number) => Array.from({ length: VISIBLE }, (_, k) => { const o = k - 2; const n = list.length; return { o, v: list[(((idx + o) % n) + n) % n]! }; });
 const pad = (n: number, hourCol: boolean) => (hourCol && !props.hour24 ? String(n) : String(n).padStart(2, '0'));
@@ -44,20 +47,25 @@ function key(e: KeyboardEvent, col: 'h' | 'm') {
 <template>
   <section class="hd-timepicker" role="dialog" :aria-label="title">
     <h2 class="hd-timepicker__title">{{ title }}</h2>
-    <div class="hd-timepicker__tumbler" :style="{ height: `${ROW * VISIBLE}px`, '--hd-tp-row': `${ROW}px` }">
-      <span class="hd-timepicker__band" aria-hidden="true"></span>
-      <div v-for="col in (['h', 'm'] as const)" :key="col" class="hd-timepicker__col hd-focusable" role="spinbutton" tabindex="0"
-        :aria-label="col === 'h' ? 'Hours' : 'Minutes'" :aria-valuenow="col === 'h' ? (hour24 ? h : hours[hourIndex]) : m"
-        :aria-valuemin="col === 'h' ? (hour24 ? 0 : 1) : 0" :aria-valuemax="col === 'h' ? (hour24 ? 23 : 12) : 59"
-        @pointerdown="down($event, col)" @pointermove="move" @pointerup="up" @pointercancel="up" @wheel="wheel($event, col)" @keydown="key($event, col)">
+    <div class="hd-timepicker__tumbler" :style="{ '--hd-tp-row': `${ROW}px` }">
+      <div v-for="col in (['h', 'm'] as const)" :key="col" class="hd-timepicker__col">
+        <div class="hd-timepicker__view hd-focusable" role="spinbutton" tabindex="0"
+          :aria-label="col === 'h' ? 'Hours' : 'Minutes'" :aria-valuenow="col === 'h' ? (hour24 ? h : hours[hourIndex]) : m"
+          :aria-valuemin="col === 'h' ? (hour24 ? 0 : 1) : 0" :aria-valuemax="col === 'h' ? (hour24 ? 23 : 12) : 59"
+          @pointerdown="down($event, col)" @pointermove="move" @pointerup="up" @pointercancel="up" @wheel="wheel($event, col)" @keydown="key($event, col)">
+          <button v-for="r in around(col === 'h' ? hours : minutes, col === 'h' ? hourIndex : minuteIndex)" :key="r.o" type="button" tabindex="-1"
+            class="hd-timepicker__item" :class="{ 'is-sel': r.o === 0 }" :style="{ top: `calc(50% + ${r.o} * var(--hd-tp-row) - var(--hd-tp-row) / 2)` }"
+            @click="r.o && (col === 'h' ? setHourIndex(hourIndex + r.o) : setMinuteIndex(minuteIndex + r.o))">{{ pad(r.v, col === 'h') }}</button>
+        </div>
         <span class="hd-timepicker__label">{{ col === 'h' ? 'HR' : 'MIN' }}</span>
-        <button v-for="r in around(col === 'h' ? hours : minutes, col === 'h' ? hourIndex : minuteIndex)" :key="r.o" type="button" tabindex="-1"
-          class="hd-timepicker__item" :class="{ 'is-sel': r.o === 0 }" :style="{ opacity: r.o === 0 ? 1 : Math.abs(r.o) === 1 ? 0.5 : 0.22 }"
-          @click="r.o && (col === 'h' ? setHourIndex(hourIndex + r.o) : setMinuteIndex(minuteIndex + r.o))">{{ pad(r.v, col === 'h') }}</button>
       </div>
-      <div v-if="!hour24" class="hd-timepicker__ampm hd-btn-group-lit hd-vertical" role="radiogroup" aria-label="AM or PM">
-        <button type="button" role="radio" class="hd-timepicker__ap hd-focusable" :class="{ 'is-on': !pm }" :aria-checked="!pm ? 'true' : 'false'" @click="setPm(false)">AM</button>
-        <button type="button" role="radio" class="hd-timepicker__ap hd-focusable" :class="{ 'is-on': pm }" :aria-checked="pm ? 'true' : 'false'" @click="setPm(true)">PM</button>
+      <div v-if="!hour24" class="hd-timepicker__col">
+        <div class="hd-timepicker__view" role="radiogroup" aria-label="AM or PM">
+          <button v-for="(ap, k) in ['AM', 'PM']" :key="ap" type="button" role="radio" class="hd-timepicker__item hd-focusable" :class="{ 'is-sel': (k === 1) === pm }"
+            :aria-checked="(k === 1) === pm ? 'true' : 'false'" :style="{ top: `calc(50% + ${k - (pm ? 1 : 0)} * var(--hd-tp-row) - var(--hd-tp-row) / 2)` }"
+            @click="setPm(k === 1)">{{ ap }}</button>
+        </div>
+        <span class="hd-timepicker__label"></span>
       </div>
     </div>
     <footer class="hd-timepicker__buttons">
@@ -68,17 +76,17 @@ function key(e: KeyboardEvent, col: 'h' | 'm') {
 </template>
 <style>
 /* N9 dialogs are always dark, whatever the colour mode */
-.hd-timepicker { --hd-c-button-bg: #1C1C1C; display: inline-flex; flex-direction: column; width: 400px; max-width: 100%; padding: 16px 16px 14px; border-radius: var(--hd-radius-card); background: #000; color: #fff; box-shadow: 0 0 0 1px #262626; user-select: none; }
-.hd-timepicker__title { margin: 4px 4px 12px; font: 700 24px/1.1 var(--hd-font-family-base); color: var(--hd-accent); }
-.hd-timepicker__tumbler { position: relative; display: flex; justify-content: center; gap: 4px; overflow: hidden; }
-.hd-timepicker__band { position: absolute; left: 0; right: 0; top: calc(var(--hd-tp-row) * 2); height: var(--hd-tp-row); background: linear-gradient(#2a2a2a, #1a1a1a); border-top: 1px solid #3a3a3a; border-bottom: 1px solid #0a0a0a; box-shadow: 0 1px 0 #262626; pointer-events: none; }
-.hd-timepicker__col { position: relative; z-index: 1; display: flex; flex-direction: column; width: 110px; cursor: ns-resize; touch-action: none; border-radius: 4px; }
-.hd-timepicker__label { position: absolute; top: calc(var(--hd-tp-row) * 2 + 6px); right: 2px; font: 700 10px/1 var(--hd-font-family-base); color: var(--hd-accent); letter-spacing: .04em; }
-.hd-timepicker__item { flex: none; height: var(--hd-tp-row); padding: 0; border: 0; background: none; color: #fff; font: var(--hd-font-weight-light) 44px/1 var(--hd-font-family-light); font-variant-numeric: tabular-nums; cursor: inherit; }
-.hd-timepicker__item.is-sel { font-size: 52px; }
-.hd-timepicker__ampm { position: relative; z-index: 1; align-self: center; flex-direction: column; margin-left: 10px; --hd-c-button-bg: #1C1C1C; --hd-vcap: 46px; /* a 44px button + the rim */ }
-.hd-timepicker__ap { width: 64px; height: 44px; padding: 0; border: 0; background: transparent; color: #fff; font: 700 var(--hd-font-size-default)/1 var(--hd-font-family-base); cursor: pointer; }
-.hd-timepicker__ap + .hd-timepicker__ap { border-top: 1px solid var(--hd-btn-rim); }
-.hd-timepicker__ap.is-on { background: linear-gradient(color-mix(in srgb, var(--hd-accent) 88%, #fff), var(--hd-accent) 50%, color-mix(in srgb, var(--hd-accent) 88%, #000)); box-shadow: inset 0 1px 0 rgba(255,255,255,.3); }
-.hd-timepicker__buttons { display: flex; gap: 6px; margin-top: 14px; }
+.hd-timepicker { display: inline-flex; flex-direction: column; width: 400px; max-width: 100%; padding: var(--hd-space-xlarge); border-radius: var(--hd-radius-card); background: #000; color: #fff; user-select: none; }
+.hd-timepicker__title { margin: 0 0 var(--hd-space-xlarge); font: 700 var(--hd-font-size-xlarge)/1.1 var(--hd-font-family-base); color: var(--hd-accent); }
+/* the frame: 1px of the selection blue around black (TUMBLER_BORDER_MARGIN) */
+.hd-timepicker__tumbler { display: flex; }
+.hd-timepicker__col { flex: 1 1 0; display: flex; flex-direction: column; min-width: 0; }
+.hd-timepicker__view { position: relative; height: 164px; overflow: hidden; background: #000; border-block: 1px solid var(--hd-color-accent-selected); cursor: ns-resize; touch-action: none; }
+.hd-timepicker__col:first-child .hd-timepicker__view { border-inline-start: 1px solid var(--hd-color-accent-selected); }
+.hd-timepicker__col:last-child .hd-timepicker__view { border-inline-end: 1px solid var(--hd-color-accent-selected); }
+.hd-timepicker__col + .hd-timepicker__col .hd-timepicker__view { box-shadow: inset 1px 0 rgba(255,255,255,.1); }
+.hd-timepicker__item { position: absolute; left: 0; right: 0; height: var(--hd-tp-row); padding: 0; border: 0; background: none; color: #fff; font: 700 var(--hd-font-size-default)/1 var(--hd-font-family-base); font-variant-numeric: tabular-nums; cursor: inherit; }
+.hd-timepicker__item.is-sel { background: linear-gradient(#1080DD, var(--hd-color-accent-selected) 50%, #3F99E4); }
+.hd-timepicker__label { height: 36px; display: flex; align-items: center; justify-content: center; color: var(--hd-color-palette-button-secondary-foreground); font: var(--hd-font-weight-light) var(--hd-font-size-button)/1 var(--hd-font-family-light); }
+.hd-timepicker__buttons { display: flex; gap: 4px; }
 </style>
