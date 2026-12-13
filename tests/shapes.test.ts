@@ -50,7 +50,7 @@ describe('chips, badges and count bubbles have squircle-half ends, never pills',
   it('the pickers\', empty state\'s and task edit bar\'s dark buttons are HdButton variant="dark", not copies', () => {
     for (const f of ['HdTimePicker', 'HdColorPicker', 'HdEmptyState', 'HdTaskEditBar']) {
       const src = read(`src/components/${f}.vue`);
-      expect(src).toMatch(/<HdButton[^>]*variant="dark"/);
+      expect(src).toMatch(/<HdButton[^>]*variant="dark"|<HdButton[^>]*'dark'/);
       expect(src.slice(src.indexOf('<style'))).not.toMatch(/linear-gradient\(#1C1C1C|solid #393839|--hd-sqf-edge: #/i);
     }
   });

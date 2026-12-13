@@ -52,7 +52,7 @@ function key(e: KeyboardEvent, col: 'h' | 'm') {
 }
 </script>
 <template>
-  <section class="hd-timepicker" role="dialog" :aria-label="title">
+  <section class="hd-timepicker" :class="`hd-timepicker--${kind}`" role="dialog" :aria-label="title">
     <h2 class="hd-timepicker__title">{{ title }}</h2>
     <template v-if="kind === 'dial'">
       <HdTimeDial class="hd-timepicker__dial" :model-value="value" :size="260" :label="title" :show-time="showTime" @update:model-value="setValue" />
@@ -79,14 +79,15 @@ function key(e: KeyboardEvent, col: 'h' | 'm') {
       </div>
     </div>
     <footer class="hd-timepicker__buttons">
-      <HdButton variant="dark" class="hd-picker-btn" @click="emit('accept', value)">{{ acceptLabel }}</HdButton>
-      <HdButton variant="dark" class="hd-picker-btn" @click="emit('cancel')">{{ cancelLabel }}</HdButton>
+      <HdButton :variant="kind === 'tumbler' ? 'dark' : 'default'" class="hd-picker-btn" @click="emit('accept', value)">{{ acceptLabel }}</HdButton>
+      <HdButton :variant="kind === 'tumbler' ? 'dark' : 'default'" class="hd-picker-btn" @click="emit('cancel')">{{ cancelLabel }}</HdButton>
     </footer>
   </section>
 </template>
 <style>
-/* N9 dialogs are always dark, whatever the colour mode */
-.hd-timepicker { display: inline-flex; flex-direction: column; width: 400px; max-width: 100%; padding: var(--hd-space-xlarge); border-radius: var(--hd-radius-card); background: #000; color: #fff; user-select: none; }
+/* the dial follows the colour mode (white by default, as the N9's Calendar and Clock); the tumbler is the dark QML dialog */
+.hd-timepicker { display: inline-flex; flex-direction: column; width: 400px; max-width: 100%; padding: var(--hd-space-xlarge); border-radius: var(--hd-radius-card); background: var(--hd-c-surface); color: var(--hd-c-fg); user-select: none; }
+.hd-timepicker--tumbler { background: #000; color: #fff; }
 .hd-timepicker__title { margin: 0 0 var(--hd-space-xlarge); font: 700 var(--hd-font-size-xlarge)/1.1 var(--hd-font-family-base); color: var(--hd-accent); }
 /* the frame: 1px of the selection blue around black (TUMBLER_BORDER_MARGIN) */
 .hd-timepicker__tumbler { display: flex; }
@@ -98,7 +99,7 @@ function key(e: KeyboardEvent, col: 'h' | 'm') {
 .hd-timepicker__item { position: absolute; left: 0; right: 0; height: var(--hd-tp-row); padding: 0; border: 0; background: none; color: #fff; font: 700 var(--hd-font-size-default)/1 var(--hd-font-family-base); font-variant-numeric: tabular-nums; cursor: inherit; }
 .hd-timepicker__item.is-sel { background: linear-gradient(#1080DD, var(--hd-color-accent-selected) 50%, #3F99E4); }
 .hd-timepicker__label { height: 36px; display: flex; align-items: center; justify-content: center; color: var(--hd-color-palette-button-secondary-foreground); font: var(--hd-font-weight-light) var(--hd-font-size-button)/1 var(--hd-font-family-light); }
-.hd-timepicker .hd-td__time { color: inherit; } /* the dialog is dark in every colour mode */
+.hd-timepicker .hd-td__time { color: inherit; }
 .hd-timepicker__dial { align-self: center; margin: var(--hd-space-xlarge) 0 var(--hd-space-xxlarge); }
 .hd-timepicker__buttons { display: flex; gap: 4px; }
 </style>
