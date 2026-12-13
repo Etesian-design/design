@@ -15,7 +15,7 @@ const tpl = computed(() => (props.ratio === '1/2' ? '1fr 1fr' : '2fr 1fr'));
   <div class="x-split" :class="{ 'x-split--portrait': !land }" :style="land ? { gridTemplateColumns: tpl } : { gridTemplateRows: tpl }">
     <div class="x-split__pane"><XMiniApp name="Mail" :landscape="land" id-prefix="x-split-a" /></div>
     <div class="x-split__pane"><XMiniApp :name="ratio === '1/3' ? 'Messages' : 'Calendar'" :landscape="land" id-prefix="x-split-b" /></div>
-    <div class="x-split__divider" :class="{ 'is-h': !land }" :style="land ? { left: ratio === '1/2' ? '50%' : '66.666%' } : { top: ratio === '1/2' ? '50%' : '66.666%' }" role="separator" aria-label="Drag to resize" tabindex="0"><span></span></div>
+    <div class="x-split__divider" :class="{ 'is-h': !land }" :style="land ? { left: ratio === '1/2' ? '50%' : '66.666%' } : { top: ratio === '1/2' ? '50%' : '66.666%' }" role="separator" aria-label="Drag to resize" tabindex="0" :aria-orientation="land ? 'vertical' : 'horizontal'" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="ratio === '1/2' ? 50 : 67"><span></span></div>
     <div v-if="pop" class="x-pop hd-on-home" role="dialog" aria-label="Notes (pop-up window)">
       <div class="x-pop__bar hd-on-chrome">
         <span class="x-pop__grab" aria-hidden="true"></span>

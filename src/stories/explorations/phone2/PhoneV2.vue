@@ -168,23 +168,23 @@ const apps: [string, string, string][] = [['Phone', 'phone', '#62B700'], ['Messa
             <div class="p2-lock__ctl"><svg v-for="g in [G.prev, G.pause, G.next]" :key="g" viewBox="0 0 24 24" width="26" height="26"><path :d="g" fill="currentColor" /></svg></div></template>
           <template v-else><div class="p2-lock__top">
             <!-- A1: a red lit squircle with the cross, label under it -->
-            <button v-if="is('medical-a1')" type="button" class="p2-ma p2-ma--sq" aria-label="Emergency information"><HdSquircle :size="44" color="#C9201B" lighting="lit"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z" fill="#fff" /></svg></HdSquircle><small>Emergency</small></button>
+            <button v-if="is('medical-a1')" type="button" class="p2-ma p2-ma--sq" aria-label="Emergency info"><HdSquircle :size="44" color="#C9201B" lighting="lit"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z" fill="#fff" /></svg></HdSquircle><small>Emergency</small></button>
             <!-- A2: the owner's essentials in small type, a red rule on the left -->
-            <button v-if="is('medical-a2')" type="button" class="p2-ma p2-ma--card" aria-label="Emergency information"><b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z" fill="#E8463F" /></svg> Anna Virtanen</b><span>Blood A+ · Penicillin</span><span class="p2-ma__more">Emergency info ›</span></button>
+            <button v-if="is('medical-a2')" type="button" class="p2-ma p2-ma--card" aria-label="Emergency info"><b><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z" fill="#E8463F" /></svg> Anna Virtanen</b><span>Blood A+ · Penicillin</span><span class="p2-ma__more">Emergency info ›</span></button>
             <!-- A3: the Star of Life, quiet white, no label until pressed -->
-            <button v-if="is('medical-a3')" type="button" class="p2-ma p2-ma--star" aria-label="Emergency information"><svg viewBox="-12 -12 24 24" width="40" height="40" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><rect v-for="r in [0, 60, 120]" :key="r" x="-2.6" y="-11" width="5.2" height="22" :transform="`rotate(${r})`" /></g><path d="M0 -7v14M-1.6 -5c3 1 3 2 0 3s-3 2 0 3 3 2 0 3" stroke="#fff" stroke-width="1" fill="none" /></svg><small>Emergency</small></button>
+            <button v-if="is('medical-a3')" type="button" class="p2-ma p2-ma--star" aria-label="Emergency info"><svg viewBox="-12 -12 24 24" width="40" height="40" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><rect v-for="r in [0, 60, 120]" :key="r" x="-2.6" y="-11" width="5.2" height="22" :transform="`rotate(${r})`" /></g><path d="M0 -7v14M-1.6 -5c3 1 3 2 0 3s-3 2 0 3 3 2 0 3" stroke="#fff" stroke-width="1" fill="none" /></svg><small>Emergency</small></button>
             <div class="p2-lock__clock">14:20</div></div><div class="p2-lock__date">Monday, 26 October 2026</div>
             <div v-if="is('lock-glance')" class="p2-lock__glance">Alarm 07:00 · Design review 14:00</div>
             <!-- A: a small medical mark at the end of the date block, always in the same place -->
-            <button v-if="is('medical')" type="button" class="p2-med" aria-label="Emergency information"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z" fill="#fff" /></svg>Emergency info</button></template>
+            <button v-if="is('medical')" type="button" class="p2-med" aria-label="Emergency info"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z" fill="#fff" /></svg>Emergency info</button></template>
           <div class="p2-lock__cards">
             <HdLockScreenNotificationCard message="Running 10 minutes late, sorry!" source="Mikko Laine" time="26/10/2026 | 14:12" icon="message" accent="#09A7CC" />
             <HdLockScreenNotificationCard message="Missed call" source="Anna Virtanen" time="26/10/2026 | 13:58" icon="phone" accent="#62B700" />
           </div>
           <!-- B: an owner line on the bottom edge, below the cards: not a card, not a button -->
-          <button v-if="is('medical-bar')" type="button" class="p2-medbar" aria-label="Emergency information"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z" fill="#fff" /></svg><span>Emergency info · Anna Virtanen</span><HdIcon name="chevron-right" :size="14" /></button>
+          <button v-if="is('medical-bar')" type="button" class="p2-medbar" aria-label="Emergency info"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z" fill="#fff" /></svg><span>Emergency info · Anna Virtanen</span><HdIcon name="chevron-right" :size="14" /></button>
           <!-- what both open: a full-screen card over the lock screen; dialling lives here, not on the lock screen -->
-          <div v-if="is('medical-card')" class="p2-medcard" role="dialog" aria-label="Emergency information">
+          <div v-if="is('medical-card')" class="p2-medcard" role="dialog" aria-label="Emergency info">
             <div class="p2-medcard__h"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z" fill="#fff" /></svg>Emergency information</div>
             <div class="p2-medcard__name">Anna Virtanen</div>
             <dl><template v-for="r in [['Blood type', 'A+'], ['Allergies', 'Penicillin'], ['Medication', 'None'], ['Notes', 'Asthma, inhaler in the bag'], ['Organ donor', 'Yes']]" :key="r[0]"><dt>{{ r[0] }}</dt><dd>{{ r[1] }}</dd></template></dl>
@@ -248,7 +248,7 @@ const apps: [string, string, string][] = [['Phone', 'phone', '#62B700'], ['Messa
         <div v-if="is('screenshot')" class="p2-banner"><HdLockScreenNotificationCard message="Screenshot saved" source="Tap to view · Share · Edit" time="14:20"><template #media><span class="p2-info__thumb" :style="{ background: photo('#7fb0d8', '#222') }" role="img" aria-label="Screenshot" /></template></HdLockScreenNotificationCard></div>
         <div v-if="is('share', 'share-filter', 'share-people')" class="p2-menu p2-menu--share" role="dialog" aria-label="Share"><div class="p2-menu__card">
           <div class="p2-share__f hd-theme-light"><HdSearchField :model-value="is('share-filter') ? 'n' : shareQ" placeholder="Filter" label="Filter share targets" @update:model-value="(v: string) => (shareQ = v)" /></div>
-          <div class="p2-share__l">
+          <div class="p2-share__l" tabindex="0">
           <template v-if="is('share-people')"><div class="p2-share__sec">Suggested people<button class="p2-share__hide" aria-label="Hide suggested people">Hide</button></div>
             <div class="p2-menu__people"><span v-for="p in [['AV', '#7fb0d8', 'Anna'], ['ML', '#a8c84a', 'Mikko'], ['SK', '#d38ab0', 'Sara'], ['JH', '#e0a04a', 'Jussi']]" :key="p[0]"><HdSquircle :size="48" :color="photo(p[1], '#333')"><b style="color:#fff">{{ p[0] }}</b></HdSquircle><small>{{ p[2] }}</small></span></div></template>
           <template v-if="!is('share-filter')"><div class="p2-share__sec">Pinned</div>

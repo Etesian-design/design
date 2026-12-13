@@ -15,7 +15,7 @@ const tabs = [{ id: 'month', label: 'Month', icon: 'calendar' }, { id: 'agenda',
     <div class="x-cal" style="--hd-accent: #EF5500">
       <div class="x-cal__month">
         <h2 class="x-cal__title">October 2026</h2>
-        <div class="x-cal__grid" role="grid" aria-label="October 2026">
+        <div class="x-cal__grid" role="group" aria-label="October 2026">
           <span v-for="(d, i) in ['M', 'T', 'W', 'T', 'F', 'S', 'S']" :key="`d${i}`" class="x-cal__dow">{{ d }}</span>
           <span v-for="n in 3" :key="`p${n}`" class="x-cal__day is-out">{{ 27 + n }}</span>
           <button v-for="n in 31" :key="n" type="button" class="x-cal__day hd-focusable" :class="{ 'is-sel': n === day, 'is-busy': busy.has(n) }" @click="day = n">{{ n }}</button>

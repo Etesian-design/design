@@ -16,9 +16,9 @@ export const Checkbox = qs(`<div class="column"><q-checkbox :model-value="true" 
 export const Radio = qs(`<div class="column"><q-radio :model-value="'a'" val="a" label="Automatic" /><q-radio :model-value="'a'" val="b" label="Manual" /></div>`, undefined, { name: 'QRadio' });
 export const Toggle = qs(`<div class="column"><q-toggle :model-value="true" label="Flight mode" /><q-toggle :model-value="false" label="Power save" /></div>`, undefined, { name: 'QToggle (switch)' });
 export const OptionGroup = qs(`<q-option-group :model-value="'op1'" :options="[{label:'Ring',value:'op1'},{label:'Vibrate',value:'op2'},{label:'Silent',value:'op3'}]" type="radio" />`, undefined, { name: 'QOptionGroup' });
-export const Slider = qs(`<div style="max-width:360px"><q-slider :model-value="40" :min="0" :max="100" /><q-slider :model-value="70" label label-always :min="0" :max="100" /></div>`, undefined, { name: 'QSlider' });
+export const Slider = qs(`<div style="max-width:360px"><q-slider aria-label="Volume" :model-value="40" :min="0" :max="100" /><q-slider aria-label="Volume" :model-value="70" label label-always :min="0" :max="100" /></div>`, undefined, { name: 'QSlider' });
 export const Range = qs(`<q-range :model-value="{min:20,max:70}" :min="0" :max="100" style="max-width:360px" />`, undefined, { name: 'QRange' });
-export const Knob = qs(`<q-knob :model-value="60" size="72px" show-value :thickness="0.15" />`, undefined, { name: 'QKnob' });
+export const Knob = qs(`<q-knob aria-label="Brightness" :model-value="60" size="72px" show-value :thickness="0.15" />`, undefined, { name: 'QKnob' });
 export const Date = qs(`<div class="column q-gutter-md items-start"><q-date :model-value="'2026/10/24'" /><q-date :model-value="'2026/10/24'" default-view="Months" /><q-date :model-value="'2026/10/24'" default-view="Years" /></div>`, undefined, { name: 'QDate' });
 export const Time = qs(`<div class="row q-gutter-lg items-start">
   <HdTimePicker v-model="t" />
