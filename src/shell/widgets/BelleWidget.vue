@@ -538,7 +538,7 @@ const wedge = (from: number, to: number) => { const p = (a: number) => `${40 + 6
 .bw-mmusic__t, .bw-mmusic__a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .bw-mmusic__a { font-size: 12px; }
 .bw-mmusic__ctl { display: flex; justify-content: space-around; align-items: center; height: 44px; margin-top: 4px; }
 .bw-mmusic__ctl .bw-hit:disabled { opacity: .55; }
-@container (max-width: 250px) { .bw-mmusic { --bw-mm-art: 48px; flex-direction: column; justify-content: center; gap: 4px; } .bw-mmusic__side { width: 100%; align-items: center; } .bw-mmusic__a { display: none; } .bw-mmusic__ctl { width: 100%; margin-top: 0; } }
+@container (max-width: 250px) { .bw-mmusic { --bw-mm-art: 48px; flex-direction: column; justify-content: center; gap: 4px; } .bw-mmusic__side { flex: none; width: 100%; align-items: center; } .bw-mmusic__a { display: none; } .bw-mmusic__ctl { width: 100%; margin-top: 0; } }
 .bw-mweather { display: flex; align-items: center; gap: 14px; padding: 0 16px; white-space: nowrap; }
 .bw-mweather__i { flex: none; width: 56px; height: 56px; }
 .bw-mweather__p { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 17px; } .bw-mweather__p small { font-size: 13px; }
