@@ -46,6 +46,10 @@ const preview: Preview = {
     // Each story at its own size: the theme box fits what it shows. Padded (full width, its own height) by default;
     // a phone screen, keyboard or dialog is centred and as big as itself; whole desktops and tablets ask for fullscreen.
     layout: 'padded',
+    // the accessibility panel: the page-landmark rules are about whole pages; here a story is one piece, and the colour-mode
+    // comparison shows each story three times, so one page holds three of every landmark. Everything else is checked.
+    a11y: { config: { rules: ['landmark-unique', 'landmark-no-duplicate-main', 'landmark-no-duplicate-banner', 'landmark-no-duplicate-contentinfo',
+      'landmark-main-is-top-level'].map((id) => ({ id, enabled: false })) } },
     controls: { matchers: { color: /(background|color|accent)$/i } },
     options: { storySort: { order: ['Guide', ['Introduction', 'Principles', 'Colour', 'Colour modes', 'Typography', 'Font alternatives', 'Spacing & sizing', 'Shape (squircle)', 'Iconography', 'Icon lighting', 'Motion', 'Sound & haptics', 'Layout & grids', 'Components', 'Patterns', 'Accessibility', 'The desktop', 'The phone', 'Home widgets', 'Contributing & gaps'], 'OS', 'Controls', 'Overlays', 'Web', 'Examples', 'Quasar', ['Using with Quasar', 'Examples', 'Components'], 'Desktop', ['The desktop', 'Try it'], 'Phone', 'Explorations', ['Tablet']] } },
   },

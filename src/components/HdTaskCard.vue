@@ -11,7 +11,7 @@ defineEmits<{ open: []; close: [] }>();
 <template>
   <div class="hd-task-card" :class="{ 'is-editing': editing }">
     <button type="button" class="hd-task-card__body hd-focusable" :aria-label="`Switch to ${title}`" @click="$emit('open')">
-      <span class="hd-task-card__preview" :style="accent ? { '--hd-accent': accent } : undefined"><slot><span class="hd-task-card__placeholder"></span></slot></span>
+      <span class="hd-task-card__preview" aria-hidden="true" :style="accent ? { '--hd-accent': accent } : undefined"><slot><span class="hd-task-card__placeholder"></span></slot></span>
       <span class="hd-task-card__title">{{ title }}</span>
     </button>
     <button v-if="editing" type="button" class="hd-task-card__close hd-sq hd-focusable" :aria-label="`Close ${title}`" @click="$emit('close')">

@@ -28,7 +28,8 @@ const BACK_ARROW = BACK_ARROW_PATH;
 /* tabs placed straight in the bar: their group is the tablist they need */
 const center = ref<HTMLElement>();
 const hasTabs = ref(false);
-const findTabs = () => { hasTabs.value = !!center.value?.querySelector(':scope > [role=tab]'); };
+// a tablist only when every item in the middle is a tab (a tablist may hold nothing else)
+const findTabs = () => { const kids = [...(center.value?.children ?? [])]; hasTabs.value = kids.length > 0 && kids.every((k) => k.getAttribute('role') === 'tab'); };
 onMounted(findTabs); onUpdated(findTabs);
 /** a lone Back / owner icon sits left without asking */
 const lone = computed(() => props.backSide !== 'end' && !slots.default && !slots.left && !slots.right && !props.menu && (props.back || !!props.owner));

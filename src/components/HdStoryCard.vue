@@ -33,14 +33,15 @@ const meta = computed(() => [props.source, props.age, props.outlets > 1 ? `${pro
   .filter(Boolean).join(' · '));
 </script>
 <template>
-  <article class="hd-story" :class="{ 'hd-story--lead': lead }" role="button" tabindex="0" :aria-label="`story: ${title}`"
-    @click="$emit('open')" @keydown.enter="$emit('open')" @contextmenu.prevent="$emit('menu')">
+  <div class="hd-story" :class="{ 'hd-story--lead': lead }" role="button" tabindex="0"
+    @click="$emit('open')" @keydown.enter="$emit('open')" @keydown.space.prevent="$emit('open')" @contextmenu.prevent="$emit('menu')">
+    <!-- a button (an <article> can't take that role); its name is what it shows: the title and the meta line -->
     <div class="hd-story__picture" :style="{ background: picture }" aria-hidden="true">
       <span v-if="!image" class="hd-story__outlet">{{ source || title }}</span>
     </div>
     <h3 class="hd-story__title">{{ title }}</h3>
     <p class="hd-story__meta">{{ meta }}</p>
-  </article>
+  </div>
 </template>
 <style>
 .hd-story { display: block; padding: 6px 0 14px; color: var(--hd-color-text, #F2F2F2); cursor: pointer; outline: none; }
