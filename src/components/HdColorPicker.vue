@@ -5,6 +5,7 @@
  * v-model: "#RRGGBB".
  */
 import { ref, computed, watch } from 'vue';
+import HdButton from './HdButton.vue';
 const props = withDefaults(defineProps<{ modelValue?: string; title?: string; palette?: string[]; doneLabel?: string; cancelLabel?: string }>(), {
   modelValue: '#4591FF', title: 'Pick colour', doneLabel: 'Done', cancelLabel: 'Cancel',
   /* the N9 application accent colours (tokens: --hd-color-accent-*) */
@@ -74,8 +75,8 @@ function hueKey(e: KeyboardEvent) {
       </div>
     </div>
     <footer class="hd-colorpicker__buttons">
-      <button type="button" class="hd-dark-btn hd-sqf hd-focusable" @click="emit('done', hex)">{{ doneLabel }}</button>
-      <button type="button" class="hd-dark-btn hd-sqf hd-focusable" @click="emit('cancel')">{{ cancelLabel }}</button>
+      <HdButton variant="dark" class="hd-picker-btn" @click="emit('done', hex)">{{ doneLabel }}</HdButton>
+      <HdButton variant="dark" class="hd-picker-btn" @click="emit('cancel')">{{ cancelLabel }}</HdButton>
     </footer>
   </section>
 </template>

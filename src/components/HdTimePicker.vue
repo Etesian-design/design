@@ -6,6 +6,7 @@
  * v-model: "HH:mm" (24-hour).
  */
 import { ref, computed, watch } from 'vue';
+import HdButton from './HdButton.vue';
 const props = withDefaults(defineProps<{ modelValue?: string; title?: string; hour24?: boolean; acceptLabel?: string; cancelLabel?: string; minuteStep?: number }>(),
   { modelValue: '10:45', title: 'Pick time', hour24: false, acceptLabel: 'Done', cancelLabel: 'Cancel', minuteStep: 1 });
 const emit = defineEmits<{ 'update:modelValue': [v: string]; accept: [v: string]; cancel: [] }>();
@@ -60,8 +61,8 @@ function key(e: KeyboardEvent, col: 'h' | 'm') {
       </div>
     </div>
     <footer class="hd-timepicker__buttons">
-      <button type="button" class="hd-dark-btn hd-sqf hd-focusable" @click="emit('accept', value)">{{ acceptLabel }}</button>
-      <button type="button" class="hd-dark-btn hd-sqf hd-focusable" @click="emit('cancel')">{{ cancelLabel }}</button>
+      <HdButton variant="dark" class="hd-picker-btn" @click="emit('accept', value)">{{ acceptLabel }}</HdButton>
+      <HdButton variant="dark" class="hd-picker-btn" @click="emit('cancel')">{{ cancelLabel }}</HdButton>
     </footer>
   </section>
 </template>
@@ -80,7 +81,4 @@ function key(e: KeyboardEvent, col: 'h' | 'm') {
 .hd-timepicker__ap + .hd-timepicker__ap { border-top: 1px solid var(--hd-btn-rim); }
 .hd-timepicker__ap.is-on { background: linear-gradient(color-mix(in srgb, var(--hd-accent) 88%, #fff), var(--hd-accent) 50%, color-mix(in srgb, var(--hd-accent) 88%, #000)); box-shadow: inset 0 1px 0 rgba(255,255,255,.3); }
 .hd-timepicker__buttons { display: flex; gap: 6px; margin-top: 14px; }
-/* lit N9 dark button (as in the Open apps edit-mode bar): #1C1C1C -> #101010 -> #080808, rim #393839, radius 21% of height */
-.hd-dark-btn { flex: 1 1 0; height: 48px; padding: 0 16px; border: 1px solid #393839; border-top-color: #4a494a; border-radius: calc(48px * .21); background: linear-gradient(#1C1C1C, #101010 50%, #080808); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); color: #fff; font: 700 var(--hd-font-size-large)/1 var(--hd-font-family-base); cursor: pointer; }
-.hd-dark-btn:active { background: #111; }
 </style>

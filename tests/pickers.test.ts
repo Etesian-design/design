@@ -10,14 +10,14 @@ describe('HdTimePicker (N9 tumbler)', () => {
     expect(cols.map((c) => c.attributes('aria-label'))).toEqual(['Hours', 'Minutes']);
     expect(cols.map((c) => c.get('.is-sel').text())).toEqual(['10', '45']);
     expect(w.get('[role=radio][aria-checked=true]').text()).toBe('AM');
-    expect(w.findAll('.hd-dark-btn').map((b) => b.text())).toEqual(['Done', 'Cancel']);
+    expect(w.findAll('.hd-picker-btn').map((b) => b.text())).toEqual(['Done', 'Cancel']);
     await cols[1]!.trigger('keydown', { key: 'ArrowDown' });
     expect(w.emitted('update:modelValue')?.[0]).toEqual(['10:46']);
     await w.findAll('[role=radio]')[1]!.trigger('click');
     expect(w.emitted('update:modelValue')?.at(-1)).toEqual(['22:46']);
     await cols[0]!.trigger('keydown', { key: 'ArrowUp' });
     expect(w.emitted('update:modelValue')?.at(-1)).toEqual(['21:46']);
-    await w.findAll('.hd-dark-btn')[0]!.trigger('click');
+    await w.findAll('.hd-picker-btn')[0]!.trigger('click');
     expect(w.emitted('accept')?.[0]).toEqual(['21:46']);
   });
   it('24-hour mode has no AM/PM and wraps', async () => {
@@ -41,8 +41,8 @@ describe('HdColorPicker (N9 spirit)', () => {
     expect(w.emitted('update:modelValue')?.[0]).toEqual(['#62B700']);
     await w.get('[aria-label=Hue]').trigger('keydown', { key: 'ArrowRight' });
     expect(w.emitted('update:modelValue')).toHaveLength(2);
-    await w.findAll('.hd-dark-btn')[0]!.trigger('click');
+    await w.findAll('.hd-picker-btn')[0]!.trigger('click');
     expect(w.emitted('done')).toHaveLength(1);
-    expect(w.findAll('.hd-dark-btn').map((b) => b.text())).toEqual(['Done', 'Cancel']);
+    expect(w.findAll('.hd-picker-btn').map((b) => b.text())).toEqual(['Done', 'Cancel']);
   });
 });

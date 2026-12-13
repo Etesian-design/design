@@ -109,10 +109,8 @@
   mask: var(--hd-sq-cap-l) left center / auto 100% no-repeat border-box, var(--hd-sq-cap-r) right center / auto 100% no-repeat border-box, var(--hd-sq-cap-r) right center / auto 100% no-repeat content-box, var(--hd-sq-cap-l) left center / auto 100% no-repeat content-box; mask-composite: intersect, exclude, intersect, add;
 }
 
-/* The pickers' dark buttons (HdTimePicker, HdColorPicker). */
-/* N9: squircle-half ends with the rim following the curve, as HdButton variant="dark". */
-.hd-dark-btn.hd-sqf { --hd-sqf-h: 48px; --hd-sqf-edge: #393839; --hd-sqf-fill: linear-gradient(#1C1C1C, #101010 50%, #080808); border: 0; border-radius: 0; background: none; box-shadow: none; }
-.hd-dark-btn.hd-sqf:active { --hd-sqf-fill: #111; background: none; }
+/* The pickers' Done / Cancel (HdTimePicker, HdColorPicker): HdButton variant="dark" at 48px, sharing a row. */
+.hd-picker-btn.hd-button { --hd-btn-h: 48px; height: 48px; flex: 1 1 0; padding: 0 16px; font-size: var(--hd-font-size-large); }
 
 /* Focus (extrapolated): visible only for keyboard users, 2px ring in focus colour, 2px offset. */
 .hd-focusable:focus { outline: none; }

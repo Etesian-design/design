@@ -42,8 +42,13 @@ describe('chips, badges and count bubbles have squircle-half ends, never pills',
     expect(base).toMatch(/\.hd-btn-group-lit\.hd-vertical > \*[^{]*\{ flex: 1 1 auto; \}/);
     expect(read('src/components/HdTimePicker.vue')).toContain('--hd-vcap: 46px;');
   });
-  it('the pickers\', empty state\'s and task edit bar\'s dark buttons have the .hd-sqf shape', () => {
-    for (const f of ['HdTimePicker', 'HdColorPicker', 'HdEmptyState', 'HdTaskEditBar']) expect(read(`src/components/${f}.vue`)).toMatch(/class="hd-[a-z-]+(__[a-z]+)? hd-sqf hd-focusable"/);
+  // 2026-12-13: these drew their own copies of the dark button (one with other colours); they use HdButton, so the shape follows
+  it('the pickers\', empty state\'s and task edit bar\'s dark buttons are HdButton variant="dark", not copies', () => {
+    for (const f of ['HdTimePicker', 'HdColorPicker', 'HdEmptyState', 'HdTaskEditBar']) {
+      const src = read(`src/components/${f}.vue`);
+      expect(src).toMatch(/<HdButton[^>]*variant="dark"/);
+      expect(src.slice(src.indexOf('<style'))).not.toMatch(/linear-gradient\(#1C1C1C|solid #393839|--hd-sqf-edge: #/i);
+    }
   });
   // 2026-11-05: the site header links (and the desktop menu bar) lit up as rounded rectangles on hover
   it('hover highlights draw a squircle-half ::before and a matching focus ring', () => {

@@ -241,7 +241,8 @@ describe('Messaging, Accounts, Store, tabs', () => {
     const css = read('src/components/HdEmptyState.vue');
     expect(css).toMatch(/font: 200 37px\/1\.2 var\(--hd-font-family-light\)/);
     expect(css).toContain('#1A1A1C');
-    expect(css).toMatch(/\.hd-empty-state__btn \{ height: 33px;/);
+    expect(css).toMatch(/\.hd-empty-state__btn\.hd-button \{ --hd-btn-h: 33px;/);
+    expect(w.findAll('.hd-empty-state__btn.hd-button--dark.hd-sqf')).toHaveLength(2);
     const e = m.slice(m.indexOf('export const MessagingEmpty'), m.indexOf('export const MessagingCompose'));
     expect(e).not.toContain('HdToolBar');
   });
