@@ -37,7 +37,7 @@ describe('chips, badges and count bubbles have squircle-half ends, never pills',
   it('the time picker follows the N9 tumbler: AM/PM a column, a blue selection band, bold rows', () => {
     const t = read('src/components/HdTimePicker.vue');
     expect(t).not.toContain('hd-btn-group-lit');
-    expect(t).toMatch(/\.hd-timepicker__item\.is-sel \{ color: #fff; background: linear-gradient\(oklch\(from #1080DD min\(l, 0\.56\)/);
+    expect(t).toMatch(/\.hd-timepicker__item\.is-sel \{ color: #fff; background: linear-gradient\(oklch\(from #1080DD min\(l, 0\.54\)/);
     expect(t).toMatch(/\.hd-timepicker__item \{[^}]*font: 700 var\(--hd-font-size-default\)/);
   });
   // 2026-11-05: AM/PM read as an eye: the column was capped with squircle halves as wide as the column, and its

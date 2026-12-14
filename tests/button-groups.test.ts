@@ -147,7 +147,7 @@ describe('Quasar QToggle is the N9 switch too', () => {
 describe('the Quasar accent resolves (no variable cycle)', () => {
   const q = readFileSync(`${process.cwd()}/src/quasar/etesian-quasar.css`, 'utf8');
   it('never points --hd-accent at --q-primary, which points back at it', () => {
-    expect(q).toContain('--q-primary: var(--hd-accent);');
+    expect(q).toContain('--q-primary: var(--hd-accent-fill);');
     expect(q).not.toMatch(/--hd-accent:\s*var\(--q-primary/);
     expect(q).toContain('.hd-quasar { --hd-accent: var(--hd-color-accent-selected, #268CE1); }');
   });

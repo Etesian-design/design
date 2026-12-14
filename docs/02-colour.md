@@ -88,7 +88,7 @@ the N9 toolbar, dialogs and menus are always inverted even inside a light page.
 - (EXT) **Accent as text**: `#4591FF` on `#E0E1E2` is only 2.4:1. For text and links use
   `--hd-c-accent-text` / `--hd-c-link` (AA).
 - (EXT) **Accent behind white text**: buttons, selected tabs and segments, count bubbles and sent bubbles use
-  `--hd-accent-fill`, the accent with its lightness capped (`oklch(from var(--hd-accent) min(l, 0.56) c h)`) so white
+  `--hd-accent-fill`, the accent with its lightness capped (`oklch(from var(--hd-accent) min(l, 0.54) c h)`) so white
   text on it reaches 4.5:1 for any app accent: `#4591FF` becomes about `#036AFF`, the same hue a shade deeper.
   Icons, switches, highlights and large coloured headers (3:1 is enough) keep `--hd-accent`.
 - (EXT) Never encode meaning with colour alone; pair warning red with an icon or text.

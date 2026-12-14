@@ -96,7 +96,7 @@ function key(e: KeyboardEvent, col: 'h' | 'm') {
 .hd-timepicker__col:last-child .hd-timepicker__view { border-inline-end: 1px solid var(--hd-color-accent-selected); }
 .hd-timepicker__col + .hd-timepicker__col .hd-timepicker__view { box-shadow: inset 1px 0 color-mix(in srgb, var(--hd-c-fg) 10%, transparent); }
 .hd-timepicker__item { position: absolute; left: 0; right: 0; height: var(--hd-tp-row); padding: 0; border: 0; background: none; color: inherit; font: 700 var(--hd-font-size-default)/1 var(--hd-font-family-base); font-variant-numeric: tabular-nums; cursor: inherit; }
-.hd-timepicker__item.is-sel { color: #fff; background: linear-gradient(oklch(from #1080DD min(l, 0.56) c h), oklch(from var(--hd-color-accent-selected) min(l, 0.56) c h) 50%, oklch(from #3F99E4 min(l, 0.56) c h)); }
+.hd-timepicker__item.is-sel { color: #fff; background: linear-gradient(oklch(from #1080DD min(l, 0.54) c h), oklch(from var(--hd-color-accent-selected) min(l, 0.54) c h) 50%, oklch(from #3F99E4 min(l, 0.54) c h)); }
 .hd-timepicker__label { height: 36px; display: flex; align-items: center; justify-content: center; color: var(--hd-c-fg-secondary); font: var(--hd-font-weight-light) var(--hd-font-size-button)/1 var(--hd-font-family-light); }
 .hd-timepicker .hd-td__time { color: inherit; }
 .hd-timepicker__dial { align-self: center; margin: var(--hd-space-xlarge) 0 var(--hd-space-xxlarge); }

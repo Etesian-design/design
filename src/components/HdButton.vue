@@ -54,7 +54,7 @@ defineEmits<{ click: [e: MouseEvent] }>();
 .hd-button--plain.hd-sqh:hover:not(:disabled) { background: color-mix(in srgb, var(--hd-c-pressed) 60%, transparent); }
 .hd-button--plain.hd-sqh:active:not(:disabled) { background: var(--hd-c-pressed); }
 .hd-button { --hd-btn-base: var(--hd-c-button-bg); border-radius: calc(var(--hd-btn-h) * .21); }
-.hd-button--accent, .hd-button--checked { --hd-btn-base: var(--hd-accent); }
+.hd-button--accent, .hd-button--checked { --hd-btn-base: var(--hd-accent-fill); }
 .hd-button--negative { --hd-btn-base: var(--hd-color-palette-warning); }
 .hd-button:not(.hd-button--plain):not(.hd-button--flat):not(.hd-sq) { background: var(--hd-lit-fill); border-color: var(--hd-btn-rim); box-shadow: inset 0 1px 0 var(--hd-btn-rim-top); }
 .hd-button--icon-only:not(.hd-button--plain):not(.hd-button--flat) { --hd-sq-fill: var(--hd-lit-fill); --hd-sq-ring: var(--hd-btn-rim); }

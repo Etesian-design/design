@@ -16,7 +16,7 @@
 
 /* ---------- brand / Quasar variables ---------- */
 .hd-quasar {
-  --q-primary: var(--hd-accent);
+  --q-primary: var(--hd-accent-fill); /* white labels on primary buttons and primary text both need the darker fill (4.5:1) */
   --q-secondary: var(--hd-color-palette-link-active);
   --q-accent: var(--hd-color-accent-conversations);
   --q-positive: var(--hd-color-accent-phone);
