@@ -108,7 +108,7 @@ const selEntries = computed(() => ENTRIES[sel.value] ?? []);
 .x-ev__cn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; --hd-sq-size: 34px; }
 .x-ev__cell:hover .x-ev__cn { --hd-sq-fill: var(--hd-c-pressed); }
 .x-ev__cell.is-today .x-ev__cn { --hd-sq-ring: var(--hd-accent); --hd-sq-ring-width: 2px; font-weight: 700; }
-.x-ev__cell.is-sel .x-ev__cn { --hd-sq-fill: var(--hd-accent); color: #fff; font-weight: 700; }
+.x-ev__cell.is-sel .x-ev__cn { --hd-sq-fill: var(--hd-accent-fill); color: #fff; font-weight: 700; }
 .x-ev__dot { position: absolute; bottom: 0; width: 4px; height: 4px; border-radius: 50%; background: var(--hd-accent); }
 .x-ev__selh { margin: 10px 4px 6px; font: 700 var(--hd-font-size-xsmall)/1 var(--hd-font-family-base); color: var(--hd-c-fg-secondary); }
 .x-ev__lines { list-style: none; margin: 0; padding: 0 4px; }

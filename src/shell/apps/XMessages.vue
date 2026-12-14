@@ -34,7 +34,7 @@ const msgs = [
 .x-msg__row { display: flex; gap: 8px; align-items: flex-end; max-width: 80%; }
 .x-msg__row.is-me { align-self: flex-end; }
 .x-msg__bubble { margin: 0; padding: 8px 12px; border-radius: 14px; background: var(--hd-surface-card); color: var(--hd-surface-card-fg); font-size: var(--hd-font-size-default); line-height: 1.35; box-shadow: 0 0 0 1px var(--hd-c-divider); }
-.x-msg__row.is-me .x-msg__bubble { background: var(--hd-accent); color: #fff; box-shadow: none; }
+.x-msg__row.is-me .x-msg__bubble { background: var(--hd-accent-fill); color: #fff; box-shadow: none; }
 .x-msg__reply { display: flex; gap: 8px; align-items: flex-start; padding: 10px 16px; border-top: 1px solid var(--hd-c-divider); }
 .x-msg__reply .hd-field { flex: 1; }
 </style>

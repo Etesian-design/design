@@ -26,12 +26,12 @@ defineEmits<{ click: [] }>();
 }
 .hd-tab-button:first-child { border-radius: var(--hd-radius-control) 0 0 var(--hd-radius-control); margin-left: 0; }
 .hd-tab-button:last-child { border-radius: 0 var(--hd-radius-control) var(--hd-radius-control) 0; }
-.hd-tab-button.is-selected { background: var(--hd-accent); color: #fff; border-color: transparent; }
+.hd-tab-button.is-selected { background: var(--hd-accent-fill); color: #fff; border-color: transparent; }
 /* inside a segmented group: square inner edges, one 1px divider, the group owns the rim and lighting */
 .hd-tab-bar--segments > .hd-tab-button { margin: 0; border: 0; border-radius: 0; background: var(--hd-lit-fill); }
 .hd-tab-bar--vertical > .hd-tab-button + .hd-tab-button { border-left: 0; border-top: 1px solid var(--hd-btn-rim); }
 /* N9 (camera settings, status menu profile): the selected segment is FLAT accent, no gloss, no highlight */
-.hd-tab-bar--segments > .hd-tab-button.is-selected { background: var(--hd-accent); box-shadow: none !important; color: #fff; }
+.hd-tab-bar--segments > .hd-tab-button.is-selected { background: var(--hd-accent-fill); box-shadow: none !important; color: #fff; }
 .hd-tab-bar--segments > .hd-tab-button:hover:not(.is-selected) { background: linear-gradient(color-mix(in srgb, var(--hd-c-fg) 6%, transparent) 0 0), var(--hd-lit-fill); }
 /* Icon tab (toolbar, N9): the selected tab is a lighter FULL-HEIGHT cell with square edges across the tab's width,
    not a shape behind the icon. */

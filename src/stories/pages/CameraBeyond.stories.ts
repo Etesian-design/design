@@ -34,7 +34,7 @@ const CSS = `<component is="style">
 .cb-col { display: flex; gap: 6px; } .cb-col h4 { margin: 0; font: 700 10px/1 var(--hd-font-family-base); color: #8C8C8C; writing-mode: vertical-rl; transform: rotate(180deg); }
 .cb-seg { width: 38px; display: flex; flex-direction: column; border-radius: 9px; overflow: hidden; gap: 1px; background: #111; }
 .cb-seg span { flex: 1; display: grid; place-items: center; background: linear-gradient(90deg, #434343, #181818); font: 700 13px/1 var(--hd-font-family-base); writing-mode: vertical-rl; transform: rotate(180deg); }
-.cb-seg span + span { box-shadow: inset 0 -1px 0 rgba(255,255,255,.14); } .cb-seg span.on { background: #268CE1; box-shadow: none; }
+.cb-seg span + span { box-shadow: inset 0 -1px 0 rgba(255,255,255,.14); } .cb-seg span.on { background: oklch(from var(--hd-color-accent-selected) min(l, 0.56) c h); box-shadow: none; }
 .cb-new { outline: 2px dashed #F2C200; outline-offset: 3px; }
 </component>`;
 const comps = { HdIcon, HdTabBar };

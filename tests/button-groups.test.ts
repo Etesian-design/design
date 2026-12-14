@@ -49,10 +49,10 @@ describe('segments follow the N9 camera settings, in our components and in Quasa
   const tab = readFileSync(`${process.cwd()}/src/components/HdTabButton.vue`, 'utf8');
   it('the selected segment is flat accent, without a gradient', () => {
     const sel = tab.slice(tab.indexOf('.hd-tab-bar--segments > .hd-tab-button.is-selected'));
-    expect(sel.slice(0, sel.indexOf('}'))).toMatch(/background: var\(--hd-accent\); box-shadow: none/);
+    expect(sel.slice(0, sel.indexOf('}'))).toMatch(/background: var\(--hd-accent-fill\); box-shadow: none/);
     const qs = q.slice(q.indexOf('.q-btn-toggle .q-btn-item[aria-pressed="true"]'));
-    expect(qs.slice(0, qs.indexOf('}'))).toMatch(/background: var\(--hd-accent\) !important;.*box-shadow: none/);
-    expect(q).toMatch(/\.q-tab--active \{ background: var\(--hd-accent\)/);
+    expect(qs.slice(0, qs.indexOf('}'))).toMatch(/background: var\(--hd-accent-fill\) !important;.*box-shadow: none/);
+    expect(q).toMatch(/\.q-tab--active \{ background: var\(--hd-accent-fill\)/);
   });
   it('dividers are a groove: a light leading line on every segment after the first, horizontal and vertical', () => {
     expect(base).toContain('.hd-btn-group-lit > * + *, .hd-quasar .q-btn-group > * + * { box-shadow: inset 1px 0 0 var(--hd-btn-rim-top) !important; }');

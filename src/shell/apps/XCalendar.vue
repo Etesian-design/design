@@ -40,7 +40,7 @@ const tabs = [{ id: 'month', label: 'Month', icon: 'calendar' }, { id: 'agenda',
 .x-cal__day { position: relative; aspect-ratio: 1.5; padding: 4px 6px; border: 0; background: var(--hd-surface-card); color: var(--hd-surface-card-fg); font: 400 var(--hd-font-size-small)/1 var(--hd-font-family-base); text-align: left; vertical-align: top; cursor: pointer; display: block; }
 .x-cal__day.is-out { color: var(--hd-c-fg-disabled); background: var(--hd-c-bg); }
 .x-cal__day.is-busy::after { content: ''; position: absolute; left: 6px; right: 6px; bottom: 5px; height: 3px; background: var(--hd-accent); }
-.x-cal__day.is-sel { background: var(--hd-accent); color: #fff; }
+.x-cal__day.is-sel { background: var(--hd-accent-fill); color: #fff; }
 .x-cal__day.is-sel::after { background: #fff; }
 .x-cal__agenda { flex: 1 1 40%; min-width: 0; border-left: 1px solid var(--hd-c-divider); }
 @container (max-width: 640px) { .x-cal { flex-direction: column; } .x-cal__agenda { border-left: 0; } }

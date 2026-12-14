@@ -39,7 +39,7 @@ defineEmits<{ click: [e: MouseEvent] }>();
 }
 .hd-button:hover:not(:disabled) { filter: brightness(0.96); }
 .hd-button:active:not(:disabled), .hd-button.is-pressed { color: var(--hd-color-palette-button-secondary-foreground); }
-.hd-button--accent, .hd-button--checked { background: var(--hd-accent); border-color: transparent; color: #fff; }
+.hd-button--accent, .hd-button--checked { background: var(--hd-accent-fill); border-color: transparent; color: #fff; }
 .hd-button--negative { background: var(--hd-color-palette-warning); border-color: transparent; color: #fff; }
 .hd-button--accent:active:not(:disabled), .hd-button--negative:active:not(:disabled), .hd-button--accent.is-pressed, .hd-button--negative.is-pressed { color: rgba(255,255,255,.7); }
 .hd-button--plain { background: transparent; border-color: transparent; color: var(--hd-c-link); }

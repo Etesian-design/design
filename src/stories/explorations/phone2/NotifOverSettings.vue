@@ -78,7 +78,7 @@ const SHADES: { id: BelleShade; title: string }[] = [
 .nos-prev__phone > .no { transform: scale(.5); transform-origin: 0 0; }
 .nos-prev__kind { display: flex; gap: 6px; }
 .nos-chip { height: 28px; padding: 0 14px; border: 0; background: #2A2A2A; color: #ccc; font: inherit; font-size: 13px; cursor: pointer; }
-.nos-chip.is-on { background: var(--hd-accent, #09A7CC); color: #fff; }
+.nos-chip.is-on { background: var(--hd-accent-fill); color: #fff; }
 .nos-cat { padding: 16px 16px 4px; color: #8C8C8C; font-size: 14px; }
 .nos-row { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 6px 16px; cursor: pointer; }
 .nos-row--short { min-height: 48px; }

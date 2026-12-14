@@ -32,7 +32,7 @@ const go = (p: number) => p >= 1 && p <= props.total && p !== props.page && emit
 .hd-pagination__list { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
 .hd-pagination__btn { min-width: 40px; height: 40px; padding: 0 8px; border: 0; --hd-sq-size: 40px; color: var(--hd-c-fg); font: var(--hd-font-weight-regular) var(--hd-font-size-default)/1 var(--hd-font-family-base); font-variant-numeric: tabular-nums; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 .hd-pagination__btn:hover:not(:disabled) { --hd-sq-fill: var(--hd-c-pressed); }
-.hd-pagination__btn.is-current { --hd-sq-fill: var(--hd-accent); color: #fff; font-weight: 700; }
+.hd-pagination__btn.is-current { --hd-sq-fill: var(--hd-accent-fill); color: #fff; font-weight: 700; }
 .hd-pagination__btn:disabled { opacity: var(--hd-opacity-disabled); cursor: default; }
 .hd-pagination__gap { padding: 0 4px; color: var(--hd-c-fg-secondary); }
 .hd-pagination__compact { display: none; padding: 0 8px; color: var(--hd-c-fg-secondary); }

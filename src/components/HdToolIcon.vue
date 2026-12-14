@@ -24,6 +24,6 @@ defineEmits<{ click: [e: MouseEvent] }>();
 .hd-tool-icon:disabled { opacity: var(--hd-opacity-disabled); cursor: default; }
 .hd-tool-icon__badge {
   position: absolute; top: 4px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px;
-  border-radius: 999px; background: var(--hd-accent); color: #fff; font: 700 11px/16px var(--hd-font-family-base);
+  border-radius: 999px; background: var(--hd-accent-fill); color: #fff; font: 700 11px/16px var(--hd-font-family-base);
 }
 </style>

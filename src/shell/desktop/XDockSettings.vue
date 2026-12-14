@@ -75,7 +75,7 @@ widgets.value.forEach((w) => watch(() => w.on, (on) => emit('widget', w.id, on))
 .x-dset__seg { display: flex; border: 1px solid var(--hd-c-divider); border-radius: 6px; overflow: hidden; }
 .x-dset__segbtn { flex: 1; height: 34px; border: 0; background: none; color: inherit; font: inherit; font-size: var(--hd-font-size-xsmall); cursor: pointer; }
 .x-dset__segbtn + .x-dset__segbtn { border-left: 1px solid var(--hd-c-divider); }
-.x-dset__segbtn.is-on { background: linear-gradient(color-mix(in srgb, var(--hd-accent) 78%, #fff), var(--hd-accent)); box-shadow: inset 0 1px 0 rgba(255,255,255,.35); color: #fff; font-weight: 700; }
+.x-dset__segbtn.is-on { background: linear-gradient(color-mix(in srgb, var(--hd-accent-fill) 78%, #fff), var(--hd-accent-fill)); box-shadow: inset 0 1px 0 rgba(255,255,255,.35); color: #fff; font-weight: 700; }
 .x-dset__list { list-style: none; margin: 0; padding: 0; }
 .x-dset__list li { display: flex; align-items: center; gap: 10px; height: 40px; }
 .x-dset__wi { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; --hd-sq-size: 28px; --hd-sq-fill: color-mix(in srgb, var(--hd-c-fg) 12%, transparent); }

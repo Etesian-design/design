@@ -55,5 +55,5 @@ const CATALOGUE = [
 .x-wg__item { display: flex; justify-content: space-between; width: 100%; padding: 9px 10px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .x-wg__item:hover { background: rgba(255,255,255,.1); }
 .x-wg__item span { color: var(--hd-accent, #2F7FD6); font-weight: 700; }
-.x-wg__done { margin-top: 18px; width: 100%; padding: 10px; border: 0; border-radius: 8px; background: var(--hd-accent, #2F7FD6); color: #fff; font: 700 15px var(--hd-font-family-base); cursor: pointer; }
+.x-wg__done { margin-top: 18px; width: 100%; padding: 10px; border: 0; border-radius: 8px; background: var(--hd-accent-fill); color: #fff; font: 700 15px var(--hd-font-family-base); cursor: pointer; }
 </style>

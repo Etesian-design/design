@@ -212,7 +212,7 @@ body.hd-quasar.body--dark, .hd-quasar .q-dark, .hd-quasar.q-dark { color: var(--
 /* An icon in a segment: 20px (the N9 camera's photo/video switch: a 30 x 22 n9px glyph in a 51 x 48 n9px segment) */
 .hd-quasar .q-btn-toggle .q-btn-item .q-icon, .hd-quasar .q-btn-group > .q-btn-item .q-icon { font-size: 20px; }
 /* N9: the selected segment is flat accent (camera settings), the same as HdTabBar */
-.hd-quasar .q-btn-toggle .q-btn-item[aria-pressed="true"] { background: var(--hd-accent) !important; color: #fff !important; box-shadow: none !important; }
+.hd-quasar .q-btn-toggle .q-btn-item[aria-pressed="true"] { background: var(--hd-accent-fill) !important; color: #fff !important; box-shadow: none !important; }
 .hd-quasar .q-btn-dropdown__arrow { margin-left: var(--hd-space-medium); }
 .hd-quasar .q-btn-dropdown--split .q-btn-dropdown__arrow-container { border-left: 1px solid var(--hd-c-button-border) !important; padding: 0 var(--hd-space-double); }
 .hd-quasar .q-fab__actions .q-btn { margin: var(--hd-space-medium); }
@@ -222,7 +222,7 @@ body.hd-quasar.body--dark, .hd-quasar .q-dark, .hd-quasar.q-dark { color: var(--
 
 /* ---------- badge, chip, separator ---------- */
 .hd-quasar .q-badge { min-height: 21px; min-width: 21px; padding: 0 6px; border-radius: 0; -webkit-mask: var(--hd-sq-cap-l) left center / auto 100% no-repeat, var(--hd-sq-cap-r) right center / auto 100% no-repeat; -webkit-mask-composite: source-in; mask: var(--hd-sq-cap-l) left center / auto 100% no-repeat, var(--hd-sq-cap-r) right center / auto 100% no-repeat; mask-composite: intersect; justify-content: center;
-  font: 700 var(--hd-font-size-xsmall)/1 var(--hd-font-family-base); background: var(--hd-accent); color: #fff; letter-spacing: 0; }
+  font: 700 var(--hd-font-size-xsmall)/1 var(--hd-font-family-base); background: var(--hd-accent-fill); color: #fff; letter-spacing: 0; }
 /* N9: badges have squircle-half ends (a single digit is a whole n = 2.8 squircle), never a pill; rounded too. */
 .hd-quasar .q-badge--rounded { border-radius: 0; }
 .hd-quasar .q-badge--outline { background: currentColor; border: 0; color: var(--hd-accent); isolation: isolate; }
@@ -288,7 +288,7 @@ body.hd-quasar.body--dark, .hd-quasar .q-dark, .hd-quasar.q-dark { color: var(--
 .hd-quasar .q-message-text { border-radius: 14px; padding: var(--hd-space-double) var(--hd-space-xlarge); font-size: var(--hd-font-size-default); line-height: 1.3; }
 .hd-quasar .q-message-text:last-child::before { display: none; }
 .hd-quasar .q-message-text--received { background: var(--hd-c-surface); color: var(--hd-c-fg); border-bottom-left-radius: 4px; }
-.hd-quasar .q-message-text--sent { background: var(--hd-accent); color: #fff; border-bottom-right-radius: 4px; }
+.hd-quasar .q-message-text--sent { background: var(--hd-accent-fill); color: #fff; border-bottom-right-radius: 4px; }
 .hd-quasar .q-message-text-content--received { color: var(--hd-c-fg); }
 .hd-quasar .q-message-text-content--sent { color: #fff; }
 .hd-quasar .q-message-name { font: var(--hd-font-weight-bold) var(--hd-font-size-xsmall)/1.2 var(--hd-font-family-base); color: var(--hd-c-fg-secondary); }
@@ -509,7 +509,7 @@ body.hd-quasar.body--dark, .hd-quasar .q-dark, .hd-quasar.q-dark { color: var(--
 .hd-quasar .q-tab:first-child { border-radius: var(--hd-radius-control) 0 0 var(--hd-radius-control); margin-left: 0; }
 .hd-quasar .q-tab:last-child { border-radius: 0 var(--hd-radius-control) var(--hd-radius-control) 0; }
 .hd-quasar .q-tab__label { font: var(--hd-font-weight-bold) var(--hd-font-size-small)/1 var(--hd-font-family-base); letter-spacing: 0; }
-.hd-quasar .q-tab--active { background: var(--hd-accent); color: #fff; border-color: transparent; }
+.hd-quasar .q-tab--active { background: var(--hd-accent-fill); color: #fff; border-color: transparent; }
 .hd-quasar .q-tab__indicator { display: none; }
 .hd-quasar .q-tab .q-focus-helper { display: none; }
 /* Segmented tabs (outside the header and footer) take the text field shape, like the button groups: squircle-half
@@ -544,7 +544,7 @@ body.hd-quasar.body--dark, .hd-quasar .q-dark, .hd-quasar.q-dark { color: var(--
 
 /* ---------- date / time / color ---------- */
 .hd-quasar .q-date, .hd-quasar .q-time, .hd-quasar .q-color-picker { background: var(--hd-c-surface); color: var(--hd-c-fg); border-radius: var(--hd-radius-card); box-shadow: none; border: 1px solid var(--hd-c-divider); }
-.hd-quasar .q-date__header, .hd-quasar .q-time__header { background: var(--hd-accent); color: #fff; border-radius: var(--hd-radius-card) var(--hd-radius-card) 0 0; }
+.hd-quasar .q-date__header, .hd-quasar .q-time__header { background: var(--hd-accent-fill); color: #fff; border-radius: var(--hd-radius-card) var(--hd-radius-card) 0 0; }
 .hd-quasar .q-date__header-title-label, .hd-quasar .q-time__header-label { font: var(--hd-font-weight-light) var(--hd-font-size-xlarge)/1.2 var(--hd-font-family-light); }
 .hd-quasar .q-date__calendar-weekdays > div { color: var(--hd-c-fg-secondary); font: var(--hd-font-weight-bold) var(--hd-font-size-xsmall)/1 var(--hd-font-family-base); opacity: 1; }
 .hd-quasar .q-date__calendar-item .q-btn { font-weight: var(--hd-font-weight-light); font-size: var(--hd-font-size-default); min-height: 0; }
@@ -572,7 +572,7 @@ body.hd-quasar.body--dark, .hd-quasar .q-dark, .hd-quasar.q-dark { color: var(--
 .hd-quasar .q-date__range::before, .hd-quasar .q-date__range-from::before, .hd-quasar .q-date__range-to::before { background: color-mix(in srgb, var(--hd-accent) 20%, transparent); }
 .hd-quasar .q-date__event { background: var(--hd-color-palette-warning); }
 .hd-quasar .q-time__clock { background: var(--hd-c-surface-raised); }
-.hd-quasar .q-time__clock-position--active, .hd-quasar .q-time__clock-pointer { background: var(--hd-accent); color: #fff; }
+.hd-quasar .q-time__clock-position--active, .hd-quasar .q-time__clock-pointer { background: var(--hd-accent-fill); color: #fff; }
 .hd-quasar .q-time__clock-pointer::before, .hd-quasar .q-time__clock-pointer::after { background: var(--hd-accent); }
 .hd-quasar .q-color-picker__header-tabs .q-tab { min-height: 28px; }
 .hd-quasar .q-color-picker__cube { border-radius: 4px; }
@@ -601,7 +601,7 @@ body.hd-quasar.body--dark, .hd-quasar .q-dark, .hd-quasar.q-dark { color: var(--
 
 /* ---------- pagination, tree, splitter, scroll, uploader, misc ---------- */
 .hd-quasar .q-pagination .q-btn { min-width: 36px; min-height: 36px; padding: 0 6px; font-size: var(--hd-font-size-small); }
-.hd-quasar .q-pagination .q-btn[aria-current="true"] { background: var(--hd-accent) !important; color: #fff !important; }
+.hd-quasar .q-pagination .q-btn[aria-current="true"] { background: var(--hd-accent-fill) !important; color: #fff !important; }
 .hd-quasar .q-pagination__middle > .q-btn { margin: 0 2px; }
 .hd-quasar .q-pagination input { color: var(--hd-c-fg); }
 .hd-quasar .q-tree { color: var(--hd-c-fg); }
@@ -628,7 +628,7 @@ body.hd-quasar.body--dark, .hd-quasar .q-dark, .hd-quasar.q-dark { color: var(--
 .hd-quasar .q-scrollarea__thumb--h { height: 4px; bottom: 2px; }
 .hd-quasar .q-scrollarea__bar { background: transparent; }
 .hd-quasar .q-uploader { background: var(--hd-c-surface); color: var(--hd-c-fg); border-radius: var(--hd-radius-card); box-shadow: none; border: 1px solid var(--hd-c-divider); }
-.hd-quasar .q-uploader__header { background: var(--hd-accent); color: #fff; border-radius: var(--hd-radius-card) var(--hd-radius-card) 0 0; }
+.hd-quasar .q-uploader__header { background: var(--hd-accent-fill); color: #fff; border-radius: var(--hd-radius-card) var(--hd-radius-card) 0 0; }
 .hd-quasar .q-uploader__title { font: var(--hd-font-weight-light) var(--hd-font-size-default)/1.2 var(--hd-font-family-light); }
 .hd-quasar .q-uploader__subtitle { font-size: var(--hd-font-size-xsmall); }
 .hd-quasar .q-uploader__file { border-radius: var(--hd-radius-control); border: 1px solid var(--hd-c-divider); box-shadow: none; }
