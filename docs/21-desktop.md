@@ -82,6 +82,15 @@ This chapter is the desktop counterpart of [The phone](20-phone.md). It records 
 
 The two core gestures (sideways and pinch) appear in the key hints alongside the keyboard shortcuts. The swipe-down setting is shown, switched off, in the touchpad hint.
 
+## Workspaces and full screen
+
+
+- **Full screen** (F11 or Super+F) is not Maximise. A maximised window keeps its title bar, the dock and the menu bar; a full-screen window covers the whole monitor, and the dock and the menu bar step away.
+  - Pushing the pointer to the top edge slides the menu bar back over the window. Its first menu, **Window**, holds Minimise, Maximise, Exit full screen and Close. Leaving the edge slides it away again. F11 or Esc also leave full screen.
+- **Workspaces**: each monitor can have several desktops. A full-screen app becomes a workspace of its own.
+  - In the Overview a row of workspace cards runs along the top of the windows pane: the current one is lit, a full-screen app shows as its icon and name, and **+** adds an empty one. Drag a window onto a card to move it there.
+  - **Super+Ctrl+Left/Right** switches workspace; **Super+Ctrl+Shift+Left/Right** takes the focused window along. On the touchpad, **four fingers sideways** switches.
+
 ## Rejected, and why
 
 | Idea | Why it was rejected |

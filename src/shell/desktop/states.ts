@@ -1,6 +1,6 @@
 /** The desktop tour: every state with its idea and trade-off (shown in the story header). */
 export const CORE = ['desktop', 'drag', 'snapped', 'switch', 'windows', 'windows-carousel', 'windows-4', 'overview', 'search', 'events', 'events-month', 'status',
-  'gestures', 'dock-edit', 'dock-panel', 'dock-previews', 'dock-bottom', 'dock-autohide', 'decor', 'idea-viewmenu', 'idea-widgets', 'idea-widgets-edit'] as const;
+  'gestures', 'dock-edit', 'dock-panel', 'dock-previews', 'dock-bottom', 'dock-autohide', 'decor', 'idea-viewmenu', 'idea-widgets', 'idea-widgets-edit', 'idea-fullscreen', 'idea-workspaces'] as const;
 export type V2State = (typeof CORE)[number];
 export interface StateInfo { tab: string; title: string; idea: string; gain: string; cost: string }
 export const STATES: Record<V2State, StateInfo> = {
@@ -82,4 +82,12 @@ export const STATES: Record<V2State, StateInfo> = {
     idea: 'View → Edit widgets turns on the phone’s edit chrome (accent outline, red ✕ squircle, resize handle) and a faint 90 px grid; widgets drag and snap to it. The Add widgets sheet lists the kinds by group. No long-press and no new right-click menu: edit mode is entered from the menu bar, like the dock’s edit mode. Done or Esc ends it.',
     gain: 'one edit model shared with the phone Home and the dock; nothing hidden behind a gesture.',
     cost: 'adding a widget is two clicks away (View menu, then the sheet).' },
+  'idea-fullscreen': { tab: 'Full screen', title: 'True full screen, menu bar at the top edge',
+    idea: 'Full screen (F11, or Super+F) is not Maximise: the window covers the whole monitor, with no title bar, no dock and no menu bar. Pointing at the top edge slides the menu bar back over the window, as on a Mac; its first menu holds the window commands: Minimise, Maximise, Exit full screen, Close. Leaving the edge slides it away again. A full-screen app is a workspace of its own.',
+    gain: 'every pixel for a video, a game or a slide show, and the window commands are still one push of the pointer away.',
+    cost: 'no visible way out until you reach the top edge (Esc or F11 also leave); the dock is out of reach while full screen.' },
+  'idea-workspaces': { tab: 'Workspaces', title: 'Workspaces in the Overview',
+    idea: 'Several desktops per monitor, KDE style. The Overview shows them as a row of small cards along the top of the windows pane: the current one lit, a full-screen app as a workspace of its own, + adds an empty one. Drag a window onto a card to move it there (here Messages goes to Desktop 2). Super+Ctrl+Left/Right switches workspace, Super+Ctrl+Shift+Left/Right takes the focused window along; four fingers sideways switches on the touchpad.',
+    gain: 'separate desktops for work, chat and play without a new place to learn: they live where the windows already are.',
+    cost: 'windows on other workspaces are out of sight, and one more key family (Super+Ctrl) to remember.' },
 };

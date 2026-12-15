@@ -16,6 +16,7 @@ const emit = defineEmits<{ 'update:query': [q: string]; open: [name: string] }>(
   <div class="x-ov hd-on-home" role="dialog" aria-label="Overview">
     <aside class="x-ov__events"><XEventsPanel :hints="false" /></aside>
     <section class="x-ov__wins" aria-label="Open windows">
+      <slot name="wins-top" />
       <XOpenApps :apps="apps" :cols="2" :w="1280" :h="840" chrome="headerbar" hover-close :focus="0" :gap="32" @open="(n: string) => emit('open', n)" />
     </section>
     <section class="x-ov__apps" aria-label="Applications">

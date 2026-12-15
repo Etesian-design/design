@@ -26,6 +26,8 @@ import XOverview from '../parts/XOverview.vue';
 import XEventsPanel from './XEventsPanel.vue';
 import XStatusPanel from './XStatusPanel.vue';
 import XWidgets from './XWidgets.vue';
+import XWorkspaces, { type Workspace } from './XWorkspaces.vue';
+import type { ShellMenu } from './shell';
 import { useDesktopKeys } from './useDesktopKeys';
 import { workArea, zoneRects, dockThickness, GAP, OPEN_WINDOWS, type DockPos, type LayoutId, type Rect, type ZoomLevel } from './geometry';
 import { STATES, type V2State } from './states';
@@ -51,7 +53,19 @@ const autoHide = computed(() => st.value === 'dock-autohide');
 const area = computed(() => workArea(dockPos.value, 44, autoHide.value));
 const winView = computed(() => st.value in LEVEL);
 const launcher = computed(() => st.value === 'search');
-const overview = computed(() => st.value === 'overview');
+const overview = computed(() => st.value === 'overview' || st.value === 'idea-workspaces');
+/** idea: true full screen; the menu bar is revealed over the window from the top edge */
+const full = computed(() => st.value === 'idea-fullscreen');
+const FS_MENUS: ShellMenu[] = [
+  { label: 'Window', items: [{ id: 'min', label: 'Minimise', icon: 'minimize', keys: 'Super+Down' }, { id: 'max', label: 'Maximise', icon: 'maximize', keys: 'Super+Up' },
+    { id: 'exit', label: 'Exit full screen', icon: 'fullscreen-exit', keys: 'F11' }, { id: 'close', label: 'Close', icon: 'close', keys: 'Ctrl+W', divider: true }] },
+  { label: 'File', items: [] }, { label: 'View', items: [] }, { label: 'History', items: [] },
+];
+const WORKSPACES: Workspace[] = [
+  { name: 'Desktop 1', wins: [[6, 6, 50, 62], [24, 16, 58, 70], [74, 30, 22, 60]] },
+  { name: 'Desktop 2', wins: [[8, 10, 84, 80]] },
+  { name: 'Video', full: 'Browser' },
+];
 const events = computed(() => st.value === 'events' || st.value === 'events-month');
 const status = computed(() => st.value === 'status');
 const RUNNING = OPEN_WINDOWS.map((o) => o.app);
@@ -66,7 +80,8 @@ function inArea(r: Rect, a: Rect): Rect { return { x: a.x + Math.min(r.x, a.w - 
 const widgets = computed(() => st.value === 'idea-widgets' || st.value === 'idea-widgets-edit');
 const wins = computed<W[]>(() => {
   const a = area.value;
-  if (widgets.value) return []; // the windows are minimised: the desktop shows
+  if (widgets.value) return [];
+  if (full.value) return [{ app: 'Browser', x: 0, y: 0, w: 1920, h: 1080, z: 1, tiled: true }]; // the windows are minimised: the desktop shows
   if (st.value === 'snapped') {
     const z = zoneRects('thirds', a);
     return ['Mail', 'Calendar', 'Messages'].map((app, i) => ({ app, ...z[i]!, z: 1, tiled: true }));
@@ -150,6 +165,7 @@ const hints = computed<[string, string][]>(() => {
     case 'windows': case 'windows-carousel': case 'windows-4': return [['Tab', 'Next window'], ['Shift+Tab', 'Previous'], ['Super+Wheel', 'Zoom: 1 · 2 · 3 · 4 per row'], ['Pinch', 'Zoom (touchpad)'], ['Enter', 'Switch'], ['Esc', 'Close viewer']];
     case 'search': return [['Super+Space', 'Close'], ['Enter', 'Open first'], ['Super', 'Overview'], ['Esc', 'Close']];
     case 'dock-edit': return [['Esc', 'Done'], ['Delete', 'Remove item']];
+    case 'idea-fullscreen': return [['F11', 'Exit full screen'], ['Esc', 'Exit full screen'], ['Super', 'Overview']];
     case 'idea-viewmenu': return [['Alt+V', 'View menu'], ['Up+Down', 'Choose'], ['Enter', 'Switch view']];
     default: return [];
   }
@@ -157,7 +173,7 @@ const hints = computed<[string, string][]>(() => {
 </script>
 <template>
   <XDesktop :label="info.title">
-    <XMenuBar :app="barApp" :label="barLabel" date="Sat 24 Oct" time="12:45" :active="events ? 'events' : status ? 'status' : null" @events="st = events ? 'desktop' : 'events'" @status="st = status ? 'desktop' : 'status'" />
+    <XMenuBar :class="{ 'x-v2-fsbar': full }" :menus="full ? FS_MENUS : undefined" :open-menu="full ? 'Window' : undefined" :app="full ? 'Browser' : barApp" :label="barLabel" date="Sat 24 Oct" time="12:45" :active="events ? 'events' : status ? 'status' : null" @events="st = events ? 'desktop' : 'events'" @status="st = status ? 'desktop' : 'status'" />
     <div class="x-desktop__area x-v2" :class="`x-v2--${st}`">
       <!-- idea: widgets on the wallpaper, under the windows -->
       <XWidgets v-if="widgets" :editing="st === 'idea-widgets-edit'" :left="area.x" />
@@ -243,7 +259,14 @@ const hints = computed<[string, string][]>(() => {
       </div>
 
       <!-- 5: the Overview (Super), the main menu / 5b: Search (Super+Space) -->
-      <Transition name="x-ov"><XOverview v-if="overview" v-model:query="q" :apps="RUNNING" search @open="open" /></Transition>
+      <Transition name="x-ov"><XOverview v-if="overview" v-model:query="q" :apps="st === 'idea-workspaces' ? ['Mail', 'Messages'] : RUNNING" search @open="open">
+        <template v-if="st === 'idea-workspaces'" #wins-top><XWorkspaces :items="WORKSPACES" :current="0" :drop="1" /></template>
+      </XOverview></Transition>
+      <template v-if="st === 'idea-workspaces'">
+        <div class="x-wsdrag" aria-hidden="true"><XWin app="Messages" :w="460" :h="640" focused id-prefix="v2-wsdrag" /></div>
+        <XCursor :x="736" :y="56" />
+        <div class="x-chip hd-on-overlay" style="left: 470px; bottom: 80px">Drop on a workspace to move the window · <XKey keys="Super+Ctrl+Left" /> <XKey keys="Super+Ctrl+Right" /> switch · <XKey keys="Super+Ctrl+Shift+Right" /> take the window · 4 fingers sideways</div>
+      </template>
       <XLauncher v-if="launcher" v-model:query="q" @open="open" />
 
       <!-- 6: events panel / 7: status menu -->
@@ -251,7 +274,7 @@ const hints = computed<[string, string][]>(() => {
       <XStatusPanel v-if="status" />
 
       <!-- dock -->
-      <XDock v-if="st !== 'decor'" :position="dockPos" :panel="panel" :clock="panel" :auto-hide="autoHide" :revealed="autoHide"
+      <XDock v-if="st !== 'decor' && !full" :position="dockPos" :panel="panel" :clock="panel" :auto-hide="autoHide" :revealed="autoHide"
         :editing="st === 'dock-edit'" :previews="st === 'dock-previews'" :peek-thumb="st === 'dock-previews' ? 'Mail' : undefined" :running="RUNNING"
         :active="winView || launcher || overview ? undefined : st === 'snapped' ? 'Calendar' : focused" :launcher-active="overview" @launcher="st = overview ? 'desktop' : 'overview'" @open="open" />
       <template v-if="st === 'dock-edit'">
@@ -261,6 +284,7 @@ const hints = computed<[string, string][]>(() => {
       <XCursor v-if="st === 'dock-autohide'" :x="6" :y="520" />
       <div v-if="st === 'dock-autohide'" class="x-chip hd-on-overlay" style="left: 110px; bottom: 24px">Pointer at the left edge, or <XKey keys="Super" />, slides the dock in · it hides again when you leave</div>
       <XCursor v-if="st === 'dock-previews'" :x="52" :y="440" />
+      <template v-if="full"><XCursor :x="560" :y="4" /><div class="x-chip hd-on-overlay" style="left: 50%; top: 330px; transform: translateX(-50%)">Full screen: the pointer at the top edge brings back the menu bar · it slides away when you leave</div></template>
 
       <XHints v-if="hints.length && !events && !overview" corner="br" :items="hints" :style="dockPos === 'bottom' ? 'bottom: 96px' : undefined" />
     </div>
@@ -268,6 +292,12 @@ const hints = computed<[string, string][]>(() => {
 </template>
 <style>
 .x-v2 { overflow: hidden; }
+/* idea: full screen; the window fills the monitor, the menu bar slides in over it */
+.x-v2-fsbar { position: absolute; left: 0; right: 0; top: 0; box-shadow: var(--hd-shadow-overlay); }
+.x-v2--idea-fullscreen .x-win { border-radius: 0; box-shadow: none; }
+.x-v2--idea-fullscreen .x-win__bar { display: none; }
+.x-wsdrag { position: absolute; z-index: 44; left: 700px; top: 50px; width: 460px; height: 640px; transform: scale(.2); transform-origin: 0 0; opacity: .9; pointer-events: none; }
+.x-wsdrag .x-win { box-shadow: var(--hd-shadow-overlay); }
 .x-chip { position: absolute; z-index: 46; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: var(--hd-radius-card); background: var(--hd-surface-overlay); color: var(--hd-c-fg); box-shadow: var(--hd-shadow-overlay); font: 400 var(--hd-font-size-small)/1 var(--hd-font-family-base); }
 .x-gest { position: absolute; z-index: 50; left: 50%; bottom: 120px; transform: translateX(-50%); display: flex; gap: 28px; padding: 20px 26px; border-radius: var(--hd-radius-card); background: var(--hd-surface-overlay); color: var(--hd-c-fg); box-shadow: var(--hd-shadow-overlay), 0 0 0 1px var(--hd-c-divider); }
 .x-gest__g { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 230px; text-align: center; font: 400 var(--hd-font-size-small)/1.3 var(--hd-font-family-base); color: var(--hd-c-fg-secondary); }
