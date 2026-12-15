@@ -68,7 +68,11 @@ export const icons: Record<string, string> = {
   play: 'M7 4l13 8-13 8z',
   pause: 'M6 4h4v16H6zM14 4h4v16h-4z',
   split: 'M4 5h16v14H4zM12 5v14',
-  maximize: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
+  /* a window's Maximise: the window as a square, as the title bar's button draws it */
+  maximize: 'M5 5h14v14H5z',
+  /* Full screen and leaving it: Material Symbols' fullscreen and fullscreen_exit (Apache-2.0, Google), as strokes */
+  fullscreen: 'M5 10V5h5M14 5h5v5M19 14v5h-5M10 19H5v-5',
+  'fullscreen-exit': 'M10 5v5H5M14 5v5h5M14 19v-5h5M10 19v-5H5',
   minimize: 'M5 18h14',
   window: 'M4 5h16v14H4zM4 9h16',
   grid: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z',
