@@ -147,7 +147,15 @@ const cards = computed(() => {
   const cs = windowCards(sizes, sw ? sw.level : ovLevel.value, sw ? sw.i : 0, cardBox.value);
   return Object.fromEntries(ids.map((id, i) => [id, cs[i]!]));
 });
-const drawn = computed(() => wm.wins.filter((w) => known(w) && (cardIds.value.length ? cardIds.value.includes(w.id) : !w.min) && !editWidgets.value));
+/** whether a window shows now. One that shows on another workspace stays there as it is, hidden: what is open in it is not lost by going away and back */
+const shows = (w: WmWin) => (cardIds.value.length ? cardIds.value.includes(w.id) : !w.min && (!spaced || wm.spaceOf(w) === wm.space.value));
+const been = new Set<string>();
+const drawn = computed(() => wm.wins.filter((w) => {
+  if (!known(w) || editWidgets.value) return false;
+  if (shows(w)) { been.add(w.id); return true; }
+  if (w.min) been.delete(w.id);
+  return spaced && been.has(w.id) && wm.spaceOf(w) !== wm.space.value;
+}));
 const LEVEL: Record<ZoomLevel, string> = { 1: 'One at a time', 2: '2 per row', 3: '3 per row', 4: '4 per row' };
 function onCardsWheel(e: WheelEvent) {
   const sw = wm.switcher.value; if (!sw) return;
@@ -444,7 +452,7 @@ const tone = (id: string): IconTone | undefined => byId.value[id]?.tone;
       </div>
 
       <!-- windows (in the switcher and the Overview: scaled into their cards) -->
-      <XWindow v-for="w in drawn" :key="w.id" :data-win="w.id" :title="app(w.id).title" :icon="app(w.id).icon" :color="app(w.id).color" :tone="tone(w.id)"
+      <XWindow v-for="w in drawn" v-show="!spaced || shows(w)" :key="w.id" :data-win="w.id" :title="app(w.id).title" :icon="app(w.id).icon" :color="app(w.id).color" :tone="tone(w.id)"
         v-bind="wm.rectOf(w)" :z="w.z + 1" :focused="wm.focused.value === w.id && !cardIds.length" :tiled="w.snap !== null" :maximised="w.snap === 'max'" :dragging="op?.kind === 'move' && wm.moving() === w.id"
         :busy="!!op" :card="cards[w.id] ?? null" :back="meta[w.id]?.back" :views="meta[w.id]?.views"
         @focus="wm.focus(w.id)" @close="close(w.id)" @minimise="minimise(w.id)" @maximise="wm.toggleMax(w.id)" @back="emit('back', w.id)" @update:view="(v) => emit('view', w.id, v)"

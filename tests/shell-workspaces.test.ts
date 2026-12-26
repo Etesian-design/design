@@ -123,6 +123,19 @@ describe('the desktop with workspaces', () => {
     expect(card('2').exists()).toBe(false); expect(card('1').classes()).toContain('is-current');
   });
 
+  it('a window on another workspace is not seen on this one, and what is open in it is still there', async () => {
+    let made = 0;
+    const Page = defineComponent({ setup() { made++; const n = ref(0); return () => h('button', { class: 'n', onClick: () => n.value++ }, String(n.value)); } });
+    start([ai], { window: () => h(Page) }); (w.vm as any).open('mail'); await nextTick();
+    const mail = () => w.find('[data-win="mail"]').element as HTMLElement;
+    await w.find('.n').trigger('click');
+    wm().goSpace(wm().addSpace()); await nextTick(); expect(mail().style.display).toBe('none');
+    await overview(); expect(mail().style.display).toBe('none'); await overview();
+    wm().moveToSpace('mail', 'ai'); await nextTick(); expect(mail().style.display).toBe('none');
+    wm().goSpace('ai'); await nextTick(); expect(mail().style.display).toBe('');
+    expect(w.find('.n').text()).toBe('1'); expect(made).toBe(1);
+  });
+
   it('a window dragged onto a card moves there, onto + to a new one, and beside the cards nowhere', async () => {
     start([ai]); (w.vm as any).open('mail'); await overview();
     const mail = () => w.find('.x-shell-card').element;
