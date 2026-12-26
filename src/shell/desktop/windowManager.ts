@@ -4,13 +4,16 @@
  * switcher (arrows or Tab, Enter, Escape; Ctrl + wheel zooms), and the keys inside the desktop's overlays (no Super or
  * Ctrl+Alt shortcuts: the operating system takes those). Shared by the website and cloud-companion; the windows'
  * contents are theirs. Optionally kept under `storageKey`, in `storage` (default: this device's localStorage).
+ * With `spaces`, the windows are on several workspaces and only those of the current one show; without it nothing changes.
  */
 import { computed, reactive, ref, watch, type Ref } from 'vue';
 import { GAP, LAYOUTS, zoneRects, type LayoutId, type Rect, type ZoomLevel } from './geometry';
 
 /** where a window is: floating at its own rectangle, maximised, or in a zone of a snap layout (the halves are layout "halves") */
 export type Snap = null | 'max' | { layout: LayoutId; zone: number };
-export interface WmWin { id: string; x: number; y: number; w: number; h: number; snap: Snap; z: number; min: boolean }
+export interface WmWin { id: string; x: number; y: number; w: number; h: number; snap: Snap; z: number; min: boolean; /** the workspace it is on; none: the first (only with `spaces`) */ ws?: string }
+/** a workspace: the user's own have no name (they are counted: Desktop 1, Desktop 2), the host's have theirs */
+export interface WmSpace { id: string; name: string; own: boolean }
 export const LAYOUT_IDS = Object.keys(LAYOUTS) as LayoutId[];
 export const HALF_LEFT: Snap = { layout: 'halves', zone: 0 };
 export const HALF_RIGHT: Snap = { layout: 'halves', zone: 1 };
@@ -27,6 +30,8 @@ export interface WmOptions {
   storageKey?: string;
   /** where they are kept (defaults to this device's localStorage); a host can keep them on its server */
   storage?: ShellStorage;
+  /** the windows are on several workspaces: the user's, and after them these of the host's, which nobody can remove */
+  spaces?: Ref<{ id: string; name: string }[]>;
 }
 
 /** a place to keep the desktop's state: read when the desktop starts, written on every change */
@@ -44,6 +49,42 @@ export function createWindowManager(opts: WmOptions) {
   /** the windows Show desktop minimised, so it brings back the same ones */
   let hidden: string[] = [];
 
+  /* ---------- workspaces ---------- */
+  const spacesKey = opts.spaces && opts.storageKey ? `${opts.storageKey}:spaces` : undefined;
+  const own = reactive<{ list: string[]; now: string }>({ list: ['1'], now: '1' });
+  if (spacesKey) try {
+    const s = JSON.parse(store.get(spacesKey) || '{}'), l = Array.isArray(s.list) ? [...new Set(s.list.filter((x: unknown) => typeof x === 'string' && /^\d{1,6}$/.test(x)))] as string[] : [];
+    if (l.length) Object.assign(own, { list: l, now: typeof s.now === 'string' ? s.now : l[0] });
+  } catch { /* one workspace */ }
+  if (spacesKey) watch(own, () => store.set(spacesKey, JSON.stringify(own)), { deep: true });
+  const spaces = computed<WmSpace[]>(() => (opts.spaces ? [...own.list.map((id, i) => ({ id, name: `Desktop ${i + 1}`, own: true })), ...opts.spaces.value.map((s) => ({ ...s, own: false }))] : []));
+  /** a workspace that is not there (yet: the host's come when it knows of them) counts as the first */
+  const real = (id?: string) => (id !== undefined && spaces.value.some((s) => s.id === id) ? id : own.list[0]!);
+  const space = computed(() => real(own.now));
+  const spaceOf = (w: WmWin) => real(w.ws);
+  const here = (w: WmWin) => !opts.spaces || spaceOf(w) === space.value;
+  /** when the host takes a workspace of its own away, its windows stay, on the first one, also if it comes back */
+  if (opts.spaces) watch(() => opts.spaces!.value.map((s) => s.id), (is, was) => {
+    const gone = was.filter((id) => !is.includes(id)); if (!gone.length) return;
+    wins.forEach((w) => { if (w.ws && gone.includes(w.ws)) w.ws = own.list[0]!; });
+    if (gone.includes(own.now)) goSpace(own.list[0]!); else if (!focusedWin.value) focusTopmost();
+  }, { flush: 'sync' });
+  function goSpace(id: string) { if (!opts.spaces || (id = real(id)) === own.now) return; own.now = id; hidden = []; focusTopmost(); }
+  function addSpace(): string { const id = String(Math.max(...own.list.map(Number)) + 1); own.list.push(id); return id; }
+  /** its windows go to the one before it (from the first: to the next); the last of the user's own stays */
+  function removeSpace(id: string) {
+    const i = own.list.indexOf(id); if (i < 0 || own.list.length < 2) return;
+    const to = own.list[i ? i - 1 : 1]!, now = space.value === id;
+    wins.forEach((w) => { if (spaceOf(w) === id) w.ws = to; });
+    own.list.splice(i, 1);
+    if (now) { own.now = to; hidden = []; }
+    if (!focusedWin.value) focusTopmost();
+  }
+  /** puts a window on another workspace; it is brought up there, not here */
+  function moveToSpace(id: string, to: string) { const w = get(id); if (!w || !opts.spaces || spaceOf(w) === real(to)) return; w.ws = real(to); w.min = false; w.z = ++zTop; if (focused.value === id && !here(w)) focusTopmost(); else if (here(w)) focus(id); }
+  /** the workspace beside the current one; undefined at the ends */
+  const spaceBeside = (d: 1 | -1) => spaces.value[spaces.value.findIndex((s) => s.id === space.value) + d]?.id;
+
   function load(): WmWin[] {
     if (!opts.storageKey) return [];
     try {
@@ -54,10 +95,10 @@ export function createWindowManager(opts: WmOptions) {
   if (opts.storageKey) watch(wins, () => store.set(opts.storageKey!, JSON.stringify(wins)), { deep: true });
 
   const get = (id: string) => wins.find((w) => w.id === id);
-  const shown = computed(() => wins.filter((w) => !w.min));
-  const focusedWin = computed(() => { const w = focused.value ? get(focused.value) : undefined; return w && !w.min ? w : undefined; });
-  /** most recently used first */
-  const recent = computed(() => [...wins].sort((a, b) => b.z - a.z));
+  const shown = computed(() => wins.filter((w) => !w.min && here(w)));
+  const focusedWin = computed(() => { const w = focused.value ? get(focused.value) : undefined; return w && !w.min && here(w) ? w : undefined; });
+  /** most recently used first (of the current workspace) */
+  const recent = computed(() => wins.filter(here).sort((a, b) => b.z - a.z));
 
   /** where a window is drawn: its zone, the whole area, or its floating rectangle kept reachable */
   function rectOf(w: WmWin): Rect {
@@ -70,14 +111,14 @@ export function createWindowManager(opts: WmOptions) {
 
   /** keeps the stacking numbers small (under the dock and the overlays) while keeping the order */
   function renumber() { [...wins].sort((a, b) => a.z - b.z).forEach((w, i) => (w.z = i + 1)); zTop = wins.length; }
-  function focus(id: string) { const w = get(id); if (!w) return; w.min = false; if (focused.value !== id || w.z !== zTop) { w.z = ++zTop; if (zTop > 1000) renumber(); } focused.value = id; }
+  function focus(id: string) { const w = get(id); if (!w) return; if (!here(w)) goSpace(spaceOf(w)); w.min = false; if (focused.value !== id || w.z !== zTop) { w.z = ++zTop; if (zTop > 1000) renumber(); } focused.value = id; }
   function focusTopmost() { focused.value = [...shown.value].sort((a, b) => b.z - a.z)[0]?.id ?? null; }
   /** opens a window, or brings an open one forward */
   function open(id: string, rect?: Partial<Rect>) {
     if (!get(id)) {
       const a = opts.area.value, n = shown.value.length;
       const def = { x: a.x + 32 + (n % 6) * 36, y: a.y + 16 + (n % 6) * 32, w: Math.min(1040, a.w - KEEP), h: Math.min(720, a.h - 64) };
-      wins.push({ id, ...def, ...opts.place?.(id, n, a), ...rect, snap: null, z: 0, min: false });
+      wins.push({ id, ...def, ...opts.place?.(id, n, a), ...rect, snap: null, z: 0, min: false, ...(opts.spaces ? { ws: space.value } : {}) });
     }
     focus(id);
   }
@@ -86,11 +127,11 @@ export function createWindowManager(opts: WmOptions) {
   function toggleMax(id: string) { const w = get(id); if (!w) return; w.snap = w.snap === 'max' ? null : 'max'; focus(id); }
   function snap(id: string, s: Snap) { const w = get(id); if (!w) return; w.snap = s; focus(id); }
   /** the dock and the Overview: bring a window forward, or minimise it when it is already in front */
-  function activate(id: string) { const w = get(id); if (w && !w.min && focused.value === id) minimise(id); else open(id); }
+  function activate(id: string) { const w = get(id); if (w && !w.min && here(w) && focused.value === id) minimise(id); else open(id); }
   /** Show the desktop: minimise every window; again brings the same ones back */
   function showDesktop() {
     if (shown.value.length) { hidden = shown.value.map((w) => w.id); shown.value.forEach((w) => (w.min = true)); focused.value = null; }
-    else { hidden.forEach((id) => { const w = get(id); if (w) w.min = false; }); hidden = []; focusTopmost(); }
+    else { hidden.forEach((id) => { const w = get(id); if (w && here(w)) w.min = false; }); hidden = []; focusTopmost(); }
   }
   /** Left / Right to that half, Up maximises, Down floats a snapped window again or minimises a floating one */
   function arrow(key: 'ArrowLeft' | 'ArrowRight' | 'ArrowUp' | 'ArrowDown') {
@@ -161,6 +202,7 @@ export function createWindowManager(opts: WmOptions) {
   return {
     wins, focused, focusedWin, shown, recent, rectOf, focus, focusTopmost, open, close, minimise, toggleMax, snap, activate, showDesktop, arrow,
     moveStart, moveTo, moveEnd, moving, resizeStart, resizeTo, resizeEnd, switcher, switchStep, switchMove, switchLevel, switchEnd, get,
+    spaces, space, spaceOf, goSpace, addSpace, removeSpace, moveToSpace, spaceBeside,
   };
 }
 export type WindowManager = ReturnType<typeof createWindowManager>;

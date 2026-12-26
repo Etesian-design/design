@@ -95,6 +95,20 @@ The two core gestures (sideways and pinch) appear in the key hints alongside the
   - An app with a **smart feature** asks: open it there, or add the feature. The one of Messages is its agents. An app without one just opens there.
   - Selected, it shows its windows, everything else in it with a ✕ each, and a text field that writes to its agents. A line says what they can read and where they run.
   - The newest answer stands above the text field; the conversation is in Messages. What an agent prepared is a button, and the user does the last step.
+- **In a browser** (`XShell` with `spaces`) the same, except:
+  - The operating system takes the Super keys first, so there are none. In the row, Left and Right go from card to card, Enter opens one and Delete removes one. **View** has the previous and the next workspace, **Window** and the right-click menus move a window or add a thing without dragging.
+  - The × on a card removes an ordinary workspace; its windows go to the one beside it. The last one stays, and an AI workspace is switched off in the app's settings instead.
+  - With a finger, hold a thing until it comes along, then drag it. Text dragged in from another program can be dropped on the AI workspace.
+  - A window is on one workspace. Opening its app again goes there.
+
+### For an app that uses XShell
+
+- `spaces` turns workspaces on. Left out, there is one desktop and nothing of this shows. `[]` gives the user's own workspaces alone.
+- Each entry is a workspace of the app's own, after the user's: `id` (not a number), `name`, `people` for its card, `empty` for the words on an empty card, `hint` for the line while something is dragged, and `refuses(thing)`, which returns why a thing can't go there, in one line.
+- `v-bind="shell.source(thing)"` (from the injected `SHELL`) makes an entry of the app's Events pane something that can be picked and dragged.
+- The event `drop` brings what was dropped on one of the app's workspaces: things, apps, and text from outside. Windows are moved by the desktop itself.
+- The slot `space` is the page under the workspace's windows; `XAiPage` is the one of the AI workspace, and the app brings all its words. The slot `over` is for a question after a drop (`XAiQuestion`).
+- The workspaces are kept beside the windows, under the storage key with `:spaces` after it.
 
 ## Apps on KDE
 

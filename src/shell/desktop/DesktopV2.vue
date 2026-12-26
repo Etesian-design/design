@@ -28,11 +28,9 @@ import XStatusPanel from './XStatusPanel.vue';
 import XWidgets from './XWidgets.vue';
 import XWorkspaces, { type Workspace } from './XWorkspaces.vue';
 import XAiWorkspace, { type AiThing } from './XAiWorkspace.vue';
-import HdAvatar from '../../components/HdAvatar.vue';
+import XAiQuestion from './XAiQuestion.vue';
+import XDragStack from './XDragStack.vue';
 import HdButton from '../../components/HdButton.vue';
-import HdCheckBox from '../../components/HdCheckBox.vue';
-import HdCountBubble from '../../components/HdCountBubble.vue';
-import HdSquircle from '../../components/HdSquircle.vue';
 import { app as appOf } from '../parts/data';
 import type { ShellMenu } from './shell';
 import { useDesktopKeys } from './useDesktopKeys';
@@ -287,18 +285,14 @@ const hints = computed<[string, string][]>(() => {
             prepared="Add lunch to Calendar" /></template>
       </XOverview></Transition>
       <template v-if="st === 'idea-ai-ask'">
-        <div class="x-aiq" role="dialog" aria-label="Add Messages" style="left: 900px; top: 176px">
-          <h3>Add Messages</h3><p>Which agents should work here?</p>
-          <div v-for="(a, i) in [...AGENTS, 'Cook']" :key="a" class="x-aiq__a"><HdAvatar :name="a" :size="32" /><span class="x-aiq__t">{{ a }}<small>{{ ['On this device', 'api.example.com', 'On your own server'][i] }}</small></span><HdCheckBox :model-value="i < 2" :aria-label="a" /></div>
-          <div class="x-aiq__b"><HdButton variant="accent" block>Add 2 agents</HdButton><HdButton variant="dark" block>Open Messages here</HdButton></div>
-        </div>
+        <XAiQuestion title="Add Messages" text="Which agents should work here?" :x="900" :y="176" :picked="AGENTS"
+          :choices="[...AGENTS, 'Cook'].map((a, i) => ({ id: a, title: a, note: ['On this device', 'api.example.com', 'On your own server'][i], person: true }))">
+          <HdButton variant="accent" block>Add 2 agents</HdButton><HdButton variant="dark" block>Open Messages here</HdButton>
+        </XAiQuestion>
         <XCursor :x="960" :y="110" />
       </template>
       <template v-if="st === 'idea-ai-drag'">
-        <div class="x-aidrag" style="left: 880px; top: 92px" aria-hidden="true">
-          <div v-for="[n, a] in [['Browser', 'Browser'], ['Design review', 'Calendar'], ['Anna Virtanen', 'Messages']]" :key="n" class="x-aidrag__c"><HdSquircle :size="26" :color="appOf(a!).color" lighting="lit"><HdIcon :name="appOf(a!).icon" :size="14" lit /></HdSquircle>{{ n }}</div>
-          <HdCountBubble class="x-aidrag__n" :value="3" />
-        </div>
+        <XDragStack :x="880" :y="92" :things="[['Browser', 'Browser'], ['Design review', 'Calendar'], ['Anna Virtanen', 'Messages']].map(([title, a]) => ({ title: title!, icon: appOf(a!).icon, color: appOf(a!).color }))" />
         <XCursor :x="896" :y="86" />
         <div class="x-chip hd-on-overlay" style="left: 470px; bottom: 80px"><XKey keys="Ctrl" /> + click picks several · drop them on the AI workspace to add them all</div>
       </template>
