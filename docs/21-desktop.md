@@ -90,6 +90,11 @@ The two core gestures (sideways and pinch) appear in the key hints alongside the
 - **Workspaces**: each monitor can have several desktops. A full-screen app becomes a workspace of its own.
   - In the Overview a row of workspace cards runs along the top of the windows pane: the current one is lit, a full-screen app shows as its icon and name, and **+** adds an empty one. Drag a window onto a card to move it there.
   - **Super+Ctrl+Left/Right** switches workspace; **Super+Ctrl+Shift+Left/Right** takes the focused window along. On the touchpad, **four fingers sideways** switches.
+- **AI workspace**: one special workspace, there only when it is switched on and there is at least one agent.
+  - Drag things onto its card from the Overview's panes: events, windows, apps. Ctrl+click picks several. What is dropped is added; nothing is replaced.
+  - An app with a **smart feature** asks: open it there, or add the feature. The one of Messages is its agents. An app without one just opens there.
+  - Selected, it shows its windows, everything else in it with a ✕ each, and a text field that writes to its agents. A line says what they can read and where they run.
+  - The newest answer stands above the text field; the conversation is in Messages. What an agent prepared is a button, and the user does the last step.
 
 ## Rejected, and why
 

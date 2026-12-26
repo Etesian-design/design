@@ -27,6 +27,13 @@ import XEventsPanel from './XEventsPanel.vue';
 import XStatusPanel from './XStatusPanel.vue';
 import XWidgets from './XWidgets.vue';
 import XWorkspaces, { type Workspace } from './XWorkspaces.vue';
+import XAiWorkspace, { type AiThing } from './XAiWorkspace.vue';
+import HdAvatar from '../../components/HdAvatar.vue';
+import HdButton from '../../components/HdButton.vue';
+import HdCheckBox from '../../components/HdCheckBox.vue';
+import HdCountBubble from '../../components/HdCountBubble.vue';
+import HdSquircle from '../../components/HdSquircle.vue';
+import { app as appOf } from '../parts/data';
 import type { ShellMenu } from './shell';
 import { useDesktopKeys } from './useDesktopKeys';
 import { workArea, zoneRects, dockThickness, GAP, OPEN_WINDOWS, type DockPos, type LayoutId, type Rect, type ZoomLevel } from './geometry';
@@ -53,7 +60,18 @@ const autoHide = computed(() => st.value === 'dock-autohide');
 const area = computed(() => workArea(dockPos.value, 44, autoHide.value));
 const winView = computed(() => st.value in LEVEL);
 const launcher = computed(() => st.value === 'search');
-const overview = computed(() => st.value === 'overview' || st.value === 'idea-workspaces');
+/** idea: the one AI workspace, filled by dragging from the panes */
+const ai = computed(() => st.value.startsWith('idea-ai-'));
+const aiOpen = computed(() => st.value === 'idea-ai-workspace' || st.value === 'idea-ai-answer');
+const AGENTS = ['News editor', 'Travel helper'];
+const AI_THINGS: AiThing[] = [
+  { app: 'Calendar', title: 'Calendar', note: 'Reads events, prepares new ones' },
+  { app: 'Calendar', title: 'Design review', note: 'Event, today 14:00' },
+  { app: 'Messages', title: 'Anna Virtanen', note: 'Event, 5 min ago' },
+];
+const AI_WS = computed<Workspace[]>(() => [WORKSPACES[0]!, WORKSPACES[1]!,
+  st.value === 'idea-ai-ask' ? { name: 'AI workspace', agents: [] } : { name: 'AI workspace', agents: AGENTS, wins: [[6, 8, 46, 56], [48, 8, 46, 56]] }]);
+const overview = computed(() => st.value === 'overview' || st.value === 'idea-workspaces' || ai.value);
 /** idea: true full screen; the menu bar is revealed over the window from the top edge */
 const full = computed(() => st.value === 'idea-fullscreen');
 const FS_MENUS: ShellMenu[] = [
@@ -259,9 +277,31 @@ const hints = computed<[string, string][]>(() => {
       </div>
 
       <!-- 5: the Overview (Super), the main menu / 5b: Search (Super+Space) -->
-      <Transition name="x-ov"><XOverview v-if="overview" v-model:query="q" :apps="st === 'idea-workspaces' ? ['Mail', 'Messages'] : RUNNING" search @open="open">
+      <Transition name="x-ov"><XOverview v-if="overview" v-model:query="q" :apps="aiOpen ? ['Mail', 'Browser'] : st === 'idea-workspaces' ? ['Mail', 'Messages'] : RUNNING" search @open="open">
         <template v-if="st === 'idea-workspaces'" #wins-top><XWorkspaces :items="WORKSPACES" :current="0" :drop="1" /></template>
+        <template v-else-if="ai" #wins-top><XWorkspaces :items="AI_WS" :current="aiOpen ? 2 : 0" :drop="aiOpen ? null : 2" />
+          <XAiWorkspace v-if="aiOpen" :agents="AGENTS" :things="AI_THINGS" where="News editor runs on this device, Travel helper at api.example.com."
+            :prompt="st === 'idea-ai-workspace' ? 'Can I meet Anna for lunch and be back for the review?' : ''"
+            :asked="st === 'idea-ai-answer' ? 'Can I meet Anna for lunch and be back for the review?' : ''"
+            :answer="st === 'idea-ai-answer' ? 'Yes. You are free from 10:30 to 14:00, and Anna can be there by 12:30. Lunch until 13:30 leaves half an hour before the design review.' : ''"
+            prepared="Add lunch to Calendar" /></template>
       </XOverview></Transition>
+      <template v-if="st === 'idea-ai-ask'">
+        <div class="x-aiq" role="dialog" aria-label="Add Messages" style="left: 900px; top: 176px">
+          <h3>Add Messages</h3><p>Which agents should work here?</p>
+          <div v-for="(a, i) in [...AGENTS, 'Cook']" :key="a" class="x-aiq__a"><HdAvatar :name="a" :size="32" /><span class="x-aiq__t">{{ a }}<small>{{ ['On this device', 'api.example.com', 'On your own server'][i] }}</small></span><HdCheckBox :model-value="i < 2" :aria-label="a" /></div>
+          <div class="x-aiq__b"><HdButton variant="accent" block>Add 2 agents</HdButton><HdButton variant="dark" block>Open Messages here</HdButton></div>
+        </div>
+        <XCursor :x="960" :y="110" />
+      </template>
+      <template v-if="st === 'idea-ai-drag'">
+        <div class="x-aidrag" style="left: 880px; top: 92px" aria-hidden="true">
+          <div v-for="[n, a] in [['Browser', 'Browser'], ['Design review', 'Calendar'], ['Anna Virtanen', 'Messages']]" :key="n" class="x-aidrag__c"><HdSquircle :size="26" :color="appOf(a!).color" lighting="lit"><HdIcon :name="appOf(a!).icon" :size="14" lit /></HdSquircle>{{ n }}</div>
+          <HdCountBubble class="x-aidrag__n" :value="3" />
+        </div>
+        <XCursor :x="896" :y="86" />
+        <div class="x-chip hd-on-overlay" style="left: 470px; bottom: 80px"><XKey keys="Ctrl" /> + click picks several · drop them on the AI workspace to add them all</div>
+      </template>
       <template v-if="st === 'idea-workspaces'">
         <div class="x-wsdrag" aria-hidden="true"><XWin app="Messages" :w="460" :h="640" focused id-prefix="v2-wsdrag" /></div>
         <XCursor :x="736" :y="56" />

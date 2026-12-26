@@ -1,6 +1,7 @@
 /** The desktop tour: every state with its idea and trade-off (shown in the story header). */
 export const CORE = ['desktop', 'drag', 'snapped', 'switch', 'windows', 'windows-carousel', 'windows-4', 'overview', 'search', 'events', 'events-month', 'status',
-  'gestures', 'dock-edit', 'dock-panel', 'dock-previews', 'dock-bottom', 'dock-autohide', 'decor', 'idea-viewmenu', 'idea-widgets', 'idea-widgets-edit', 'idea-fullscreen', 'idea-workspaces'] as const;
+  'gestures', 'dock-edit', 'dock-panel', 'dock-previews', 'dock-bottom', 'dock-autohide', 'decor', 'idea-viewmenu', 'idea-widgets', 'idea-widgets-edit', 'idea-fullscreen', 'idea-workspaces',
+  'idea-ai-ask', 'idea-ai-drag', 'idea-ai-workspace', 'idea-ai-answer'] as const;
 export type V2State = (typeof CORE)[number];
 export interface StateInfo { tab: string; title: string; idea: string; gain: string; cost: string }
 export const STATES: Record<V2State, StateInfo> = {
@@ -90,4 +91,16 @@ export const STATES: Record<V2State, StateInfo> = {
     idea: 'Several desktops per monitor, KDE style. The Overview shows them as a row of small cards along the top of the windows pane: the current one lit, a full-screen app as a workspace of its own, + adds an empty one. Drag a window onto a card to move it there (here Messages goes to Desktop 2). Super+Ctrl+Left/Right switches workspace, Super+Ctrl+Shift+Left/Right takes the focused window along; four fingers sideways switches on the touchpad.',
     gain: 'separate desktops for work, chat and play without a new place to learn: they live where the windows already are.',
     cost: 'windows on other workspaces are out of sight, and one more key family (Super+Ctrl) to remember.' },
+  'idea-ai-ask': { tab: 'AI workspace: an app', title: 'AI workspace · dropping an app asks what to add',
+    idea: 'One special workspace, there only when AI workspace is on in the settings and there is an agent. Drag things onto it from the panes. An app with a smart feature asks: open it there, or add the feature. The one of Messages is its agents: tick as many as you like. An app without one just opens there.',
+    gain: 'agents come in the way windows do, by dragging, and an app decides itself what it offers.', cost: 'one more question for apps with a smart feature.' },
+  'idea-ai-drag': { tab: 'AI workspace: several', title: 'AI workspace · several things at once',
+    idea: 'Ctrl+click picks several events and windows in the panes; dragging one takes them all along. Whatever is dropped is added to what is there already, nothing is replaced.',
+    gain: 'a whole job goes in with one drag.', cost: 'picking with Ctrl is new in the Overview.' },
+  'idea-ai-workspace': { tab: 'AI workspace: open', title: 'AI workspace · what is in it, and a text field',
+    idea: 'With the AI workspace selected, the middle pane shows its windows, everything else that was added, and a text field that writes to its agents. ✕ takes a thing out and ends the reading at once. The line below says what the agents can read and where they run.',
+    gain: 'what an agent can reach is always in sight, in one place.', cost: 'fewer windows fit above it.' },
+  'idea-ai-answer': { tab: 'AI workspace: answer', title: 'AI workspace · the answer, and the last step is yours',
+    idea: 'The newest answer stands above the text field; the whole conversation is in Messages, like any other. What an agent prepared is a button: here it opens the new event in Calendar, filled in, and you save it.',
+    gain: 'ask and go on without opening a window; nothing is done without you.', cost: 'only the newest answer is seen here.' },
 };
