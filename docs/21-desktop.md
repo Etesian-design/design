@@ -96,6 +96,13 @@ The two core gestures (sideways and pinch) appear in the key hints alongside the
   - Selected, it shows its windows, everything else in it with a ✕ each, and a text field that writes to its agents. A line says what they can read and where they run.
   - The newest answer stands above the text field; the conversation is in Messages. What an agent prepared is a button, and the user does the last step.
 
+## Apps on KDE
+
+- **Messages and Glance are windows of their own**, with the same rules as every other: the app's toolbar is the title bar, and there is no second bar inside. Drawn in Storybook, *Ideas / KDE apps*.
+- **They start with a Cloud Companion.** The first app asks for its address and a pairing code; the other apps of that user then use the same connection. It belongs to one KDE user: other accounts on the computer neither see it nor use it.
+- **Messages** has people and agents in one list, the conversation beside it, and says in the text field's row what a message goes out as. Below 700 px it is one pane, and its actions move to the bottom, as on the phone.
+- **Glance** has the cards, then the news by category, with the search in the title bar and its results under it. A story opens beside its list; the panes after it wait behind a tab at the edge.
+
 ## Rejected, and why
 
 | Idea | Why it was rejected |
