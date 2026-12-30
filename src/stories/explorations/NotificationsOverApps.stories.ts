@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { ref } from 'vue';
+import HdButton from '../../components/HdButton.vue';
 import NotifOver from './phone2/NotifOver.vue';
 import NotifOverSettings from './phone2/NotifOverSettings.vue';
 
@@ -33,10 +34,10 @@ export const SideBySide: StoryObj = {
   name: 'All four side by side',
   parameters: { layout: 'fullscreen' },
   render: () => ({
-    components: { NotifOver },
+    components: { HdButton, NotifOver },
     setup: () => ({ kind: ref<'message' | 'system'>('message'), LOOKS: [['n9', 'Discreet (N9)'], ['belle', 'Strip (Belle)'], ['card', 'Card'], ['colour', 'Colour']] }),
     template: `<div style="display:flex;flex-direction:column;gap:12px;padding:16px;background:#1a1a1a;min-height:100vh;color:#fff;font-family:var(--hd-font-family-base)">
-      <div style="display:flex;gap:8px"><button v-for="k in ['message','system']" :key="k" type="button" class="hd-button hd-sqf" @click="kind = k">{{ k === 'message' ? 'Message' : 'System notice' }}</button></div>
+      <div style="display:flex;gap:8px"><HdButton v-for="k in ['message','system']" :key="k" @click="kind = k">{{ k === 'message' ? 'Message' : 'System notice' }}</HdButton></div>
       <div style="display:flex;gap:16px;flex-wrap:wrap"><figure v-for="l in LOOKS" :key="l[0]" style="margin:0"><NotifOver :look="l[0]" :kind="kind" /><figcaption style="padding-top:6px">{{ l[1] }}</figcaption></figure></div></div>`,
   }),
 };

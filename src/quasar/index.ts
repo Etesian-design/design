@@ -75,7 +75,7 @@ export const etesianDefaultProps: Record<string, AnyObj> = {
   QTime: { flat: true },
   QStepper: { flat: true },
   QUploader: { flat: true },
-  QPagination: { unelevated: true, ripple: false },
+  QPagination: { flat: true, activeDesign: 'unelevated', ripple: false },   // only the current page is a filled squircle
   QHeader: {},
   QToolbar: {},
 };

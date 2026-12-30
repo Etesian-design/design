@@ -45,6 +45,16 @@ function audit() {
   const painted = (cs) => (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') || cs.backgroundImage !== 'none'
     || (parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none' && !/rgba\(.*, 0\)$|transparent/.test(cs.borderTopColor))
     || cs.boxShadow !== 'none';
+  // Corners cut off: the four-corner mask (.hd-sqf and the Quasar theme's copies) draws corners for one height (--h);
+  // on a shorter or narrower box they are clipped (2026-12-30: Quasar selects with a label). Any element, any size.
+  for (const el of document.querySelectorAll('body *')) for (const pe of [null, '::before', '::after']) {
+    const cs = getComputedStyle(el, pe); if (pe && (cs.content === 'none' || cs.content === 'normal')) continue;
+    if ((cs.maskImage.match(/url\(/g) ?? []).length < 4) continue;
+    const corner = parseFloat(cs.maskSize), h = pe ? parseFloat(cs.height) : el.offsetHeight, w = pe ? parseFloat(cs.width) : el.offsetWidth;
+    if (!/^[\d.]+px/.test(cs.maskSize) || !(h > 0) || !(w > 0)) continue;
+    if (corner > h + 0.6 || corner > w + 0.6) out.push({ name: `${el.tagName.toLowerCase()}.${String(el.className).trim().split(/\s+/).slice(0, 3).join('.')}${pe ?? ''}`,
+      why: `corners cut off (${Math.round(corner)}px)`, kind: '', w: Math.round(w), h: Math.round(h) });
+  }
   for (const el of document.querySelectorAll('body *')) {
     const r = el.getBoundingClientRect(); if (r.width < 6 || r.height < 6 || r.height > 64) continue;
     const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) continue;
@@ -85,12 +95,15 @@ async function hovers(p) {
 
 const index = await (await fetch(`${BASE}/index.json`)).json();
 const stories = Object.values(index.entries).filter((e) => e.type === 'story' && (!process.env.ONLY || new RegExp(process.env.ONLY).test(e.id)));   // ONLY=<regex of story ids>
+// SHARD=1/6: every sixth story, for running the parts side by side.
+const [part, parts] = (process.env.SHARD ?? '1/1').split('/').map(Number);
+const mine = stories.filter((_, i) => i % parts === part - 1);
 const browser = await firefox.launch();
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
 const p = await ctx.newPage();
 await p.addInitScript(([a, c, f]) => { window.__ALLOWED = a; window.__CARD = c; window.__one = new Function('return ' + f)(); }, [ALLOWED, CARD_RADIUS, one.toString()]);
 const found = new Map();
-for (const s of stories) {
+for (const s of mine) {
   await p.goto(`${BASE}/iframe.html?id=${s.id}&viewMode=story`);
   await p.waitForSelector('#storybook-root > *', { timeout: 10000 }).catch(() => {});
   await p.waitForTimeout(400);
@@ -103,5 +116,5 @@ for (const s of stories) {
 await browser.close();
 for (const f of [...found.values()].sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name)))
   console.log(`${(f.kind || '-').padEnd(6)} ${f.why.padEnd(34)} ${f.w}x${f.h}  ${f.name}  (${f.where.length} stories, e.g. ${f.where[0]})`);
-console.log(`${stories.length} stories, ${found.size} finding(s)`);
+console.log(`${mine.length} stories, ${found.size} finding(s)`);
 process.exit(found.size ? 1 : 0);

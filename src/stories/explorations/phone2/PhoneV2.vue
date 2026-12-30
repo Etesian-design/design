@@ -353,7 +353,7 @@ const apps: [string, string, string][] = [['Phone', 'phone', '#62B700'], ['Messa
 /* Events = the real pane on the Pro1-X (screenshots/review/phone-events.png, 1080 px -> 360): small day/date, small centred weather, small grey section labels */
 .p2-ev .hd-events-header { padding: 16px 12px 8px; } .p2-ev .hd-events-header__day { font-size: 26px; } .p2-ev .hd-events-header__date { font: 400 15px/1.2 var(--hd-font-family-base); color: var(--hd-c-fg-secondary); }
 .p2-ev .hd-events-header__wx { min-width: 118px; } .p2-ev .hd-events-header__city { font-size: 14px; } .p2-ev .hd-events-header__temp { font-size: 24px; }
-.p2-ev .hd-section-header { padding: 14px 12px 6px; font: 700 14px/1 var(--hd-font-family-base); color: var(--hd-c-fg-secondary); } .p2-ev .hd-section-header .hd-button { height: 26px; min-height: 26px; padding: 0 14px; font: 400 13px/1 var(--hd-font-family-base); }
+.p2-ev .hd-section-header { padding: 14px 12px 6px; font: 700 14px/1 var(--hd-font-family-base); color: var(--hd-c-fg-secondary); } .p2-ev .hd-section-header .hd-button { --hd-btn-h: 26px; height: 26px; padding: 0 14px; font: 400 13px/1 var(--hd-font-family-base); }
 .p2-ev .hd-event { padding: 8px 12px; gap: 12px; } .p2-ev .hd-event__title { font-size: 14px; } .p2-ev .hd-event__body { font-size: 13px; } .p2-ev .hd-event__time { font-size: 11px; }
 .p2-ev__h { margin: 0; padding: 14px 16px 6px; font: 300 26px/1 var(--hd-font-family-light); }
 .p2-plain { margin: 0 16px; padding: 14px 0 10px; border-bottom: 1px solid rgba(255,255,255,.3); font: 300 26px/1 var(--hd-font-family-light); }

@@ -100,7 +100,7 @@ function go(href: string) { if (typeof window !== 'undefined') window.location.a
   .hd-site-header .hd-site-header__nav > .hd-site-header__link[aria-current='page'], .hd-site-header .hd-site-header__nav > .hd-site-header__more.is-current { color: var(--hd-surface-chrome-fg); background: color-mix(in srgb, var(--hd-surface-chrome-fg) 18%, transparent); }
   .hd-site-header__icon { display: block; }
   .hd-site-header__bar { gap: 12px; }
-  .hd-site-header__actions .hd-button { min-height: 36px; padding: 0 14px; font-size: var(--hd-font-size-small); }
+  .hd-site-header__actions .hd-button { --hd-btn-h: 36px; padding: 0 14px; font-size: var(--hd-font-size-small); }
 }
 /* the app bar: full width, tighter (XClassic) */
 .hd-site-header--app .hd-site-header__bar { max-width: none; gap: 6px; padding: 0 12px; }

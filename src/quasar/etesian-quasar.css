@@ -207,6 +207,9 @@ body.hd-quasar.body--dark, .hd-quasar .q-dark, .hd-quasar.q-dark { color: var(--
    the stand-alone button's own edge (the element) and face (::before) give way to the group's. */
 .hd-quasar .q-btn-group > .q-btn-item:not([class*="bg-"]):not([aria-pressed="true"]) { background: var(--hd-lit-fill) !important; }
 .hd-quasar .q-btn-group > .q-btn-item::before { content: none !important; }
+/* An outline button in a group (a split dropdown): the group draws the rim, so the button is a plain face. Without this it
+   was a solid block in its text's colour, the text unreadable. */
+.hd-quasar .q-btn-group > .q-btn-item.q-btn--outline:not(.q-btn--round):not(.q-btn--fab):not(.q-btn--fab-mini):not(.hd-sq) { background: var(--hd-c-bg) !important; -webkit-mask: none; mask: none; }
 /* QBtnToggle = N9 TabButton row */
 .hd-quasar .q-btn-toggle .q-btn-item { font-size: var(--hd-font-size-small); font-weight: var(--hd-font-weight-bold); min-height: 33px; padding: 0 var(--hd-space-xlarge); }
 /* An icon in a segment: 20px (the N9 camera's photo/video switch: a 30 x 22 n9px glyph in a 51 x 48 n9px segment) */
@@ -215,6 +218,7 @@ body.hd-quasar.body--dark, .hd-quasar .q-dark, .hd-quasar.q-dark { color: var(--
 .hd-quasar .q-btn-toggle .q-btn-item[aria-pressed="true"] { background: var(--hd-accent-fill) !important; color: #fff !important; box-shadow: none !important; }
 .hd-quasar .q-btn-dropdown__arrow { margin-left: var(--hd-space-medium); }
 .hd-quasar .q-btn-dropdown--split .q-btn-dropdown__arrow-container { border-left: 1px solid var(--hd-c-button-border) !important; padding: 0 var(--hd-space-double); }
+.hd-quasar .q-btn-dropdown--split .q-btn--outline.q-btn-dropdown__arrow-container { border-left: 0 !important; } /* the group draws the line */
 .hd-quasar .q-fab__actions .q-btn { margin: var(--hd-space-medium); }
 .hd-quasar .q-btn--fab { width: 56px; height: 56px; min-height: 56px; }
 .hd-quasar .q-btn--fab-mini { width: 40px; height: 40px; min-height: 40px; }
@@ -387,7 +391,8 @@ body.hd-quasar.body--dark, .hd-quasar .q-dark, .hd-quasar.q-dark { color: var(--
    because Quasar owns these elements' ::before (edge) and ::after (focus edge)) */
 .hd-quasar .q-field--outlined .q-field__control, .hd-quasar .q-field--filled .q-field__control {
   --hd-sqf-h: 56px; --hd-sqf-edge: var(--hd-c-button-border); /* Quasar's field height (40 dense) */ --hd-sqf-edge-w: 1px;
-  background: none; border-radius: 0; min-height: var(--hd-size-field); padding: 0 calc(var(--hd-size-field) / 3); isolation: isolate;
+  /* never shorter than the corners are drawn for: a shorter field cuts them off (a select with a label was 50px) */
+  background: none; border-radius: 0; min-height: var(--hd-sqf-h); padding: 0 calc(var(--hd-size-field) / 3); isolation: isolate;
 }
 .hd-quasar .q-field--outlined .q-field__control::before, .hd-quasar .q-field--filled .q-field__control::before, .hd-quasar .q-field--outlined .q-field__control::after, .hd-quasar .q-field--filled .q-field__control::after { --h: var(--hd-sqf-h);
   -webkit-mask: var(--hd-squircle-mask) left top / var(--h) var(--h) no-repeat, var(--hd-squircle-mask) right top / var(--h) var(--h) no-repeat,
@@ -408,6 +413,10 @@ body.hd-quasar.body--dark, .hd-quasar .q-dark, .hd-quasar.q-dark { color: var(--
 .hd-quasar .q-field--standard .q-field__control::after { background: var(--hd-c-focus); height: 2px; }
 .hd-quasar .q-field--borderless .q-field__control { background: transparent; box-shadow: none; }
 .hd-quasar .q-field--dense .q-field__control, .hd-quasar .q-field--dense .q-field__marginal { min-height: 32px; height: auto; }
+/* outlined and filled fields: the height of their corners, the arrow and icons centred on the first line */
+.hd-quasar :is(.q-field--outlined, .q-field--filled) .q-field__marginal { height: 56px; }
+.hd-quasar :is(.q-field--outlined, .q-field--filled).q-field--dense .q-field__control { min-height: var(--hd-sqf-h); }
+.hd-quasar :is(.q-field--outlined, .q-field--filled).q-field--dense .q-field__marginal { height: 40px; }
 .hd-quasar .q-field__native::selection { background: var(--hd-color-palette-select); color: #000; }
 .hd-quasar .q-field--disabled { opacity: var(--hd-opacity-disabled); }
 .hd-quasar .q-field--disabled .q-field__control > div { opacity: 1 !important; }
@@ -600,10 +609,12 @@ body.hd-quasar.body--dark, .hd-quasar .q-dark, .hd-quasar.q-dark { color: var(--
 .hd-quasar .q-timeline__heading-title { font: var(--hd-font-weight-light) var(--hd-font-size-xlarge)/1.2 var(--hd-font-family-light); }
 
 /* ---------- pagination, tree, splitter, scroll, uploader, misc ---------- */
-.hd-quasar .q-pagination .q-btn { min-width: 36px; min-height: 36px; padding: 0 6px; font-size: var(--hd-font-size-small); }
+/* Quasar sets its own smaller size on the element, and the corners are drawn for this one */
+.hd-quasar .q-pagination .q-btn { --hd-sqf-h: 36px; min-width: 36px !important; min-height: 36px !important; padding: 0 6px; font-size: var(--hd-font-size-small); }
 .hd-quasar .q-pagination .q-btn[aria-current="true"] { background: var(--hd-accent-fill) !important; color: #fff !important; }
 .hd-quasar .q-pagination__middle > .q-btn { margin: 0 2px; }
 .hd-quasar .q-pagination input { color: var(--hd-c-fg); }
+.hd-quasar .q-pagination .q-input { min-width: 84px; } /* the squircle ends take room: "3 / 8" was cut off */
 .hd-quasar .q-tree { color: var(--hd-c-fg); }
 .hd-quasar .q-tree__node-header { border-radius: var(--hd-radius-control); min-height: 36px; padding: 4px; }
 .hd-quasar .q-tree__node-header:hover { background: var(--hd-c-pressed); }

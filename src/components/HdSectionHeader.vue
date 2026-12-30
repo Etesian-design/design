@@ -19,5 +19,5 @@ withDefaults(defineProps<{ title: string; align?: 'end' | 'start'; level?: 2 | 3
 .hd-section-header--start .hd-section-header__line { margin-right: var(--hd-space-double); }
 </style>
 <style>
-.hd-section-header .hd-button { flex: none; min-height: 34px; height: 34px; padding: 0 18px; font-size: .875rem; color: var(--hd-c-fg); }
+.hd-section-header .hd-button { flex: none; --hd-btn-h: 34px; height: 34px; padding: 0 18px; font-size: .875rem; color: var(--hd-c-fg); }
 </style>
