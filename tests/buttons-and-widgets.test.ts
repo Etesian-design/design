@@ -850,9 +850,14 @@ describe('Belle clocks and switches (real screenshots)', () => {
     w.unmount(); vi.useRealTimers();
   });
   it('an on cap glows brightest at the bottom of its well, as the 701 draws it', () => {
-    const g = mount(BelleWidget, { props: { kind: 'toggles' } }).find('linearGradient[id$="b"]');
+    const g = mount(BelleWidget, { props: { kind: 'switch', glyph: 'wifi', on: true } }).find('linearGradient[id$="b"]');
     expect(g.attributes('y1')).toBe('1'); expect(g.attributes('y2')).toBe('0');
     expect(g.find('stop').attributes('stop-color')).toBe('#2FA7DD');
+  });
+  it('the switches row has dark caps, a blue crescent under the ones that are on (belle-ref4)', () => {
+    const w = mount(BelleWidget, { props: { kind: 'toggles' } });
+    expect(w.findAll('.bcap--dark')).toHaveLength(4); expect(w.findAll('.bcap--dark.on')).toHaveLength(2);
+    expect(w.html()).not.toContain('#A6B6C1');
   });
   it('a glyph on an on cap is Belle blue, and light grey when off', () => {
     expect(readFileSync('src/shell/widgets/BelleCap.vue', 'utf8')).toMatch(/\.bcap\.on \.bcap__glyph \{ color: #3A76C4/);

@@ -93,7 +93,8 @@ const u = (n: string) => `url(#${id}${n})`;
       <mask v-for="(g, i) in GEARS" :id="`${id}m${i}`" :key="'m' + i" maskUnits="userSpaceOnUse" x="0" y="0" width="262" height="262"><path :d="g.d" fill="#fff" fill-rule="evenodd" :transform="turn(g, i)" /></mask>
     </defs>
     <circle cx="131" cy="131" r="117" :fill="u('bk')" />
-    <path v-for="(b, i) in BACK" :key="i" :d="b[0]" :fill="b[1]" />
+    <clipPath :id="`${id}rd`"><circle cx="131" cy="131" r="117" /></clipPath>
+    <g :clip-path="u('rd')"><path v-for="(b, i) in BACK" :key="i" :d="b[0]" :fill="b[1]" /></g>
     <g v-for="(g, i) in GEARS" :key="'g' + i" :filter="u('gs')">
       <path class="bw-geardial__gear" :d="g.d" :fill="g.fill" fill-rule="evenodd" stroke="#292a2c" stroke-width=".5" :transform="turn(g, i)" />
       <rect :x="g.x - g.tip" :y="g.y - g.tip" :width="g.tip * 2" :height="g.tip * 2" :fill="u('sh')" :mask="u('m' + i)" />
@@ -102,7 +103,6 @@ const u = (n: string) => `url(#${id}${n})`;
       <template v-if="g.kind === 'disc'"><circle :cx="g.x" :cy="g.y" r="30" fill="none" stroke="#000" stroke-opacity=".3" /><circle :cx="g.x" :cy="g.y" r="15" fill="#3c3d3f" stroke="#1c1d1e" /><circle :cx="g.x" :cy="g.y" r="11" fill="none" stroke="#1c1d1e" /></template>
       <circle v-if="g.kind === 'spokes'" :cx="g.x" :cy="g.y" r="3" fill="#1e1e1f" />
     </g>
-    <clipPath :id="`${id}rd`"><circle cx="131" cy="131" r="117" /></clipPath>
     <g :clip-path="u('rd')"><g :filter="u('ps')"><path class="bw-geardial__plate" :d="PLATE" :fill="u('pl')" fill-rule="evenodd" /></g>
     <path :d="PLATE" fill="none" :stroke="u('rm')" stroke-width="1" /></g>
     <circle cx="85" cy="183" r="27" :fill="u('wl')" />

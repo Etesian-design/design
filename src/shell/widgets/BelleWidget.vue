@@ -176,10 +176,10 @@ const dataOuter = squircleRectPath(72, 72, 3.2, 0, 0), dataInner = squircleRectP
       <span v-else class="bw-pill__freq" :class="{ on }">{{ on ? '98.40 MHz' : 'FM Radio' }}</span>
       <b v-if="kind === 'wifi' && on" class="bw-badge">4</b>
     </div>
-    <!-- ---- 4×1 switches: four of Belle's metal caps (BelleCap), blue glow under the raised ones ---- -->
+    <!-- ---- 4×1 switches: four of Belle's dark caps (belle-ref4), a blue crescent under the raised ones ---- -->
     <div v-else-if="kind === 'toggles'" class="bw-panel bw-toggles bw-sqc">
       <span v-for="(t, i) in [['wifi', 'Wi-Fi'], ['bluetooth', 'Bluetooth'], ['data', 'Data'], ['silent', 'Silent']]" :key="t[0]" class="bw-tg">
-        <BelleCap class="bw-tg__face" :on="i < 2"><svg v-if="G[t[0]]" viewBox="0 0 24 24" width="28" height="28"><path :d="G[t[0]]" fill="currentColor" /></svg><HdIcon v-else :name="t[0]" :size="28" /></BelleCap>
+        <BelleCap class="bw-tg__face" tint="dark" :on="i < 2"><svg v-if="G[t[0]]" viewBox="0 0 24 24" width="24" height="24"><path :d="G[t[0]]" fill="currentColor" /></svg><HdIcon v-else :name="t[0]" :size="24" /></BelleCap>
         <span class="bw-tg__label">{{ t[1] }}</span></span>
     </div>
     <!-- ---- 1×1 data tracker (belle-ref9): a blue squircle ring with a darker edge round a dark squircle; the amount, thin, and "MB USED" ---- -->
@@ -373,7 +373,7 @@ const dataOuter = squircleRectPath(72, 72, 3.2, 0, 0), dataInner = squircleRectP
 /* 4×1 toggles: Belle's 72 × 82 metal caps, scaled to 54 × 62 */
 .bw-toggles { display: flex; align-items: center; padding: 4px; }
 .bw-tg { flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; }
-.bw-tg__face { width: 54px; height: 62px; }
+.bw-tg__face { width: 45px; height: 51px; }
 .bw-tg__label { margin-top: 2px; font-size: 13px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* data meter: 78, the cell */
 .bw-data { position: relative; place-self: center; width: min(78px, 100%); aspect-ratio: 1; }
@@ -439,12 +439,12 @@ const dataOuter = squircleRectPath(72, 72, 3.2, 0, 0), dataInner = squircleRectP
 .bw-word { display: flex; flex-direction: column; justify-content: center; padding-left: 16px; white-space: nowrap; }
 .bw-word__h { font-size: min(68px, 19cqw, 41cqh); line-height: .95; } .bw-word__m { font-size: min(44px, 12.5cqw, 26cqh); line-height: .95; color: var(--hd-belle-accent-pink); } .bw-word__d { margin-top: min(6px, 4cqh); font-size: min(26px, 7.5cqw, 15.5cqh); }
 /* picture shortcut: content as is, 6px frame corners */
-.bw-photo { position: relative; overflow: hidden; --bw-c: 12px; background: #3A3A3C; }
+.bw-photo { position: relative; overflow: hidden; --bw-c: 10px; background: #3A3A3C; }
 .bw-web, .bw-contact { position: absolute; inset: 0; } .bw-web { display: flex; flex-direction: column; gap: 6px; background: #fff; }
 .bw-contact { background: linear-gradient(160deg, var(--hd-belle-placeholder-photo-top), var(--hd-belle-placeholder-photo-bottom)); }
 .bw-web i { display: block; flex: none; height: 6px; margin: 0 10px; background: var(--hd-belle-placeholder-web-line); border-radius: 2px; }
 .bw-web .bw-web__bar { height: 14px; margin: 0; border-radius: 0; background: var(--hd-belle-placeholder-web-bar); } .bw-web .bw-web__hero { height: 25%; margin: 0; border-radius: 0; background: var(--hd-belle-placeholder-web-hero); }
-.bw-strip { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 10px 7px; background: rgba(0,0,0,.65); font-size: max(14px, calc(18 * var(--u))); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bw-strip { position: absolute; left: 0; right: 0; bottom: 0; padding: 5px 9px 6px; background: radial-gradient(70% 7px at 50% 100%, rgba(255,255,255,.14) 96%, transparent) no-repeat, rgba(6,6,7,.7); font-size: max(14px, calc(18 * var(--u))); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* weather (belle-ref6): smoky glass, the icon breaking out over its top edge; the place is a tab rising from the bottom edge */
 .bw-weather { position: relative; }
 .bw .bw-weather__body { position: absolute; inset: calc(34 * var(--u)) 0 0; display: flex; padding-right: 6px; --hd-sqf-h: 20px; --hd-sqf-edge: rgba(28,30,28,.9);
