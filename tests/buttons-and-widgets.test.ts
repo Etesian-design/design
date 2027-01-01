@@ -97,7 +97,7 @@ describe('Belle widgets', () => {
     }
     const css = read('src/shell/widgets/BelleWidget.vue');
     expect(css).toMatch(/\.bw-scroll \{ overflow-y: auto;/);
-    expect(css).toMatch(/\.bw-rss__row \{ flex: none; min-height: 52px;/);
+    expect(css).toMatch(/\.bw-rss__row \{ flex: none; min-height: 66px;/);
     expect(css).toMatch(/-webkit-line-clamp: 3/);
   });
   it('agenda steps through days and its events scroll; latest mail steps one at a time', async () => {
@@ -657,11 +657,11 @@ describe('status music', () => {
     const a = mount(PhoneV2, { props: { state: 'status-music' } });
     expect(a.find('.p2-sm .bw-music .bw-music__art[role=img]').exists()).toBe(true);
     expect(a.find('.bw-mlarge').exists()).toBe(false);
-    expect(a.findAll('.bw-music__ctl .hd-squircle').length).toBe(3); expect(a.find('.bw-music__out').text()).toBe('Headset');
+    expect(a.findAll('.bw-music__ctl .btr__b').length).toBe(3); expect(a.find('.bw-music__out').text()).toBe('Headset');
     expect(mount(BelleWidget, { props: { kind: 'music' } }).find('.bw-music__title').text()).toBe('Go to Music library');
     const e = mount(BelleWidget, { props: { kind: 'music-large' } });
     expect(e.find('.bw-mlarge__art--empty').text()).toBe('Go to Music library'); expect(e.attributes('data-cells')).toBe('4x3');
-    expect(read('docs/22-home-widgets.md')).toMatch(/music-large[^\n]*launcher/);
+    expect(read('docs/22-home-widgets.md')).toMatch(/music-large[^\n]*belle-music-widget-large/);
     expect(mount(PhoneV2, { props: { state: 'status-music-output' } }).find('.bw-music').exists()).toBe(true);
     const d = mount(PhoneV2, { props: { state: 'dictionary-tracker' } });
     expect(d.find('.p2-wordwrap > .p2-cur + .p2-wt').exists()).toBe(true);
@@ -830,16 +830,16 @@ it('gallery tiles follow approved rules: per-stream rows Media/Alarm/Call (no du
 });
 
 // Regression 2026-10-31: the Belle clocks were frozen at 10:08 and their faces, the switches and the data meter were rounded
-// rectangles. Measured from the 701's own art (.nvg): faces are squircles (stretched to their box), the dial is warm charcoal
-// with a #4791DC second hand, and the clocks keep time.
-describe('Belle clocks and switches (701 art)', () => {
+// rectangles. Faces are squircles and the clocks keep time. Since 2027-01-01 every look is checked against the screenshots of
+// real phones (screenshots/review/belle-*), not against the art files of a custom firmware.
+describe('Belle clocks and switches (real screenshots)', () => {
   const angle = (el: Element | undefined) => Number(/rotate\(([-\d.]+)/.exec(el?.getAttribute('transform') ?? '')?.[1]);
   it('the hands show the given time', () => {
     const w = mount(BelleWidget, { props: { kind: 'bigclock', at: '03:30:15' } });
     expect(angle(w.find('.bd-hour').element)).toBeCloseTo(105.125, 2);
     expect(angle(w.find('.bd-minute').element)).toBeCloseTo(181.5, 2);
     expect(angle(w.find('.bd-second').element)).toBe(90);
-    expect(w.find('.bd-second').attributes('stroke')).toBe('#4791DC');
+    expect(w.find('.bd-second').attributes('stroke')).toBe('#4B8FD6');
   });
   it('the clocks keep time', async () => {
     vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 9, 31, 9, 0, 0));
@@ -854,23 +854,31 @@ describe('Belle clocks and switches (701 art)', () => {
     expect(g.attributes('y1')).toBe('1'); expect(g.attributes('y2')).toBe('0');
     expect(g.find('stop').attributes('stop-color')).toBe('#2FA7DD');
   });
-  it('a glyph on an on cap is lit Belle blue', () => {
-    expect(readFileSync('src/shell/widgets/BelleCap.vue', 'utf8')).toMatch(/\.bcap\.on \.bcap__glyph \{ color: #3C8FE6/);
+  it('a glyph on an on cap is Belle blue, and light grey when off', () => {
+    expect(readFileSync('src/shell/widgets/BelleCap.vue', 'utf8')).toMatch(/\.bcap\.on \.bcap__glyph \{ color: #3A76C4/);
+    expect(readFileSync('src/shell/widgets/BelleCap.vue', 'utf8')).toMatch(/place-items: center; color: #BDC1C4/);
   });
-  it('the data meter keeps the 701 proportions: the inner squircle is 62 of 80', () => {
+  it('the data meter is one solid blue ring, a tenth of the squircle wide (belle-ref9)', () => {
     const d = mount(BelleWidget, { props: { kind: 'data' } }).findAll('.bw-data path').at(-1)!;
     const xs = [...d.attributes("d")!.matchAll(/[ML]([\d.]+) /g)].map((m) => Number(m[1]));
-    expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(62, 0);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(58, 0);
+    expect(mount(BelleWidget, { props: { kind: 'data' } }).text()).toContain('MB USED');
   });
   it('the digital and word clocks read the same time', () => {
     expect(mount(BelleWidget, { props: { kind: 'flipclock', at: '07:05' } }).text()).toContain('07');
-    expect(mount(BelleWidget, { props: { kind: 'wordclock', at: '07:45' } }).text()).toContain('Forty-five');
+    expect(mount(BelleWidget, { props: { kind: 'wordclock', at: '07:45' } }).text()).toContain('Forty Five');
     expect(mount(BelleWidget, { props: { kind: 'wordclock', at: '12:00' } }).text()).toContain("O'clock");
   });
-  it('the dial is the 701 squircle in warm charcoal', () => {
-    const dial = read('src/shell/widgets/BelleDial.vue');
-    for (const c of ['#41413C', '#282823', '#50504B', '#4791DC']) expect(dial).toContain(c);
-    expect(dial).toContain('squircleRectPath(126, 126, FACE_EXPONENT)');
+  it('the dials are near black, as on the real phones (belle-ref2, belle-ref10)', () => {
+    const grey = (c: string) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) as [number, number, number]; return Math.max(r, g, b) - Math.min(r, g, b) <= 4 && r <= 0x36; };
+    for (const kind of ['analog', 'bigclock'] as const) {
+      const w = mount(BelleWidget, { props: { kind } });
+      for (const g of w.findAll(`linearGradient[id$="${kind === 'analog' ? 's' : 'f'}"]`)) for (const st of g.findAll('stop')) expect(grey(st.attributes('stop-color')!), kind).toBe(true);
+    }
+    expect(read('src/shell/widgets/BelleDial.vue')).toContain('squircleRectPath(126, 126, FACE_EXPONENT)');
+  });
+  it('the modern clocks have no panel behind them', () => {
+    for (const kind of ['m-clock', 'm-analog'] as const) expect(mount(BelleWidget, { props: { kind } }).find('.bw-panel').exists(), kind).toBe(false);
   });
   it('no switch, toggle, data meter or dial face is a rounded rectangle', () => {
     const css = read('src/shell/widgets/BelleWidget.vue');

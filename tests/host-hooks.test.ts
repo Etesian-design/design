@@ -142,7 +142,7 @@ describe('dock and recycle bin', () => {
   });
 });
 
-const GEARS_AT_0 = ['rotate(0.00 195 118)', 'rotate(0.00 161.7 87.3)', 'rotate(0.00 131.3 130.3)', 'rotate(0.00 145 192)'];
+const GEARS_AT_0 = ['rotate(0.00 195 118)', 'rotate(0.00 161.7 87.3)', 'rotate(0.00 131.3 130.3)', 'rotate(0.00 143 207)'];
 describe('gear clock dial', () => {
   it('draws toothed gears, the hands at the time, the day and the date', async () => {
     const BelleGearDial = (await import('../src/shell/widgets/BelleGearDial.vue')).default;

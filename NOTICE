@@ -9,3 +9,6 @@ Fira Sans font files come from @fontsource/fira-sans (SIL OFL-1.1). No Nokia fon
 The example app icons in src/icon-examples/ come from the Reversal icon theme by yeyushengfan258
 (https://github.com/yeyushengfan258/Reversal-icon-theme), licensed under GPL-3.0 (src/icon-examples/COPYING); see
 src/icon-examples/README.md for the changes made.
+
+The glyphs on the Belle widgets come from Material Design Icons by the Pictogrammers (https://pictogrammers.com),
+licensed under Apache-2.0.

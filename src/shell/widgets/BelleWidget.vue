@@ -8,11 +8,13 @@
  * editing: the launcher's edit chrome (WidgetsPage.kt): 2px accent outline, red ✕ squircle (30px drawn, 44px to
  * touch) on the top right corner, and 44px resize handles on the other three corners that snap to whole cells.
  */
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, useId, watch } from 'vue';
 import BelleDial from './BelleDial.vue';
 import BelleGearDial from './BelleGearDial.vue';
 import BelleCap from './BelleCap.vue';
-import BelleOnOff from './BelleOnOff.vue';
+import BelleFlip from './BelleFlip.vue';
+import BelleLcd from './BelleLcd.vue';
+import BelleTransport from './BelleTransport.vue';
 import { SIZE, RESIZE, clampSize, type BelleKind } from './belleSizes';
 import { squircleRectPath, SQUIRCLE_EXPONENT } from '../../squircle';
 import { tokens } from '../../tokens';
@@ -100,19 +102,25 @@ function playPause() {
 }
 /** the transport buttons: 0 previous, 1 play / pause, 2 next */
 function transport(i: number) { if (i === 1) playPause(); else if (i) emit('next'); else emit('prev'); }
+const uid = useId();
 const NOTES = ['Buy coffee filters, call the garage about the winter tyres, return library books.', 'Ask Anna about the cabin dates in February.', 'Sauna club fee is due on Friday.'];
 const note = ref(0);
 function stepNote(d: number) { note.value = Math.min(NOTES.length - 1, Math.max(0, note.value + d)); if (d < 0) emit('note-up'); else emit('note-down'); }
 /** the shortcut tiles take the N9 app accents (litVars needs the colour itself) */
 const ACC = tokens.color.accent as Record<string, string>;
 const SHORTCUTS = [['Phone', 'phone', ACC.phone], ['Messages', 'message', ACC.conversations], ['Camera', 'photo', ACC.photos], ['', 'add', '']] as const;
+/** glyphs: Material Design Icons (Apache-2.0) */
 const G: Record<string, string> = {
   power: 'M11 3h2v9h-2zM7.05 5.64l1.41 1.42A6 6 0 1 0 15.54 7l1.41-1.41A8 8 0 1 1 7.05 5.64z',
   flight: 'M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z',
-  silent: 'M3.3 2.3 2 3.6 6.4 8H3v8h4l5 5v-7.6l4.2 4.2a7 7 0 0 1-2.2 1.2v2a9 9 0 0 0 3.6-1.8l2 2 1.3-1.3zM12 3 9.9 5.1 12 7.2z',
-  data: 'M7 3 3 7h3v7h2V7h3zm10 18 4-4h-3v-7h-2v7h-3z',
-  prev: 'M6 6h2v12H6zm3.5 6 8.5 6V6z', next: 'M16 6h2v12h-2zM6 18l8.5-6L6 6z', pause: 'M6 5h4v14H6zm8 0h4v14h-4z', play: 'M8 5v14l11-7z',
-  people: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm0 2c-3 0-7 1.5-7 4.5V20h14v-2.5C16 14.5 12 13 9 13zm7-2a3 3 0 1 0-1-5.8 5.5 5.5 0 0 1 0 5.6c.3.1.6.2 1 .2zm1.7 2.1c1.4 1 2.3 2.4 2.3 4.4V20h3v-2.5c0-2.4-3-3.9-5.3-4.4z',
+  silent: 'M4.27 3L3 4.27L12 13.27V13.55C11.41 13.21 10.73 13 10 13C7.79 13 6 14.79 6 17S7.79 21 10 21 14 19.21 14 17V15.27L19.73 21L21 19.73L4.27 3M14 7H18V3H12V8.18L14 10.18Z',
+  data: 'M8,10V13H14V18H8V21L2,15.5L8,10M22,8.5L16,3V6H10V11H16V14L22,8.5Z',
+  add: 'M20 14H14V20H10V14H4V10H10V4H14V10H20V14Z',
+  bin: 'M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M9,8H11V17H9V8M13,8H15V17H13V8Z',
+  reload: 'M2 12C2 16.97 6.03 21 11 21C13.39 21 15.68 20.06 17.4 18.4L15.9 16.9C14.63 18.25 12.86 19 11 19C4.76 19 1.64 11.46 6.05 7.05C10.46 2.64 18 5.77 18 12H15L19 16H19.1L23 12H20C20 7.03 15.97 3 11 3C6.03 3 2 7.03 2 12Z',
+  note: 'M21,3V15.5A3.5,3.5 0 0,1 17.5,19A3.5,3.5 0 0,1 14,15.5A3.5,3.5 0 0,1 17.5,12C18.04,12 18.55,12.12 19,12.34V6.47L9,8.6V17.5A3.5,3.5 0 0,1 5.5,21A3.5,3.5 0 0,1 2,17.5A3.5,3.5 0 0,1 5.5,14C6.04,14 6.55,14.12 7,14.34V6L21,3Z',
+  people: 'M13.07 10.41A5 5 0 0 0 13.07 4.59A3.39 3.39 0 0 1 15 4A3.5 3.5 0 0 1 15 11A3.39 3.39 0 0 1 13.07 10.41M5.5 7.5A3.5 3.5 0 1 1 9 11A3.5 3.5 0 0 1 5.5 7.5M7.5 7.5A1.5 1.5 0 1 0 9 6A1.5 1.5 0 0 0 7.5 7.5M16 17V19H2V17S2 13 9 13 16 17 16 17M14 17C13.86 16.22 12.67 15 9 15S4.07 16.31 4 17M15.95 13A5.32 5.32 0 0 1 18 17V19H22V17S22 13.37 15.94 13Z',
+  prev: 'M6,18V6H8V18H6M9.5,12L18,6V18L9.5,12Z', next: 'M16,18H18V6H16M6,18L14.5,12L6,6V18Z', pause: 'M14,19H18V5H14M6,19H10V5H6V19Z', play: 'M8,5.14V19.14L19,12.14L8,5.14Z',
   up: 'M7 14l5-5 5 5z', down: 'M7 10l5 5 5-5z', left: 'M14 7l-5 5 5 5z', right: 'M10 7l5 5-5 5z',
 };
 // The clocks keep time (every second), as on the phone; `at` ("HH:MM[:SS]") pins one for tests and screenshots.
@@ -142,14 +150,11 @@ const dmy = computed(() => `${pad(now.value.getDate())}/${pad(now.value.getMonth
 const ONES = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
 const TENS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty'];
 /** the word clock's words: "Ten" / "Eight", "O'clock" on the hour */
-const words = (n: number) => (n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10].toLowerCase() : ''));
+const words = (n: number) => (n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? ' ' + ONES[n % 10] : ''));
 const wordH = computed(() => words(hh.value % 12 || 12)), wordM = computed(() => (mm.value ? words(mm.value) : "O'clock"));
-/** the data meter's ring: twelve segments from 12 o'clock, the used share brighter */
-const used = 0.62;
 const M_EVENTS = [['Design review', 'Today 14:00'], ['Dentist', 'Tomorrow 09:30'], ['Sauna evening', 'Fri 18:00'], ['Gym', 'Sat 07:30'], ['Cabin weekend', 'Sat 16:00'], ['Library books due', 'Mon']];
 const M_POSTS = [['Tram line opens to the harbour', 'Example News · 1 h'], ['Northern lights tonight', 'Sky Weekly · 2 h'], ['Winter cup final', 'Sports Daily · 3 h'], ['Library extends its hours', 'Example News · 4 h'], ['Ferry timetable changes', 'Example News · 5 h'], ['Snow by the end of the week', 'Sky Weekly · 6 h']];
-const dataOuter = squircleRectPath(80, 80, 2.7, 0, 0), dataInner = squircleRectPath(62, 62, 2.7, 9, 9);
-const wedge = (from: number, to: number) => { const p = (a: number) => `${40 + 60 * Math.sin(a * Math.PI * 2)} ${40 - 60 * Math.cos(a * Math.PI * 2)}`; let d = `M40 40L${p(from)}`; for (let a = from + 0.05; a < to; a += 0.05) d += `L${p(a)}`; return `${d}L${p(to)}Z`; };
+const dataOuter = squircleRectPath(72, 72, 3.2, 0, 0), dataInner = squircleRectPath(58, 58, 3.2, 7, 7);
 </script>
 <template>
   <div class="bw" :class="[`bw--${kind}`, `bw--r${Math.floor(r)}`, { 'bw--editing': editing, 'bw--selected': editing && selected, 'bw--resizing': live }]" :style="box" :data-cells="`${c}x${r}`"
@@ -162,11 +167,14 @@ const wedge = (from: number, to: number) => { const p = (a: number) => `${40 + 6
       <svg v-else-if="G[glyph ?? '']" viewBox="0 0 24 24" class="bw-sw__g"><path :d="G[glyph!]" fill="currentColor" /></svg>
       <HdIcon v-else :name="glyph ?? 'wifi'" :size="34" />
     </BelleCap>
-    <!-- ---- 2×1 Wi-Fi / FM switch: dark lit panel with Belle's on/off switch (BelleOnOff: squircle track and knob); 1×1 Wi-Fi: the switch alone ---- -->
-    <div v-else-if="kind === 'wifi' || kind === 'fm'" class="bw-pill hd-sqf">
-      <span class="bw-power"><BelleOnOff :on="on" /></span>
-      <span v-if="kind === 'wifi'" class="bw-pill__side"><HdIcon name="wifi" :size="34" /><b v-if="on" class="bw-badge hd-sqf">4</b></span>
+    <!-- ---- 2×1 Wi-Fi / FM switch (belle-ref2): the metal power button, green when on, standing out of a dark pill with a dim
+         glyph and a round green count; 1×1 Wi-Fi: the button alone ---- -->
+    <div v-else-if="kind === 'wifi' || kind === 'fm'" class="bw-pill">
+      <span class="bw-pill__body hd-sqf" />
+      <BelleCap class="bw-power" tint="lime" :on="on" role="switch" :aria-checked="!!on" :aria-label="kind === 'wifi' ? 'Wi-Fi' : 'FM Radio'"><svg viewBox="0 0 24 24" class="bw-power__g"><path :d="G.power" fill="currentColor" /></svg></BelleCap>
+      <span v-if="kind === 'wifi'" class="bw-pill__side"><HdIcon name="wifi" :size="38" /></span>
       <span v-else class="bw-pill__freq" :class="{ on }">{{ on ? '98.40 MHz' : 'FM Radio' }}</span>
+      <b v-if="kind === 'wifi' && on" class="bw-badge">4</b>
     </div>
     <!-- ---- 4×1 switches: four of Belle's metal caps (BelleCap), blue glow under the raised ones ---- -->
     <div v-else-if="kind === 'toggles'" class="bw-panel bw-toggles bw-sqc">
@@ -174,58 +182,47 @@ const wedge = (from: number, to: number) => { const p = (a: number) => `${40 + 6
         <BelleCap class="bw-tg__face" :on="i < 2"><svg v-if="G[t[0]]" viewBox="0 0 24 24" width="28" height="28"><path :d="G[t[0]]" fill="currentColor" /></svg><HdIcon v-else :name="t[0]" :size="28" /></BelleCap>
         <span class="bw-tg__label">{{ t[1] }}</span></span>
     </div>
-    <!-- ---- 1×1 data tracker (Belle's data meter: a squircle ringed by twelve blue segments from 12 o'clock, brighter for
-         what is used, round a dark squircle with the amount) ---- -->
-    <div v-else-if="kind === 'data'" class="bw-data" role="img" :aria-label="`620 MB used, ${Math.round(used * 100)}% of the plan`">
-      <svg viewBox="-4 -3 88 88" aria-hidden="true"><defs>
-        <linearGradient id="bw-dm-o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#58595B" /><stop offset="1" stop-color="#000" /></linearGradient>
-        <linearGradient id="bw-dm-i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#58595B" /><stop offset="1" stop-color="#000" /></linearGradient>
-        <clipPath id="bw-dm-c"><path :d="dataOuter" /></clipPath></defs>
-        <path :d="dataOuter" fill="#000" fill-opacity=".4" transform="translate(0 1)" />
-        <path :d="dataOuter" fill="url(#bw-dm-o)" />
-        <g clip-path="url(#bw-dm-c)"><path :d="wedge(0, 1)" fill="#27AAE1" fill-opacity=".3" /><path :d="wedge(0, used)" fill="#27AAE1" fill-opacity=".7" />
-          <line v-for="k in 12" :key="k" x1="40" y1="40" x2="40" y2="-20" stroke="#000" stroke-opacity=".15" stroke-width=".5" :transform="`rotate(${k * 30} 40 40)`" />
-          <line v-for="k in 12" :key="`h${k}`" x1="40.5" y1="40.5" x2="40.5" y2="-20" stroke="#fff" stroke-opacity=".15" stroke-width=".5" :transform="`rotate(${k * 30} 40.5 40.5)`" /></g>
-        <path :d="dataOuter" fill="none" stroke="#fff" stroke-opacity=".15" />
-        <path :d="dataInner" fill="url(#bw-dm-i)" stroke="#575756" stroke-width="1" /></svg>
-      <span class="bw-data__l"><span class="bw-data__n">620</span><span class="bw-data__u">MB</span></span></div>
+    <!-- ---- 1×1 data tracker (belle-ref9): a blue squircle ring with a darker edge round a dark squircle; the amount, thin, and "MB USED" ---- -->
+    <div v-else-if="kind === 'data'" class="bw-data" role="img" aria-label="620 MB used">
+      <svg viewBox="-3 -3 78 78" aria-hidden="true"><defs>
+        <linearGradient :id="`${uid}di`" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#444645" /><stop offset=".5" stop-color="#282A29" /><stop offset="1" stop-color="#171918" /></linearGradient></defs>
+        <path :d="dataOuter" fill="#27AAE0" stroke="#275C98" stroke-width="2" />
+        <path :d="dataInner" :fill="`url(#${uid}di)`" stroke="#0E3A50" stroke-width="1" /></svg>
+      <span class="bw-data__l"><span class="bw-data__n">620</span><span class="bw-data__u">MB USED</span></span></div>
     <!-- ---- Notes: yellow paper, dark bar with ▲ ▼ + delete (44px to touch, drawn as before) ---- -->
     <div v-else-if="kind === 'notes'" class="bw-notes">
-      <div class="bw-notes__paper hd-sqf"><div class="bw-notes__head"><b>Notes</b><span>Today 09:41</span></div>
+      <div class="bw-notes__paper"><div class="bw-notes__head"><span>Notes</span><time>Today 09:41</time></div>
         <p>{{ NOTES[note] }}</p></div>
-      <div class="bw-notes__bar bw-cap-b">
-        <button type="button" class="bw-hit" aria-label="Previous note" :disabled="note === 0" @click="stepNote(-1)"><svg viewBox="0 0 24 24" width="20" height="20"><path :d="G.up" fill="currentColor" /></svg></button>
-        <button type="button" class="bw-hit" aria-label="Next note" :disabled="note === NOTES.length - 1" @click="stepNote(1)"><svg viewBox="0 0 24 24" width="20" height="20"><path :d="G.down" fill="currentColor" /></svg></button>
-        <button type="button" class="bw-hit" aria-label="New note" @click="emit('note-add')"><HdIcon name="add" :size="22" /></button>
-        <button type="button" class="bw-hit" aria-label="Delete note" @click="emit('note-delete')"><HdIcon name="delete" :size="22" /></button></div>
+      <div class="bw-notes__bar">
+        <button type="button" class="bw-hit" aria-label="Previous note" :disabled="note === 0" @click="stepNote(-1)"><svg viewBox="0 0 24 24" width="44" height="44"><path :d="G.up" fill="currentColor" /></svg></button>
+        <button type="button" class="bw-hit" aria-label="Next note" :disabled="note === NOTES.length - 1" @click="stepNote(1)"><svg viewBox="0 0 24 24" width="44" height="44"><path :d="G.down" fill="currentColor" /></svg></button>
+        <button type="button" class="bw-hit" aria-label="New note" @click="emit('note-add')"><svg viewBox="0 0 24 24" width="26" height="26"><path :d="G.add" fill="currentColor" /></svg></button>
+        <button type="button" class="bw-hit" aria-label="Delete note" @click="emit('note-delete')"><svg viewBox="0 0 24 24" width="26" height="26"><path :d="G.bin" fill="currentColor" /></svg></button></div>
     </div>
     <!-- ---- Today (4×1): white paper, binder rings, next event ---- -->
-    <div v-else-if="kind === 'today'" class="bw-paperwrap"><i class="bw-ring hd-sqm" style="left:44px" /><i class="bw-ring hd-sqm" style="right:44px" />
+    <div v-else-if="kind === 'today'" class="bw-paperwrap"><i class="bw-ring" style="left:10.5%" /><i class="bw-ring" style="right:10.5%" />
       <div class="bw-paper hd-sqf"><div class="bw-paper__day">Today</div><div class="bw-paper__ev"><b>14:00</b><i class="bw-cyan" /><span>Design review</span></div></div></div>
     <!-- ---- Agenda (4×3): day header with arrows, event rows, light "Create new event" button ---- -->
-    <div v-else-if="kind === 'agenda'" class="bw-paperwrap"><i class="bw-ring hd-sqm" style="left:44px" /><i class="bw-ring hd-sqm" style="right:44px" />
+    <div v-else-if="kind === 'agenda'" class="bw-paperwrap"><i class="bw-ring" style="left:10.5%" /><i class="bw-ring" style="right:10.5%" />
       <div class="bw-paper bw-agenda hd-sqf">
         <!-- ◀ ▶ step through the days (Belle agenda PrevDay / NextDay); the day's events scroll -->
-        <div class="bw-agenda__head"><button type="button" class="bw-agenda__nav bw-hit" aria-label="Previous day" @click="day--"><svg viewBox="0 0 24 24" width="30" height="30"><path :d="G.left" fill="currentColor" /></svg></button>
+        <div class="bw-agenda__head"><button type="button" class="bw-agenda__nav bw-hit" aria-label="Previous day" @click="day--"><svg viewBox="0 0 24 24" width="44" height="44"><path :d="G.left" fill="currentColor" /></svg></button>
           <span data-test="agenda-day">{{ DAYS[(day % 7 + 7) % 7] }} | {{ 1 + ((day % 30) + 30) % 30 }} Oct</span>
-          <button type="button" class="bw-agenda__nav bw-hit" aria-label="Next day" @click="day++"><svg viewBox="0 0 24 24" width="30" height="30"><path :d="G.right" fill="currentColor" /></svg></button></div>
+          <button type="button" class="bw-agenda__nav bw-hit" aria-label="Next day" @click="day++"><svg viewBox="0 0 24 24" width="44" height="44"><path :d="G.right" fill="currentColor" /></svg></button></div>
         <div class="bw-agenda__list bw-scroll" tabindex="0" aria-label="Events">
           <p v-if="!dayEvents.length" class="bw-agenda__none">No events</p>
           <div v-for="e in dayEvents" :key="e[0]" class="bw-agenda__row">
-            <svg viewBox="0 0 24 24" width="26" height="26" class="bw-agenda__who"><path :d="G.people" fill="currentColor" /></svg><i class="bw-cyan" /><span><b>{{ e[0] }}</b><small>{{ e[1] }}</small></span></div>
+            <svg viewBox="0 0 24 24" width="30" height="30" class="bw-agenda__who"><path :d="G.people" fill="currentColor" /></svg><i class="bw-cyan" /><span><b>{{ e[0] }}</b><small>{{ e[1] }}</small></span></div>
+          <div class="bw-agenda__foot"><span class="bw-lightpill hd-sqf"><svg viewBox="0 0 24 24" width="24" height="24" class="bw-lightpill__add"><path :d="G.add" /></svg>Create new event</span></div>
         </div>
-        <div class="bw-agenda__foot"><span class="bw-lightpill hd-sqf"><HdIcon name="add" :size="18" /> Create new event</span></div>
       </div></div>
     <!-- ---- clocks ---- -->
     <div v-else-if="kind === 'analog' || kind === 'bigclock'" class="bw-sqdial" :class="{ big: kind === 'bigclock' }">
-      <BelleDial :h="hh" :m="mm" :s="ss" :date="now.getDate()" :second="kind === 'bigclock'" />
-      <span v-if="kind === 'bigclock'" class="bw-dayname">{{ DAY3[now.getDay()] }}</span>
+      <BelleDial :h="hh" :m="mm" :s="ss" :date="now.getDate()" :big="kind === 'bigclock'" :day="kind === 'bigclock' ? DAY3[now.getDay()] : undefined" />
     </div>
     <div v-else-if="kind === 'gearclock'" class="bw-gear"><BelleGearDial :h="hh" :m="mm" :s="ss" :day="DAY3[now.getDay()]" :date="now.getDate()" /></div>
-    <div v-else-if="kind === 'flipclock'" class="bw-flip">
-      <div v-for="(t, i) in [pad(hh), pad(mm)]" :key="i" class="bw-flip__tile hd-sqf"><span class="bw-flip__n">{{ t }}</span><i class="bw-flip__hinge" /><i class="bw-pin" style="left:0" /><i class="bw-pin" style="right:0" /><small v-if="i" class="bw-flip__date">{{ DAY3[now.getDay()] }} {{ MON3[now.getMonth()] }} {{ now.getDate() }}</small></div>
-    </div>
-    <div v-else-if="kind === 'lcdclock'" class="bw-lcd hd-sqf"><div class="bw-lcd__glass hd-sqf"><span class="bw-lcd__t hd-sqf">{{ pad(hh) }}</span><span class="bw-lcd__c">:</span><span class="bw-lcd__t hd-sqf">{{ pad(mm) }}</span><span class="bw-lcd__d hd-sqf">{{ dmy }}</span></div></div>
+    <BelleFlip v-else-if="kind === 'flipclock'" class="bw-drawn" :h="pad(hh)" :m="pad(mm)" :date="`${DAY3[now.getDay()]} ${MON3[now.getMonth()]} ${now.getDate()}`" />
+    <BelleLcd v-else-if="kind === 'lcdclock'" class="bw-drawn" :h="pad(hh)" :m="pad(mm)" :date="dmy" />
     <div v-else-if="kind === 'wordclock'" class="bw-word"><span class="bw-word__h">{{ wordH }}</span><span class="bw-word__m">{{ wordM }}</span><span class="bw-word__d">{{ dmy }}</span></div>
     <!-- ---- web / contact shortcut (2×2): picture shown as is, name on a dark strip ---- -->
     <div v-else-if="kind === 'web' || kind === 'contact'" class="bw-photo bw-sqc" :role="'img'" :aria-label="kind === 'web' ? 'Website thumbnail' : 'Contact photo'">
@@ -235,8 +232,8 @@ const wedge = (from: number, to: number) => { const p = (a: number) => `${40 + 6
     </div>
     <!-- ---- Weather (4×2): grey glass, icon breaking out above, big temp, place tab, two forecast days ---- -->
     <div v-else-if="kind === 'weather'" class="bw-weather">
-      <div class="bw-glass bw-weather__body hd-sqf"><div class="bw-weather__now"><div class="bw-weather__t"><span>12°</span><small>14° / 6°</small></div><span class="bw-label bw-weather__place hd-sqf" role="button" tabindex="0" @click.stop="emit('place')" @keydown.enter="emit('place')">{{ place }}</span></div>
-        <div v-for="d in [['Tue', '13° / 5°', 'rain'], ['Wed', '15° / 7°', 'sun']]" :key="d[0]" class="bw-weather__day"><svg viewBox="0 0 40 40"><use :href="`#bw-wx-${d[2]}`" /></svg><span>{{ d[1] }}</span><span>{{ d[0] }}</span></div></div>
+      <div class="bw-weather__body hd-sqf"><div class="bw-weather__now"><span class="bw-weather__t">12°</span><small class="bw-weather__mm">14°/6°</small><span class="bw-weather__place" role="button" tabindex="0" @click.stop="emit('place')" @keydown.enter="emit('place')">{{ place }}</span></div>
+        <div v-for="d in [['Tue', '13°/5°', 'rain'], ['Wed', '15°/7°', 'sun']]" :key="d[0]" class="bw-weather__day"><svg viewBox="0 0 40 40"><use :href="`#bw-wx-${d[2]}`" /></svg><span>{{ d[1] }}</span><span>{{ d[0] }}</span></div></div>
       <svg class="bw-weather__icon" viewBox="0 0 40 40"><use href="#bw-wx-cloudsun" /></svg>
       <svg width="0" height="0" style="position:absolute"><defs>
         <radialGradient id="bw-sun" cx=".4" cy=".35"><stop offset="0" stop-color="#FFE36A" /><stop offset="1" stop-color="#F59A10" /></radialGradient>
@@ -248,7 +245,7 @@ const wedge = (from: number, to: number) => { const p = (a: number) => `${40 + 6
     </div>
     <!-- ---- RSS for one site (4×3): orange header, white rows with orange dots ---- -->
     <div v-else-if="kind === 'rss'" class="bw-rss">
-      <div class="bw-rss__head bw-cap-t"><span><b>{{ source ?? (posts ? 'All feeds' : 'Example News') }}</b><small>Updated {{ updated ?? '09:30' }}</small></span><button type="button" class="bw-rss__refresh bw-hit" aria-label="Refresh" @click="emit('refresh')"><HdIcon name="refresh" :size="26" /></button></div>
+      <div class="bw-rss__head bw-cap-t"><span><span>{{ source ?? (posts ? 'All feeds' : 'Example News') }}</span><small>{{ updated ?? '09:30' }}</small></span><button type="button" class="bw-rss__refresh bw-hit" aria-label="Refresh" @click="emit('refresh')"><svg viewBox="0 0 24 24" width="32" height="32"><path :d="G.reload" fill="currentColor" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" /></svg></button></div>
       <!-- up to 20 posts that scroll, titles up to three lines (Belle rsswidget3: scrollablebox, feed1..feed20, max-line-amount 3) -->
       <div class="bw-rss__body bw-scroll bw-cap-b" tabindex="0" aria-label="Posts"><template v-if="posts"><p v-if="!posts.length" class="bw-mail__none">No posts yet.</p><div v-for="p in posts.slice(0, 20)" :key="p.id" class="bw-rss__row" :data-post="p.id" @click="emit('post', p.id)"><i class="bw-dot hd-squircle" :class="{ read: !p.unread }" /><span>{{ p.title }}</span></div></template>
         <template v-else><div v-for="(t, i) in POSTS" :key="t" class="bw-rss__row"><i class="bw-dot hd-squircle" :class="{ read: i > 3 }" /><span>{{ t }}</span></div></template></div>
@@ -268,26 +265,27 @@ const wedge = (from: number, to: number) => { const p = (a: number) => `${40 + 6
           <button type="button" class="bw-hit" aria-label="Older mail" :disabled="stack >= mails.length - 1" @click="stack++"><i class="hd-squircle"><HdIcon name="chevron-down" :size="22" /></i></button></span>
       </div>
     </div>
-    <!-- small music (Belle, belle-music-widget-small.jpg): dark glossy panel; square art on the left rising above the top edge;
-         title on the right above prev / bigger play / next in a recessed groove (squircles by our rule) -->
+    <!-- small music (belle-ref7): a dark panel with a curved lip; the art in a thin black frame stands above its top edge; the
+         title on the right over the round buttons -->
     <div v-else-if="kind === 'music'" class="bw-music">
-      <div class="bw-music__panel hd-sqf" />
-      <div class="bw-music__art" :class="{ 'bw-music__art--empty': !art }" :style="art ? { background: art } : undefined" role="img" aria-label="Album art"><svg v-if="!art" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5.5l11-2.5v12" fill="none" stroke="currentColor" stroke-width="2" /><ellipse cx="6.5" cy="17.5" rx="3" ry="2.4" fill="currentColor" /><ellipse cx="17.5" cy="15" rx="3" ry="2.4" fill="currentColor" /></svg></div>
-      <div class="bw-music__side"><span class="bw-music__title">{{ art ? (title ?? 'Polar night · The Swipes') : 'Go to Music library' }}</span><u v-if="art && out" class="bw-music__out">{{ out }}</u>
-        <div class="bw-music__ctl bw-sqc"><button v-for="(g, i) in [G.prev, playing && art ? G.pause : G.play, G.next]" :key="i" type="button" class="bw-hit" :aria-label="['Previous', playing && art ? 'Pause' : 'Play', 'Next'][i]" :disabled="!art" @click="transport(i)"><HdSquircle :size="i === 1 ? 38 : 30" color="#1E1E21" lighting="lit" :class="{ 'is-dim': !art }"><svg viewBox="0 0 24 24" :width="i === 1 ? 22 : 15" :height="i === 1 ? 22 : 15"><path :d="g" fill="currentColor" /></svg></HdSquircle></button></div></div>
+      <div class="bw-music__panel"><i class="bw-lip" /></div>
+      <div class="bw-music__art" :class="{ 'bw-music__art--empty': !art }" :style="art ? { background: art } : undefined" role="img" aria-label="Album art"><svg v-if="!art" viewBox="0 0 24 24" aria-hidden="true"><path :d="G.note" :fill="`url(#${uid}n)`" /></svg></div>
+      <div class="bw-music__side"><span class="bw-music__title">{{ art ? (title ?? 'Polar night - The Swipes') : 'Go to Music library' }}</span><u v-if="art && out" class="bw-music__out">{{ out }}</u>
+        <BelleTransport class="bw-music__ctl" :playing="playing && !!art" :disabled="!art" :big="54" :small="38" @press="transport" /></div>
+      <svg v-if="!art" width="0" height="0" style="position:absolute"><defs><linearGradient :id="`${uid}n`" x1="0" y1="0" x2="1" y2=".6"><stop offset="0" stop-color="#5A5A5E" /><stop offset=".45" stop-color="#232325" /><stop offset=".46" stop-color="#101011" /><stop offset="1" stop-color="#050505" /></linearGradient></defs></svg>
     </div>
-    <!-- large music (Belle, belle-music-widget-large.jpg): the square art stands up out of a glossy black tray;
-         the tray's lower part holds prev / big play / next (dark glossy; squircles by our rule). Empty: blue tile, note, "Go to Music library". -->
+    <!-- large music (belle-music-widget-large): the square art stands up out of the same panel, over the round buttons.
+         Empty: deep blue art with a dark note and "Go to Music library". -->
     <div v-else-if="kind === 'music-large'" class="bw-mlarge">
-      <div class="bw-mlarge__tray hd-sqf" />
+      <div class="bw-mlarge__tray"><i class="bw-lip" /></div>
       <div v-if="art" class="bw-mlarge__art" :style="{ background: art }" role="img" aria-label="Album art" />
-      <div v-else class="bw-mlarge__art bw-mlarge__art--empty" role="button" tabindex="0" aria-label="Go to Music library" @click="emit('library')" @keydown.enter="emit('library')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5.5l11-2.5v12" fill="none" stroke="currentColor" stroke-width="2" /><ellipse cx="6.5" cy="17.5" rx="3" ry="2.4" fill="currentColor" /><ellipse cx="17.5" cy="15" rx="3" ry="2.4" fill="currentColor" /></svg><span>Go to Music library</span></div>
+      <div v-else class="bw-mlarge__art bw-mlarge__art--empty" role="button" tabindex="0" aria-label="Go to Music library" @click="emit('library')" @keydown.enter="emit('library')"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient :id="`${uid}n`" x1="0" y1="0" x2="1" y2=".6"><stop offset="0" stop-color="#5A5A5E" /><stop offset=".45" stop-color="#232325" /><stop offset=".46" stop-color="#101011" /><stop offset="1" stop-color="#050505" /></linearGradient></defs><path :d="G.note" :fill="`url(#${uid}n)`" /></svg><span>Go to Music library</span></div>
       <div v-if="art && title" class="bw-mlarge__t"><b>{{ title }}</b><u v-if="out">{{ out }}</u></div>
-      <div class="bw-mlarge__ctl"><button v-for="(g, i) in [G.prev, playing && art ? G.pause : G.play, G.next]" :key="i" type="button" class="bw-hit" :aria-label="['Previous', playing && art ? 'Pause' : 'Play', 'Next'][i]" :disabled="!art" @click="transport(i)"><HdSquircle :size="i === 1 ? 50 : 38" color="#1E1E21" lighting="lit" :class="{ 'is-dim': !art }"><svg viewBox="0 0 24 24" :width="i === 1 ? 28 : 18" :height="i === 1 ? 28 : 18"><path :d="g" fill="currentColor" /></svg></HdSquircle></button></div>
+      <BelleTransport class="bw-mlarge__ctl" :playing="playing && !!art" :disabled="!art" :big="62" :small="44" @press="transport" />
     </div>
     <!-- ---- modern (belle_*): one translucent black panel ---- -->
-    <div v-else-if="kind === 'm-clock'" class="bw-panel bw-mclock bw-sqc"><span class="bw-mclock__t">{{ pad(hh) }}:{{ pad(mm) }}</span><span class="bw-sec bw-long">{{ DAYS_FULL[now.getDay()] }} {{ now.getDate() }} {{ MONTHS[now.getMonth()] }}</span><span class="bw-sec bw-short">{{ DAY3[now.getDay()] }} {{ now.getDate() }} {{ MON3[now.getMonth()] }}</span></div>
-    <div v-else-if="kind === 'm-analog'" class="bw-panel bw-manalog bw-sqc"><div class="bw-mdial hd-squircle"><svg class="bw-marks" viewBox="0 0 120 120"><path stroke="#fff" stroke-width="3" d="M60,8v10M112,60h-10M60,112v-10M8,60h10" /><path stroke="rgba(255,255,255,.6)" stroke-width="1.5" d="M86,15l-3,5.2M105,34l-5.2,3M105,86l-5.2,-3M86,105l-3,-5.2M34,105l3,-5.2M15,86l5.2,-3M15,34l5.2,3M34,15l3,5.2" /></svg><BelleDial :h="hh" :m="mm" :s="ss" face="none" :marks="false" /></div><span class="bw-sec bw-manalog__d">{{ DAY3[now.getDay()] }} {{ now.getDate() }} {{ MON3[now.getMonth()] }}</span></div>
+    <div v-else-if="kind === 'm-clock'" class="bw-mclock"><span class="bw-mclock__t">{{ pad(hh) }}:{{ pad(mm) }}</span><span class="bw-sec bw-long">{{ DAYS_FULL[now.getDay()] }} {{ now.getDate() }} {{ MONTHS[now.getMonth()] }}</span><span class="bw-sec bw-short">{{ DAY3[now.getDay()] }} {{ now.getDate() }} {{ MON3[now.getMonth()] }}</span></div>
+    <div v-else-if="kind === 'm-analog'" class="bw-manalog"><div class="bw-mdial hd-squircle"><svg class="bw-marks" viewBox="0 0 120 120"><path stroke="#fff" stroke-width="3" d="M60,8v10M112,60h-10M60,112v-10M8,60h10" /><path stroke="rgba(255,255,255,.6)" stroke-width="1.5" d="M86,15l-3,5.2M105,34l-5.2,3M105,86l-5.2,-3M86,105l-3,-5.2M34,105l3,-5.2M15,86l5.2,-3M15,34l5.2,3M34,15l3,5.2" /></svg><BelleDial :h="hh" :m="mm" :s="ss" face="none" :marks="false" /></div><span class="bw-sec bw-manalog__d">{{ DAY3[now.getDay()] }} {{ now.getDate() }} {{ MON3[now.getMonth()] }}</span></div>
     <div v-else-if="kind === 'm-calendar' || kind === 'm-feeds'" class="bw-panel bw-mlist bw-sqc">
       <div class="bw-mlist__head"><HdIcon :name="kind === 'm-calendar' ? 'calendar' : 'globe'" :size="16" />{{ kind === 'm-calendar' ? 'Calendar' : 'Feeds' }}</div>
       <div class="bw-mlist__body bw-scroll" tabindex="0" :aria-label="kind === 'm-calendar' ? 'Events' : 'Posts'">
@@ -361,16 +359,17 @@ const wedge = (from: number, to: number) => { const p = (a: number) => `${40 + 6
 /* 1×1 switch, 72 × 82 cap fitted to the cell */
 .bw-sw { place-self: center; height: min(100%, 82px); width: auto; aspect-ratio: 72 / 82; }
 .bw-sw__g { width: 34px; height: 34px; }
-.bw-sw__word { font: 700 24px/1 var(--hd-font-family-base); text-shadow: 0 1.5px .5px #E6E7EA; }
-/* 2×1 pill + power squircle; 1×1 Wi-Fi: the switch alone */
-.bw-pill { display: flex; align-items: center; gap: 0; padding: 5px; --hd-sqf-h: 32px; --hd-sqf-edge: var(--hd-belle-pill-rim); --hd-sqf-edge-w: 1.5px;
-  --hd-sqf-fill: linear-gradient(var(--hd-belle-pill-top), var(--hd-belle-pill-mid) 50%, var(--hd-belle-pill-bottom)); }
-.bw-power { flex: none; width: 66px; height: 44px; }
-.bw-pill__side { position: relative; flex: 1; display: grid; place-items: center; height: 100%; color: #fff; }
-.bw-badge { position: absolute; top: 2px; left: calc(50% + 6px); width: 22px; height: 22px; --hd-sqf-h: 22px; --hd-sqf-edge: #fff; --hd-sqf-edge-w: 1.5px; --hd-sqf-fill: linear-gradient(#9AD24A, var(--hd-belle-accent-green-bottom)); font: 700 11px/22px var(--hd-font-family-base); text-align: center; }
-.bw-pill__freq { flex: 1; text-align: center; font-size: calc(17 * var(--u)); color: var(--hd-belle-state-idle); white-space: nowrap; }
+.bw-sw__word { font: 400 25px/1 var(--hd-font-family-base); letter-spacing: -.5px; }
+/* 2×1 pill + power button; 1×1 Wi-Fi: the button alone */
+.bw-pill { position: relative; display: flex; align-items: center; }
+.bw-pill__body { position: absolute; inset: 6px 0 4px 30px; --hd-sqf-h: 22px; --hd-sqf-edge: #0A0A0A; --hd-sqf-fill: linear-gradient(#4A4A4A, #2B2B2B 45%, #1A1A1A 46%, #0C0C0C); }
+.bw-power { position: relative; flex: none; height: min(100%, 78px); aspect-ratio: 72 / 80; }
+.bw-power__g { width: 36px; height: 36px; }
+.bw-pill__side { position: relative; flex: 1; display: grid; place-items: center; height: 100%; color: #7C8086; }
+.bw-badge { position: absolute; top: 0; right: 0; box-sizing: border-box; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #E4EBDC; background: linear-gradient(#6DA53C, #3C7A22); box-shadow: 0 1px 2px rgba(0,0,0,.5); font: 400 17px/24px var(--hd-font-family-base); text-align: center; }
+.bw-pill__freq { position: relative; flex: 1; text-align: center; font-size: calc(16 * var(--u)); color: var(--hd-belle-state-idle); white-space: nowrap; }
 .bw-pill__freq.on { color: #fff; }
-@container (max-width: 120px) { .bw-pill { justify-content: center; } .bw-pill__side { display: none; } }
+@container (max-width: 120px) { .bw-pill { justify-content: center; } .bw-pill__side, .bw-pill__body, .bw-badge { display: none; } }
 /* 4×1 toggles: Belle's 72 × 82 metal caps, scaled to 54 × 62 */
 .bw-toggles { display: flex; align-items: center; padding: 4px; }
 .bw-tg { flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; }
@@ -380,40 +379,44 @@ const wedge = (from: number, to: number) => { const p = (a: number) => `${40 + 6
 .bw-data { position: relative; place-self: center; width: min(78px, 100%); aspect-ratio: 1; }
 .bw-data svg { display: block; width: 100%; height: 100%; }
 .bw-data__l { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.bw-data__n { font-size: 25px; font-weight: 700; line-height: 1; color: #F0EFF0; text-shadow: 0 1px 1px #000; } .bw-data__u { font-size: 19px; font-weight: 700; line-height: 1; color: #F0EFF0; text-shadow: 0 1px 1px #000; }
-/* notes: yellow paper over a 40px dark bar; the bar's buttons reach 4px up into the paper */
+.bw-data__n { font-size: 27px; font-weight: 300; line-height: 1; color: #F0EFF0; } .bw-data__u { margin-top: 1px; font-size: 9.5px; line-height: 1; color: #E4E4E4; }
+/* notes (belle-ref9): a pad of yellow paper, a little wider at its foot, a paler band for the heading, two sheet edges
+   under it; a black bar with round lower corners and a lit lip */
 .bw-notes { display: flex; flex-direction: column; }
-.bw-notes__paper { flex: 1; min-height: 0; padding: 12px; --hd-sqf-h: 8px; --hd-sqf-edge: #D9C46E; --hd-sqf-fill: linear-gradient(#FBF3C4, #F0DC8A); color: #3A3A3A; overflow: hidden; }
-.bw-notes__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; color: var(--hd-belle-paper-fg); white-space: nowrap; }
-.bw-notes__head b { font-size: max(15px, calc(22 * var(--u))); } .bw-notes__head span { font-size: max(12px, calc(15 * var(--u))); color: #E07A12; }
-.bw-notes__paper p { margin: 6px 0 0; font-size: max(13px, calc(18 * var(--u))); line-height: 1.3; }
-.bw-notes__bar { flex: none; display: flex; justify-content: space-between; align-items: flex-end; height: 40px; margin: 0 8px; padding: 0; --bw-c: 24px; background: linear-gradient(#3A3B3F, #121214); color: #fff; }
-.bw-notes__bar .bw-hit { height: 44px; margin-top: -4px; }
-.bw-notes__bar .bw-hit:disabled { color: var(--hd-belle-state-dim); }
+.bw-notes__paper { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; color: #3A3A3A; overflow: hidden; clip-path: polygon(3px 1px, 4px 0, calc(100% - 4px) 0, calc(100% - 3px) 1px, 100% calc(100% - 6px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 6px));
+  background: linear-gradient(#BBA461, #BBA461) left bottom 3px / 100% 1px no-repeat, linear-gradient(#DAC99B, #DAC99B) left bottom / 100% 3px no-repeat, linear-gradient(#FBF9C0 calc(36 * var(--u)), #F4EDB9 50%, #E6CC81); }
+.bw-notes__head { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; height: calc(36 * var(--u)); padding: 0 14px 0 12px; background: linear-gradient(#E9E8B0, #F6F3AE); color: #000; white-space: nowrap; }
+.bw-notes__head span { font-size: max(16px, calc(23 * var(--u))); } .bw-notes__head time { font-size: max(12px, calc(18 * var(--u))); color: #CC7118; }
+.bw-notes__paper p { margin: 7px 12px 8px; font-size: max(13px, calc(19 * var(--u))); line-height: 1.25; overflow: hidden; }
+.bw-notes__bar { position: relative; flex: none; display: flex; justify-content: space-between; align-items: flex-end; height: 40px; margin: 0 2px; padding: 0 16px; border-radius: 0 0 14px 14px; background: linear-gradient(#17140F, #161817 20%, #121413); color: #fff; }
+.bw-notes__bar::before { content: ''; position: absolute; left: 8px; right: 8px; bottom: 3px; height: 11px; border-radius: 3px 3px 14px 14px; background: linear-gradient(#232524, #2C2C2C); }
+.bw-notes__bar .bw-hit { position: relative; height: 44px; margin-top: -4px; }
+.bw-notes__bar .bw-hit:disabled { color: #8A8A8A; }
 /* paper cards: two binder rings, the paper, a dark backing showing 5px below it */
-.bw-paperwrap { position: relative; isolation: isolate; display: flex; flex-direction: column; padding: 5px 0 5px; }
-.bw-paperwrap::after { content: ''; position: absolute; z-index: -1; left: 1px; right: 1px; top: 11px; bottom: 0; background: var(--hd-belle-paper-backing);
+.bw-paperwrap { position: relative; isolation: isolate; display: flex; flex-direction: column; padding: 5px 0 4px; }
+.bw-paperwrap::after { content: ''; position: absolute; z-index: -1; left: 4px; right: 4px; top: 0; bottom: 0; background: var(--hd-belle-paper-backing);
   -webkit-mask: var(--hd-squircle-mask) left top / 22px 22px no-repeat, var(--hd-squircle-mask) right top / 22px 22px no-repeat, var(--hd-squircle-mask) left bottom / 22px 22px no-repeat, var(--hd-squircle-mask) right bottom / 22px 22px no-repeat, linear-gradient(#000 0 0) center / calc(100% - 22px) 100% no-repeat, linear-gradient(#000 0 0) center / 100% calc(100% - 22px) no-repeat;
   mask: var(--hd-squircle-mask) left top / 22px 22px no-repeat, var(--hd-squircle-mask) right top / 22px 22px no-repeat, var(--hd-squircle-mask) left bottom / 22px 22px no-repeat, var(--hd-squircle-mask) right bottom / 22px 22px no-repeat, linear-gradient(#000 0 0) center / calc(100% - 22px) 100% no-repeat, linear-gradient(#000 0 0) center / 100% calc(100% - 22px) no-repeat; }
-.bw-ring { position: absolute; top: 0; z-index: 1; width: 8px; height: 14px; background: linear-gradient(90deg, #8E8F94, #F4F4F6, #8E8F94); }
-.bw-paper { flex: 1; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; --hd-sqf-h: 24px; --hd-sqf-edge: var(--hd-belle-paper-rim);
+.bw-ring { position: absolute; top: 2px; z-index: 1; width: 7px; height: 16px; border-radius: 4px; background: linear-gradient(90deg, #B9BCBF, #fff 45%, #C9CCD0); box-shadow: inset 0 -3px 1px -1px #4D5564, 0 1px 1px rgba(0,0,0,.25); }
+.bw-paper { flex: 1; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; --hd-sqf-h: 20px; --hd-sqf-edge: var(--hd-belle-paper-rim);
   --hd-sqf-fill: linear-gradient(var(--hd-belle-paper-top), var(--hd-belle-paper-bottom)); color: var(--hd-belle-paper-fg); }
-.bw-paper__day { padding: 4px 0 3px; text-align: center; font-size: max(13px, calc(17 * var(--u))); border-bottom: 1px solid #C9C9CC; }
+.bw-paper__day { padding: 4px 0 3px; text-align: center; font-size: max(13px, calc(18 * var(--u))); background: linear-gradient(rgba(0,0,0,0) 20%, rgba(0,0,0,.08)); border-bottom: 1px solid #C9C9CC; }
 .bw-paper__ev { flex: 1; display: flex; align-items: center; padding: 0 14px; font-size: max(13px, calc(17 * var(--u))); white-space: nowrap; }
 .bw-paper__ev b { font-size: max(12px, calc(15 * var(--u))); } .bw-paper__ev span { overflow: hidden; text-overflow: ellipsis; }
 .bw-cyan { flex: none; width: 3px; height: 26px; margin: 0 10px; background: var(--hd-belle-accent-cyan); }
-.bw-agenda__head { flex: none; display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 0 6px; font-size: 17px; border-bottom: 1px solid #C9C9CC; }
-.bw-agenda__head > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bw-agenda__row { flex: none; height: 60px; box-sizing: border-box; display: flex; align-items: center; padding: 0 12px; border-bottom: 1px solid var(--hd-belle-paper-rule); }
+.bw-agenda__head { flex: none; display: flex; align-items: center; justify-content: center; gap: 12px; height: 52px; padding: 0 6px; font-size: 19px; background: linear-gradient(rgba(0,0,0,0) 25%, rgba(0,0,0,.085)); border-bottom: 1px solid #DCDCDC; color: #000; }
+.bw--editing .bw-agenda__head { justify-content: space-between; padding: 0 22px; } .bw-agenda__head > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bw-agenda__row { flex: none; height: 62px; box-sizing: border-box; display: flex; align-items: center; padding: 0 12px 0 15px; border-bottom: 1px solid #CBCBCB; }
 .bw-agenda__who { flex: none; color: var(--hd-belle-paper-icon); }
 .bw-agenda__list { flex: 1; min-height: 0; } .bw-agenda__none { margin: 0; padding: 24px 0; text-align: center; color: var(--hd-belle-paper-fg-secondary); }
-.bw-agenda__nav { color: var(--hd-belle-paper-fg); } .bw-agenda__nav:first-child { color: var(--hd-belle-state-idle); }
-.bw-agenda__row .bw-cyan { width: 4px; height: 70%; }
+.bw-agenda__nav { color: #000; } .bw-agenda__nav:first-child { color: #C2C2C2; }
+.bw-agenda__row .bw-cyan { align-self: stretch; width: 4px; height: auto; margin: 1px 10px 1px 17px; }
 .bw-agenda__row span { display: flex; flex-direction: column; min-width: 0; } .bw-agenda__row b, .bw-agenda__row small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bw-agenda__row b { font-weight: 400; font-size: 17px; } .bw-agenda__row small { font-size: 15px; color: var(--hd-belle-paper-fg-secondary); }
-.bw-agenda__foot { flex: none; padding: 10px 0; display: grid; place-items: center; }
-/* a button like any other: squircle-half ends (checked on the 701, 2026-11-05) */
-.bw-lightpill { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 22px; font-size: 16px; white-space: nowrap; --hd-sqf-h: 36px; --hd-sqf-edge: #B5B5B8; --hd-sqf-fill: linear-gradient(#F6F6F7, #D8D8DB); border: 0; background: none; }
+.bw-agenda__row b { font-weight: 400; font-size: 18px; color: #111; } .bw-agenda__row small { font-size: 17px; color: var(--hd-belle-paper-fg-secondary); }
+.bw-agenda__foot { padding: 11px 12px 12px; display: grid; place-items: center; }
+/* Belle's light button (belle-ref7): a soft grey pill lit from the top, a white plus with a grey edge */
+.bw-lightpill { box-sizing: border-box; display: inline-flex; align-items: center; gap: 16px; width: min(68%, 250px); min-width: fit-content; height: 42px; padding: 0 22px 0 14px; font-size: 18px; color: #222; white-space: nowrap; --hd-sqf-h: 32px; --hd-sqf-edge: #D2D2D2; --hd-sqf-fill: linear-gradient(#FBFBFB, #EFEFEF 25%, #DCDCDC 60%, #D4D4D4); border: 0; background: none; }
+.bw-lightpill__add { flex: none; fill: #fff; stroke: #ABABAB; stroke-width: 1.2; }
 /* Latest mail */
 .bw-stack__body { flex: 1; min-height: 0; display: flex; gap: 4px; padding: 6px 2px 6px 14px; --bw-c: 20px; background: linear-gradient(var(--hd-belle-paper-top), #E9E9EB); color: var(--hd-belle-paper-fg); }
 .bw-stack__mail { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; } .bw-stack__mail b { font-size: 17px; } .bw-stack__mail small { font-size: 13px; color: var(--hd-belle-accent-mail-text); }
@@ -427,29 +430,14 @@ const wedge = (from: number, to: number) => { const p = (a: number) => `${40 + 6
 .bw-sqdial { filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
 .bw-sqdial.big, .bw-gear { width: 85cqmin; }
 .bw-gear > svg { width: 100%; height: 100%; }
-.bw-marks { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); fill: none; }
-.bw-datebub { position: absolute; top: 50%; transform: translate(-50%, -50%); z-index: 1; }
-.big .bw-datebub { font-size: 14px; }
-.bw-dayname { position: absolute; left: 24.5%; top: 50%; transform: translate(-50%, -50%); font-size: calc(6.4cqmin); color: #B4B5B9; z-index: 1; }
+.bw-marks { position: absolute; fill: none; }
+/* the drawn clocks (flip, LCD) keep the original's shape, 303 × 126 and 308 × 122, in the middle of the box */
+.bw-drawn { place-self: center; max-width: 100%; max-height: 100%; }
 /* Gear clock (belle-ref11): the day low on the left, a round date at 3 o'clock. */
 .bw-gear { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .5)); }
-/* flip clock 4×2: two black tiles, 16px corners, hinge + pins; digits half the height */
-.bw-flip { display: flex; gap: 6px; padding: 2px 2px 5px; }
-.bw-flip__tile { position: relative; flex: 1; min-width: 0; display: grid; place-items: center; --hd-sqf-h: 32px; --hd-sqf-edge: #000; --hd-sqf-edge-w: 1.5px;
-  --hd-sqf-fill: linear-gradient(rgba(255,255,255,.12), rgba(255,255,255,0) 40%), linear-gradient(#2C2D31, #111214 50%, #000); filter: drop-shadow(0 3px 0 rgba(0,0,0,.4)); }
-.bw-flip__n { font: 700 clamp(32px, min(50cqh, 24.2cqw), 120px)/1 var(--hd-font-family-base); text-shadow: 0 2px 2px rgba(0,0,0,.67); }
-.bw-flip__hinge { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--hd-belle-state-dim); }
-.bw-pin { position: absolute; top: calc(50% - 6px); width: 4px; height: 12px; border-radius: 2px; background: linear-gradient(90deg, #5A5B60, #C8C9CE, #5A5B60); }
-.bw-flip__date { position: absolute; bottom: min(10px, 6cqh); font-size: max(12px, calc(15 * var(--u))); color: #9A9BA0; white-space: nowrap; }
-/* LCD 4×2: dark metal frame, black glass, green digits; the date goes below 300px */
-.bw-lcd { padding: 8px; --hd-sqf-h: 28px; --hd-sqf-edge: #000; --hd-sqf-fill: linear-gradient(#5A5B60, #2A2B2E 50%, #0E0E10); }
-.bw-lcd__glass { height: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 10px 10px 10px 14px; --hd-sqf-h: 16px; --hd-sqf-edge: #46474B; --hd-sqf-fill: linear-gradient(#2A2B2E, #050506); color: var(--hd-belle-accent-lcd); font-family: ui-monospace, monospace; }
-.bw-lcd__t { display: grid; place-items: center; height: min(100%, 1.45em); padding: 0 8px; --hd-sqf-h: 12px; --hd-sqf-edge: #050506; --hd-sqf-fill: linear-gradient(#1E1F22, #111214 50%, #1A1B1D); font-size: clamp(28px, min(33.4cqh, 16.1cqw), 56px); text-shadow: 0 0 6px color-mix(in srgb, var(--hd-belle-accent-lcd) 50%, transparent); }
-.bw-lcd__c { padding: 0 3px; font-size: clamp(16px, min(18cqh, 8.6cqw), 30px); } .bw-lcd__d { align-self: flex-end; margin-left: 10px; padding: 2px 5px; --hd-sqf-h: 6px; --hd-sqf-edge: #1E3A24; --hd-sqf-fill: #0B140D; font-size: 14px; white-space: nowrap; }
-@container (max-width: 300px) { .bw-lcd__d { display: none; } }
 /* word clock 4×2 */
 .bw-word { display: flex; flex-direction: column; justify-content: center; padding-left: 16px; white-space: nowrap; }
-.bw-word__h { font-size: min(72px, 20cqw, 43cqh); line-height: 1; } .bw-word__m { font-size: min(40px, 11.5cqw, 24cqh); line-height: 1; color: var(--hd-belle-accent-pink); } .bw-word__d { margin-top: min(10px, 6cqh); font-size: min(26px, 7.5cqw, 15.5cqh); }
+.bw-word__h { font-size: min(68px, 19cqw, 41cqh); line-height: .95; } .bw-word__m { font-size: min(44px, 12.5cqw, 26cqh); line-height: .95; color: var(--hd-belle-accent-pink); } .bw-word__d { margin-top: min(6px, 4cqh); font-size: min(26px, 7.5cqw, 15.5cqh); }
 /* picture shortcut: content as is, 6px frame corners */
 .bw-photo { position: relative; overflow: hidden; --bw-c: 12px; background: #3A3A3C; }
 .bw-web, .bw-contact { position: absolute; inset: 0; } .bw-web { display: flex; flex-direction: column; gap: 6px; background: #fff; }
@@ -457,36 +445,38 @@ const wedge = (from: number, to: number) => { const p = (a: number) => `${40 + 6
 .bw-web i { display: block; flex: none; height: 6px; margin: 0 10px; background: var(--hd-belle-placeholder-web-line); border-radius: 2px; }
 .bw-web .bw-web__bar { height: 14px; margin: 0; border-radius: 0; background: var(--hd-belle-placeholder-web-bar); } .bw-web .bw-web__hero { height: 25%; margin: 0; border-radius: 0; background: var(--hd-belle-placeholder-web-hero); }
 .bw-strip { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 10px 7px; background: rgba(0,0,0,.65); font-size: max(14px, calc(18 * var(--u))); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* weather: glass starts 30px down, the 84px icon breaks out above it */
+/* weather (belle-ref6): smoky glass, the icon breaking out over its top edge; the place is a tab rising from the bottom edge */
 .bw-weather { position: relative; }
-.bw .bw-weather__body { position: absolute; inset: calc(30 * var(--u)) 0 0; display: flex; }
-.bw-weather__now { flex: 1.25; display: flex; flex-direction: column; min-width: 0; }
-.bw-weather__t { flex: 1; display: flex; align-items: flex-end; gap: 10px; padding-left: 12px; white-space: nowrap; }
-.bw-weather__t span { font-size: calc(46 * var(--u)); line-height: 1; } .bw-weather__t small { margin-bottom: 4px; font-size: max(12px, calc(16 * var(--u))); color: #B4B5B9; }
-.bw-weather__place { height: 34px; margin: 6px; display: grid; place-items: center; --hd-sqf-h: 34px; font-size: 16px; white-space: nowrap; overflow: hidden; cursor: pointer; }
-.bw-weather__day { flex: .75; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: max(12px, calc(15 * var(--u))); white-space: nowrap; }
-.bw-weather__day svg { width: calc(40 * var(--u)); height: calc(40 * var(--u)); }
-.bw-weather__icon { position: absolute; top: 0; left: calc(60 * var(--u)); width: calc(84 * var(--u)); height: calc(84 * var(--u)); filter: drop-shadow(0 3px 3px rgba(0,0,0,.5)); }
+.bw .bw-weather__body { position: absolute; inset: calc(34 * var(--u)) 0 0; display: flex; padding-right: 6px; --hd-sqf-h: 20px; --hd-sqf-edge: rgba(28,30,28,.9);
+  --hd-sqf-fill: linear-gradient(rgba(255,255,255,.16) 0 1px, transparent 1px), linear-gradient(rgba(90,91,86,.94), rgba(69,70,65,.94) 50%, rgba(63,64,59,.94)); }
+.bw-weather__now { position: relative; flex: 0 0 52%; min-width: 0; white-space: nowrap; }
+.bw-weather__t { position: absolute; left: 14px; bottom: calc(30 * var(--u)); font-size: calc(44 * var(--u)); line-height: 1; }
+.bw-weather__mm { position: absolute; right: 12%; bottom: calc(34 * var(--u)); font-size: max(11px, calc(17 * var(--u))); line-height: 1; color: #A9AAA6; }
+.bw-weather__place { position: absolute; left: 9px; right: 2px; bottom: 0; box-sizing: border-box; height: calc(30 * var(--u)); padding: 0 8px; border: solid #000; border-width: 1.5px 1.5px 0; border-radius: 7px 7px 0 0; background: linear-gradient(rgba(255,255,255,.14) 0 1px, transparent 1px), linear-gradient(#5C5D58, #454640 60%, #40413C); font-size: max(13px, calc(17 * var(--u))); line-height: calc(28 * var(--u)); text-align: center; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.bw-weather__day { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: calc(5 * var(--u)); padding-bottom: calc(7 * var(--u)); font-size: max(11px, calc(17 * var(--u))); line-height: 1.05; white-space: nowrap; }
+.bw-weather__day svg { width: calc(44 * var(--u)); height: calc(44 * var(--u)); }
+.bw-weather__icon { position: absolute; top: 0; left: calc(38% - 44 * var(--u)); width: calc(90 * var(--u)); height: calc(90 * var(--u)); filter: drop-shadow(0 2px 2px rgba(0,0,0,.45)); }
 /* rss: orange header 52px, white rows; mail: blue header, the count in a white squircle; white rows, two lines each */
 .bw--rss .bw-in, .bw--mail .bw-in, .bw--stackmail .bw-in { filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
 .bw-rss { display: flex; flex-direction: column; }
-.bw-rss__head { flex: none; display: flex; align-items: center; height: 52px; padding: 0 4px 0 14px; --bw-c: 20px; background: linear-gradient(var(--hd-belle-accent-rss-top), var(--hd-belle-accent-rss-bottom)); }
-.bw-rss__head span { flex: 1; min-width: 0; display: flex; flex-direction: column; } .bw-rss__head b { font-size: 18px; text-shadow: 0 1px 1px rgba(0,0,0,.4); } .bw-rss__head small { font-size: 13px; opacity: .9; }
-.bw-rss__head b, .bw-rss__head small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bw-rss__body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: 4px; --bw-c: 20px; background: linear-gradient(var(--hd-belle-paper-top), #E9E9EB); color: var(--hd-belle-paper-fg); }
-.bw-rss__row { flex: none; min-height: 52px; padding: 8px 0; box-sizing: border-box; display: flex; align-items: center; gap: 12px; margin: 0 14px; font-size: 15px; }
+.bw-rss__head { flex: none; display: flex; align-items: center; height: 52px; padding: 0 4px 0 14px; --bw-c: 16px; background: linear-gradient(rgba(255,255,255,.25) 0 1px, transparent 1px), linear-gradient(#E9A02A, #EC6722 62%, #EB4923); }
+.bw-rss__head > span { flex: 1; min-width: 0; display: flex; flex-direction: column; } .bw-rss__head > span > span { font-size: 20px; line-height: 1.15; color: #FFF0DA; } .bw-rss__head small { font-size: 14px; line-height: 1.15; color: #FFBE86; }
+.bw-rss__head > span > span, .bw-rss__head small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bw-rss__body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: 4px; --bw-c: 16px; background: linear-gradient(#fff 55%, #DADAD8); color: #2A2A2A; }
+.bw-rss__row { flex: none; min-height: 66px; padding: 14px 4px 6px; box-sizing: border-box; display: flex; align-items: flex-start; gap: 12px; margin: 0 6px; font-size: 18px; line-height: 21px; }
 .bw-rss__row span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .bw-dot.read { visibility: hidden; }
 /* the list widgets scroll (agenda, mail, news feeds): a thin scrollbar, hidden until the pointer is over the list, the
    list has the keyboard focus, or it is scrolling (then a second more) - user 2026-11-19 */
 .bw-scroll { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: transparent transparent; }
 .bw-scroll:hover, .bw-scroll:focus-visible, .bw-scroll.is-scrolling { scrollbar-color: rgba(128,128,133,.5) transparent; }
+.bw-rss__body.bw-scroll:hover, .bw-rss__body.bw-scroll:focus-visible, .bw-rss__body.bw-scroll.is-scrolling { scrollbar-color: #E8602A transparent; } .bw-agenda__list.bw-scroll:hover, .bw-agenda__list.bw-scroll:focus-visible, .bw-agenda__list.bw-scroll.is-scrolling { scrollbar-color: #3A3A3A transparent; }
 .bw-scroll::-webkit-scrollbar { width: 3px; } .bw-scroll::-webkit-scrollbar-thumb { background: transparent; border-radius: 2px; }
 .bw-scroll:hover::-webkit-scrollbar-thumb, .bw-scroll:focus-visible::-webkit-scrollbar-thumb, .bw-scroll.is-scrolling::-webkit-scrollbar-thumb { background: rgba(128,128,133,.5); }
 .bw-mail { display: flex; flex-direction: column; }
 .bw-mail__head { flex: none; position: relative; display: flex; align-items: center; justify-content: center; height: 40px; padding: 0 44px; --bw-c: 20px; background: linear-gradient(var(--hd-belle-accent-mail-top), var(--hd-belle-accent-mail-bottom)); font-size: 18px; text-shadow: 0 1px 1px rgba(0,0,0,.5); }
 .bw-mail__head > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bw--editing .bw-mail__count { right: 20px; }
+.bw--editing .bw-mail__count { right: 20px; } .bw--editing .bw-rss__head { padding-right: 20px; } .bw--editing .bw-badge { right: 18px; }
 .bw-mail__count { position: absolute; right: 6px; display: grid; place-items: center; width: 32px; height: 32px; background: linear-gradient(#fff, #D6E6F2); color: #0E5E9E; font-size: 15px; text-shadow: none; }
 .bw-mail__body { flex: 1; min-height: 0; --bw-c: 20px; background: linear-gradient(var(--hd-belle-paper-top), #E9E9EB); color: var(--hd-belle-paper-fg); }
 .bw-rss__refresh { color: inherit; }
@@ -494,30 +484,30 @@ const wedge = (from: number, to: number) => { const p = (a: number) => `${40 + 6
 .bw-mail__row { display: flex; align-items: center; gap: 9px; height: 58px; padding: 0 12px 0 10px; box-sizing: border-box; } .bw-mail__row + .bw-mail__row { border-top: 1px solid var(--hd-belle-paper-rule); }
 .bw-mail__row span { flex: 1; min-width: 0; display: flex; flex-direction: column; } .bw-mail__row b, .bw-mail__row small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .bw-mail__row b { font-size: 16px; } .bw-mail__row small { font-size: 14px; color: var(--hd-belle-paper-fg-secondary); } .bw-mail__row time { align-self: flex-start; margin-top: 9px; font-size: 14px; color: var(--hd-belle-accent-mail-text); }
-.bw-mail__dot { flex: none; width: 9px; height: 9px; background: linear-gradient(var(--hd-belle-accent-mail-top), var(--hd-belle-accent-mail-text)); } .bw-mail__dot.read { visibility: hidden; } .bw-rss__row + .bw-rss__row { border-top: 1px solid var(--hd-belle-paper-rule); }
-.bw-dot { flex: none; width: 10px; height: 10px; background: linear-gradient(#F79A3A, #D9560C); }
-/* the music placeholders: blue tile, a dark note */
-.bw-music__art--empty, .bw-mlarge__art--empty { background: radial-gradient(circle at 50% 40%, var(--hd-belle-placeholder-art-top), var(--hd-belle-placeholder-art-mid) 70%, var(--hd-belle-placeholder-art-bottom)); color: #050508; }
-/* large music: art half the width centred, rising above the tray (tray starts at ~2/3 of the art) */
+.bw-mail__dot { flex: none; width: 9px; height: 9px; background: linear-gradient(var(--hd-belle-accent-mail-top), var(--hd-belle-accent-mail-text)); } .bw-mail__dot.read { visibility: hidden; } .bw-rss__row + .bw-rss__row { border-top: 1px solid #CBCBCB; }
+.bw-dot { flex: none; width: 15px; height: 15px; margin-top: 3px; background: linear-gradient(#EFA012, #EF6A10 65%, #E8501C); }
+/* music: one panel for both sizes, black, lit from the top, with a curved lip along its foot */
+.bw-music__panel, .bw-mlarge__tray { position: absolute; left: 0; right: 0; bottom: 0; overflow: hidden; border-radius: 10px; background: linear-gradient(#404042, #2B2B2C 8%, #1F1F1F 40%, #0E0E0E 85%); box-shadow: 0 0 0 1px rgba(0,0,0,.7), 0 2px 3px rgba(0,0,0,.45); }
+.bw-lip { position: absolute; left: 0; right: 0; bottom: 0; height: 13px; background: linear-gradient(#1D1E1F, #2A2A2B); clip-path: ellipse(75% 100% at 50% 100%); }
+.bw-music__art, .bw-mlarge__art { border: 2px solid #18181A; box-sizing: border-box; box-shadow: 0 1px 3px rgba(0,0,0,.6); }
+/* without a track: deep blue, black to the edges, a dark note */
+.bw-music__art--empty, .bw-mlarge__art--empty { background: radial-gradient(circle at 50% 50%, #1E3A96, #142C6E 45%, #0A1739 85%, #081230); }
+/* large: the art over half the width, in the middle, standing above the panel */
 .bw-mlarge { position: relative; display: flex; flex-direction: column; align-items: center; }
-.bw .bw-mlarge__tray { position: absolute; left: 0; right: 0; bottom: 0; height: 52%; --hd-sqf-h: 28px; --hd-sqf-edge: #000;
-  --hd-sqf-fill: linear-gradient(rgba(255,255,255,.25) 0 1px, transparent 1px), linear-gradient(#3C3C40, #18181A 18%, #0B0B0C 60%, #1A1A1C); }
-.bw-mlarge__art { position: relative; flex: none; width: min(52cqw, 100cqh - 84px); aspect-ratio: 1; box-shadow: 0 2px 6px rgba(0,0,0,.6); }
-.bw-mlarge__art--empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: max(12px, calc(15 * var(--u))); cursor: pointer; }
-.bw-mlarge__art--empty span { color: #fff; } .bw-mlarge__art--empty svg { width: 46%; height: auto; filter: drop-shadow(0 1px 1px rgba(255,255,255,.5)); }
-.bw-mlarge__t { position: relative; display: flex; gap: 10px; align-items: baseline; max-width: 100%; margin-top: 4px; font-size: 14px; color: #fff; white-space: nowrap; } .bw-mlarge__t u { color: var(--hd-belle-accent-link); font-size: 13px; }
-.bw-mlarge__t b { overflow: hidden; text-overflow: ellipsis; }
-.bw-mlarge__ctl { position: relative; margin-top: auto; margin-bottom: 7px; display: flex; align-items: center; gap: 12px; color: #fff; } .bw-mlarge__ctl .is-dim { opacity: .55; }
-/* small music: panel below a 10px lip so the art can rise above it; groove = recessed dark channel */
-.bw-music { position: relative; display: flex; align-items: flex-end; gap: 12px; padding: 0 10px 10px; }
-.bw .bw-music__panel { position: absolute; left: 0; right: 0; bottom: 0; top: 10px; --hd-sqf-h: 24px; --hd-sqf-edge: #000;
-  --hd-sqf-fill: linear-gradient(rgba(255,255,255,.25) 0 1px, transparent 1px), linear-gradient(#3C3C40, #18181A 22%, #0B0B0C 70%, #1A1A1C); }
-.bw-music__art { position: relative; flex: none; align-self: flex-start; width: min(100cqh - 31px, 40cqw, 100cqw - 176px); aspect-ratio: 1; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.6); } /* album art as is: square */
-.bw-music__art svg { width: 43%; height: 43%; }
-.bw-music__side { position: relative; flex: 1; min-width: 0; align-self: stretch; padding-top: 10px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; }
-.bw-music__title { max-width: 100%; font-size: 14px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .bw-music__out { margin-top: -3px; font-size: 12px; color: var(--hd-belle-accent-link); }
-.bw-music__ctl .is-dim { opacity: .55; }
-.bw-music__ctl { flex: none; display: flex; align-items: center; justify-content: space-around; width: 100%; height: 46px; padding: 0 6px; box-sizing: border-box; --bw-c: 24px; background: linear-gradient(#050506, #141416); box-shadow: inset 0 2px 4px rgba(0,0,0,.9); color: #fff; }
+.bw-mlarge__tray { height: 52.5%; }
+.bw-mlarge__art { position: relative; flex: none; width: min(57cqw, 100cqh - 84px); aspect-ratio: 1; }
+.bw-mlarge__art--empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: max(13px, calc(17 * var(--u))); cursor: pointer; }
+.bw-mlarge__art--empty span { color: #fff; white-space: nowrap; } .bw-mlarge__art--empty svg { width: 58%; height: auto; }
+.bw-mlarge__t { position: absolute; left: 8px; right: 8px; bottom: 74px; z-index: 1; display: flex; gap: 10px; align-items: baseline; justify-content: center; font-size: 14px; color: #fff; white-space: nowrap; text-shadow: 0 1px 2px #000; } .bw-mlarge__t u { color: var(--hd-belle-accent-link); font-size: 13px; }
+.bw-mlarge__t b { font-weight: 400; overflow: hidden; text-overflow: ellipsis; }
+.bw-mlarge__ctl { position: absolute; left: 0; right: 0; bottom: 8px; }
+/* small: the panel starts 12px down; the art stands on its lip */
+.bw-music { position: relative; display: flex; gap: 8px; padding: 0 10px 0 11px; }
+.bw-music__panel { top: 12px; }
+.bw-music__art { position: relative; flex: none; align-self: flex-start; width: min(100cqh - 16px, 40cqw, 100cqw - 172px); aspect-ratio: 1; display: grid; place-items: center; }
+.bw-music__art svg { width: 62%; height: 62%; }
+.bw-music__side { position: relative; flex: 1; min-width: 0; align-self: stretch; padding: 20px 0 4px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
+.bw-music__title { max-width: 100%; font-size: max(13px, calc(18 * var(--u))); color: #F2F2F2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .bw-music__out { font-size: 12px; color: var(--hd-belle-accent-link); }
 /* modern */
 .bw-mclock { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px; white-space: nowrap; }
 .bw-mclock, .bw-manalog { text-shadow: 0 1px 3px rgba(0,0,0,.6); }

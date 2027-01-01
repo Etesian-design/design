@@ -7,10 +7,13 @@ const [root = 'storybook-static', outFile, shots] = process.argv.slice(2)
 const types = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.svg':'image/svg+xml', '.woff2':'font/woff2', '.png':'image/png' }
 const srv = http.createServer((q, r) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (e, b) => { if (e) { r.writeHead(404); r.end() } else { r.writeHead(200, { 'content-type': types[path.extname(p)] || 'application/octet-stream' }); r.end(b) } }) }).listen(0)
 const port = srv.address().port
-const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 900, height: 1000 }, deviceScaleFactor: 2 })
+const b = await chromium.launch()
 const res = {}; let bad = 0, total = 0, worst = []
 if (shots) fs.mkdirSync(shots, { recursive: true })
-for (const k of BELLE_KINDS) for (const [c, r] of allowedSizes(k)) for (const editing of [false, true]) {
+const jobs = BELLE_KINDS.flatMap((k) => allowedSizes(k).flatMap(([c, r]) => [[k, c, r, false], [k, c, r, true]]))
+// four pages side by side
+await Promise.all([0, 1, 2, 3].map(async () => { const pg = await b.newPage({ viewport: { width: 900, height: 1000 }, deviceScaleFactor: 2 }); for (let job; (job = jobs.shift());) {
+  const [k, c, r, editing] = job
   await pg.goto(`http://127.0.0.1:${port}/iframe.html?id=os-belle-widgets--playground&viewMode=story&args=kind:${k};cols:${c};rows:${r};on:!true;editing:!${editing}`); await pg.waitForSelector('.bw'); await pg.waitForTimeout(120)
   const m = await pg.evaluate(() => { const w = document.querySelector('.bw'); const R = w.getBoundingClientRect(); const out = []; let max = 0
     const x = w.querySelector('.bw-close'); const X = x && (x.querySelector('.hd-squircle') ?? x).getBoundingClientRect(); const covered = []
@@ -26,7 +29,7 @@ for (const k of BELLE_KINDS) for (const [c, r] of allowedSizes(k)) for (const ed
   if (!editing) { total++; if (m.max) { bad++; worst.push([m.max, key]) } }
   if (shots && (m.max || m.covered.length)) await pg.locator('#storybook-root').screenshot({ path: `${shots}/${k}-${c}x${r}${editing ? '-edit' : ''}.png` })
   if (m.max || m.covered.length) console.log(key, m.box, m.max ? 'over ' + m.over.join(' ') : '', m.covered.length ? 'covered ' + m.covered.join(' ') : '')
-}
+} }))
 worst.sort((a, b) => b[0] - a[0])
 console.log(`\n${bad} of ${total} kind×size overflow; worst: ${worst.slice(0, 10).map(([o, k]) => `${k} +${o}`).join(', ')}`)
 if (outFile) fs.writeFileSync(outFile, JSON.stringify(res, null, 1)); await b.close(); srv.close()
